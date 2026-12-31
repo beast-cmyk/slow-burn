@@ -49,13 +49,14 @@ public final class PasserRenderer extends EntityRenderer<Passer> {
         s.mulPose(Axis.YP.rotationDegrees(-Mth.rotLerp(pt, p.yBodyRotO, p.yBodyRot)));
         float k = FolkRenderer.SIZE * (her ? 0.93f + (seed >> 23 & 15) * 0.004f : 0.98f + (seed >> 23 & 15) * 0.004f);
         s.scale(k, k, k);
-        this.doll.slim = her;
+        this.doll.is(Painter.face(seed), her);
         this.doll.solve(q);
-        boolean near = far < 7.5 * 7.5;
-        if (near) {
+        Painter.lod = Painter.lod(far, true);
+        if (Painter.lod < 2) {
             Live.face(p.getId(), q, age);
         }
-        Painter.stranger(seed, this.doll, q, s, to, light, OverlayTexture.NO_OVERLAY, 0, Mth.clamp(-much * 1.6f, -2, 0), near);
+        Painter.stranger(seed, this.doll, q, s, to, light, OverlayTexture.NO_OVERLAY, 0, Mth.clamp(-much * 1.6f, -2, 0));
+        Painter.lod = 0;
         s.popPose();
         super.render(p, yaw, pt, s, to, light);
     }

@@ -35,7 +35,13 @@ It needs only Forge. Put the jar in your `mods` folder.
 
 Kisses, hugs, dances and dates are in first person: you see their face come closer, your own hands, and the dark when your eyes close. Move the mouse to look round a little. Press F5 to see it from outside instead; the mod remembers which you like.
 
-Faces move: lips shape the words while somebody speaks, eyes find yours and drop to your mouth, lids and brows go with the mood. The chat tells you the rest, moment by moment, while it happens.
+## The people
+
+Everybody has the shape, the face and the hands of a real person. Lips shape the words while somebody speaks, eyes find yours and drop to your mouth, lids, brows and cheeks go with the mood, hands move while they talk, and dresses swing. The chat tells you the rest, moment by moment, while it happens.
+
+* You have a real shape too, in a kiss, a dance or a dress: with the colours of your own skin, and a shirt and trousers if your skin hasn't got any. If you'd rather stay made of blocks, write `realPlayers = false` in `config/slowburn-common.toml`.
+* You don't need any other mod for this (no Player Animator, no Bendy Lib).
+* When the game runs slowly, people further away are drawn with less detail by themselves.
 
 ## The city
 
@@ -83,3 +89,7 @@ Sneak and right-click them with an empty hand. You can hold hands, dance, hug, s
 Settings are in `config/slowburn-common.toml`: how fast people fall for you, how fast they talk, the letter, the city and how busy it is, how often people come up to you (`visits`, `visitsEvery`), and whether players can romance each other.
 
 Everything in it (skins, hair, clothes, movements, writing and music) was made for this mod. Everybody in it is an adult.
+
+## Thanks
+
+The bodies, faces, expressions, hands and eyes are made from the models of [MakeHuman](http://www.makehumancommunity.org), which the MakeHuman team gives to everybody (CC0). The hair, the clothes and everything else were made for this mod.

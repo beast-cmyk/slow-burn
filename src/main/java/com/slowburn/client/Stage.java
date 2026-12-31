@@ -298,17 +298,17 @@ public final class Stage {
         Doll me = first ? s.now.a : s.now.b, you = first ? s.now.b : s.now.a;
         float mine = first ? s.now.sa : s.now.sb, theirs = first ? s.now.sb : s.now.sa, my = first ? yaw : yaw + 180, your = my + 180;
         Vec3 at = world(s, me.point(me.head, 0, 4.1f, 0), mine, my), face = world(s, you.point(you.head, 0, 3.3f, 3.6f), theirs, your);
-        Vec3 ahead = turn(me.head.transformDirection(new Vector3f(0, 0, 1)), my), up = turn(me.head.transformDirection(new Vector3f(0, 1, 0)), my), to = face.subtract(at);
+        Vec3 ahead = turn(me.head.transformDirection(new Vector3f(0, 0, 1)).normalize(), my), up = turn(me.head.transformDirection(new Vector3f(0, 1, 0)).normalize(), my), to = face.subtract(at);
         // from where eyes really are, a face that's this close is nothing but a nose
-        double near = to.length(), back = Mth.clamp((kiss(s) ? 0.40 : 0.44) - near, 0, 0.26);
+        double near = to.length(), back = Mth.clamp((kiss(s) ? 0.34 : 0.39) - near, 0, 0.26);
         to = to.normalize();
         at = at.subtract(to.scale(back));
         // and nobody looks out from inside somebody else's hair
         Vec3 head = world(s, you.point(you.head, 0, 4.2f, -0.6f), theirs, your), off = at.subtract(head);
-        if (off.length() < 0.47) {
+        if (off.length() < 0.37) {
             // to the side rather than up
             off = new Vec3(off.x, off.y * 0.4, off.z);
-            at = head.add(off.lengthSqr() < 1.0E-4 ? new Vec3(0, 0.47, 0) : off.normalize().scale(0.47));
+            at = head.add(off.lengthSqr() < 1.0E-4 ? new Vec3(0, 0.37, 0) : off.normalize().scale(0.37));
             to = face.subtract(at).normalize();
         }
         if (s.name.startsWith("hug")) {
@@ -321,7 +321,8 @@ public final class Stage {
         k = Math.max(k * k * (3 - 2 * k) * 0.92, switch (s.name) {
             case "sit" -> 0.62 * at_;
             case "lean" -> 0.36 * at_;
-            case "umbrella", "sleep" -> 0.3;
+            case "umbrella" -> 0.42;
+            case "sleep" -> 0.3;
             default -> 0;
         });
         return new Sight(at, ahead.scale(1 - k).add(to.scale(k)).normalize(), up);
@@ -417,7 +418,11 @@ public final class Stage {
 
     @SubscribeEvent
     public static void draw(RenderLevelStageEvent e) {
-        if (e.getStage() != RenderLevelStageEvent.Stage.AFTER_ENTITIES || ALL.isEmpty()) {
+        if (e.getStage() != RenderLevelStageEvent.Stage.AFTER_ENTITIES) {
+            return;
+        }
+        Painter.frame();
+        if (ALL.isEmpty()) {
             return;
         }
         Minecraft mc = Minecraft.getInstance();
@@ -479,7 +484,7 @@ public final class Stage {
             Painter.folk(w.who(), w.wear(), d, q, p, to, light, OverlayTexture.NO_OVERLAY, swing, 0, sway);
         } else if (e instanceof AbstractClientPlayer y) {
             // nobody sees their own head
-            boolean yours = eye != null && inside && y == Minecraft.getInstance().player;
+            boolean yours = own(y);
             You.draw(y, d, q, p, to, light, OverlayTexture.NO_OVERLAY, swing, 0, sway, !yours, !yours);
         }
         p.popPose();
@@ -517,17 +522,33 @@ public final class Stage {
         n.sb = size(b);
         n.a.slim = slim(a);
         n.b.slim = slim(b);
+        shape(n.a, a);
+        shape(n.b, b);
         breathe(n.pa, a, t);
         breathe(n.pb, b, t);
+    }
+
+    private static void shape(Doll d, Entity e) {
+        if (e instanceof Person p) {
+            d.is(p.who().id(), p.who().her);
+        } else if (e instanceof AbstractClientPlayer y) {
+            You.shape(d, y);
+        }
+    }
+
+    /** Whether this is you, and you're looking out of your own eyes. */
+    private static boolean own(Entity e) {
+        return eye != null && inside && e == Minecraft.getInstance().player;
     }
 
     private static void breathe(Pose q, Entity e, float t) {
         q.clear();
         q.v[Pose.TB] += Mth.sin(t * 0.11f + e.getId()) * 0.8f;
         if (e instanceof Person p) {
-            Body.face(q, p.mood(), p.tickCount, p.who().ordinal() * 13);
+            Body.face(q, p.mood(), t, p.who().ordinal() * 13);
+            Live.talk(e.getId(), q, t, false);
         } else {
-            Body.blink(q, e.tickCount, 5);
+            Body.blink(q, t, 5);
         }
     }
 

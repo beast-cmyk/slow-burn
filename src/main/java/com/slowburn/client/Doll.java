@@ -20,44 +20,82 @@ public final class Doll {
     private final Quaternionf[] arm = { new Quaternionf(), new Quaternionf() };
     private final float[] bend = new float[4];
     public boolean slim;
+    /** Whether this is somebody with the shape of a person, instead of somebody made of blocks: longer legs and arms, a smaller head, a neck. */
+    public boolean real;
+    /** Whose shape it is, if it's somebody's. */
+    public String who = "his0";
+
     private float lean;
 
     private static float rad(float d) {
         return d * Mth.DEG_TO_RAD;
     }
 
+    /** Become somebody. */
+    public Doll is(String who, boolean her) {
+        this.who = who;
+        this.real = true;
+        this.slim = her;
+        return this;
+    }
+
     /** Work out where everything is. */
     public Doll solve(Pose q) {
         float[] v = q.v;
-        root.identity().translate(-v[Pose.X], v[Pose.Y], v[Pose.Z]).rotateY(rad(-v[Pose.YAW])).translate(0, 12, 0).rotateX(rad(v[Pose.PITCH])).rotateZ(rad(v[Pose.ROLL]));
+        root.identity().translate(-v[Pose.X], v[Pose.Y], v[Pose.Z]).rotateY(rad(-v[Pose.YAW])).translate(0, real ? hips(v) : 12, 0).rotateX(rad(v[Pose.PITCH])).rotateZ(rad(v[Pose.ROLL]));
         float tb = v[Pose.TB], tt = v[Pose.TT], ts = v[Pose.TS];
         belly.set(root).rotateY(rad(-tt * 0.5f)).rotateZ(rad(ts * 0.5f)).rotateX(rad(tb * 0.55f));
-        chest.set(belly).translate(0, 6, 0).rotateY(rad(-tt * 0.5f)).rotateZ(rad(ts * 0.5f)).rotateX(rad(tb * 0.45f));
-        head.set(chest).translate(0, 6, 0).rotateY(rad(-v[Pose.HT])).rotateX(rad(v[Pose.HB])).rotateZ(rad(v[Pose.HS]));
+        chest.set(belly).translate(0, real ? 4 : 6, 0).rotateY(rad(-tt * 0.5f)).rotateZ(rad(ts * 0.5f)).rotateX(rad(tb * 0.45f));
+        head.set(chest).translate(0, real ? slim ? 7.05f : 7.1f : 6, real ? 0.72f : 0).rotateY(rad(-v[Pose.HT])).rotateX(rad(v[Pose.HB])).rotateZ(rad(v[Pose.HS]));
+        if (real) {
+            head.scale(slim ? 0.575f : 0.58f);
+        }
         lean = Mth.clamp((float) Math.tan(rad(tb * 0.45f) / 2) * 2.2f, -1.5f, 1.5f);
-        arm[0].identity().rotateZ(rad(-v[Pose.RAO])).rotateX(rad(-v[Pose.RAF])).rotateY(rad(-v[Pose.RAT]));
-        arm[1].identity().rotateZ(rad(v[Pose.LAO])).rotateX(rad(-v[Pose.LAF])).rotateY(rad(v[Pose.LAT]));
+        // real arms hang beside real hips
+        float out = real ? 7 : 0;
+        arm[0].identity().rotateZ(rad(-v[Pose.RAO] - out)).rotateX(rad(-v[Pose.RAF])).rotateY(rad(-v[Pose.RAT]));
+        arm[1].identity().rotateZ(rad(v[Pose.LAO] + out)).rotateX(rad(-v[Pose.LAF])).rotateY(rad(v[Pose.LAT]));
         bend[0] = -v[Pose.RE];
         bend[1] = -v[Pose.LE];
         bend[2] = v[Pose.RK];
         bend[3] = v[Pose.LK];
         arms();
-        upper[2].set(root).translate(-1.9f, 0, 0).rotateZ(rad(-v[Pose.RLO])).rotateX(rad(-v[Pose.RLF]));
-        upper[3].set(root).translate(1.9f, 0, 0).rotateZ(rad(v[Pose.LLO])).rotateX(rad(-v[Pose.LLF]));
+        upper[2].set(root).translate(real ? -1.76f : -1.9f, 0, 0).rotateZ(rad(-v[Pose.RLO])).rotateX(rad(-v[Pose.RLF]));
+        upper[3].set(root).translate(real ? 1.76f : 1.9f, 0, 0).rotateZ(rad(v[Pose.LLO])).rotateX(rad(-v[Pose.LLF]));
         for (int i = 2; i < 4; i++) {
-            lower[i].set(upper[i]).translate(0, -6, 0).rotateX(rad(bend[i]));
+            lower[i].set(upper[i]).translate(0, real ? -7.1f : -6, 0).rotateX(rad(bend[i]));
         }
         return this;
     }
 
     private float shoulder() {
-        return slim ? 5.5f : 6;
+        return real ? slim ? 3.25f : 3.95f : slim ? 5.5f : 6;
+    }
+
+    private float high() {
+        return real ? 4.3f : 4;
+    }
+
+    /**
+     * How high the hips are. Everything they do is written down for legs of six and six: with longer ones, the feet stay where they
+     * were, and it's the rest that goes up. Somebody who's lying down lies where they lay.
+     */
+    private static float hips(float[] v) {
+        float was = -20, is = -20, fold = 0;
+        for (int i = 0; i < 2; i++) {
+            float t = rad(v[i == 0 ? Pose.RLF : Pose.LLF]), k = t - rad(v[i == 0 ? Pose.RK : Pose.LK]);
+            was = Math.max(was, 6 * Mth.cos(t) + 6 * Mth.cos(k));
+            is = Math.max(is, 7.1f * Mth.cos(t) + 6.9f * Mth.cos(k));
+            fold += Math.max(0, Mth.sin(t)) / 2;
+        }
+        float up = Mth.cos(rad(v[Pose.PITCH]));
+        return 12 + (is - was - 0.6f * fold) * up * up;
     }
 
     private void arms() {
         for (int i = 0; i < 2; i++) {
-            upper[i].set(chest).translate(i == 0 ? -shoulder() : shoulder(), 4, 0).rotate(arm[i]);
-            lower[i].set(upper[i]).translate(0, -4, 0).rotateX(rad(bend[i]));
+            upper[i].set(chest).translate(i == 0 ? -shoulder() : shoulder(), high(), 0).rotate(arm[i]);
+            lower[i].set(upper[i]).translate(0, real ? -4.45f : -4, 0).rotateX(rad(bend[i]));
         }
     }
 
@@ -69,8 +107,8 @@ public final class Doll {
         if (much <= 0.001f) {
             return;
         }
-        Vector3f t = chest.invertAffine(new Matrix4f()).transformPosition(new Vector3f(to)).sub(i == 0 ? -shoulder() : shoulder(), 4, 0);
-        float a = 4, b = 5.4f, d = Mth.clamp(t.length(), 2.2f, a + b - 0.05f);
+        Vector3f t = chest.invertAffine(new Matrix4f()).transformPosition(new Vector3f(to)).sub(i == 0 ? -shoulder() : shoulder(), high(), 0);
+        float a = real ? 4.45f : 4, b = real ? 5.5f : 5.4f, d = Mth.clamp(t.length(), 2.2f, a + b - 0.05f);
         t.normalize();
         float at = (a * a - b * b + d * d) / (2 * d), out = (float) Math.sqrt(Math.max(0, a * a - at * at));
         Vector3f side = new Vector3f(pole).sub(new Vector3f(t).mul(pole.dot(t)));
@@ -105,6 +143,11 @@ public final class Doll {
             bend[i] = Mth.lerp(k, c[i], c[i + 2]);
         }
         arms();
+    }
+
+    /** How far an elbow or a knee is bent, in degrees. */
+    float bend(int i) {
+        return bend[i];
     }
 
     /** Some place on the body, counted from the ground it stands on. */
@@ -163,7 +206,7 @@ public final class Doll {
     public static void at(PoseStack p, Matrix4f m) {
         p.pushPose();
         p.last().pose().mul(m);
-        p.last().normal().mul(new Matrix3f(m));
+        p.last().normal().mul(new Matrix3f(m).scale(1 / (float) Math.sqrt(m.m00() * m.m00() + m.m01() * m.m01() + m.m02() * m.m02())));
     }
 
     /** An arm or a leg. Both halves are cut along the slant of the bend, so there's no gap in the elbow. */

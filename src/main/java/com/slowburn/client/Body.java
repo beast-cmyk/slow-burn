@@ -74,10 +74,16 @@ final class Body {
 
     /** Every few seconds, and now and then twice. The eyes wander a little as well. */
     static void blink(Pose q, float age, int seed) {
-        float t = (age + seed * 37) % 94, u = (age + seed * 37) % 282;
-        if (t < 3 || u > 98 && u < 101) {
-            q.v[Pose.LID] = Math.max(q.v[Pose.LID], 1);
+        float t = (age + seed * 37) % 94, u = (age + seed * 37) % 282 - 98, k = Math.max(lid(t), lid(u));
+        if (k > 0) {
+            q.v[Pose.LID] = Math.max(q.v[Pose.LID], Mth.lerp(k, Math.max(0, q.v[Pose.LID]), 1));
         }
+    }
+
+    /** Lids fall quickly, and take longer to come up again. */
+    private static float lid(float t) {
+        float k = t < 0 || t > 5.5f ? 0 : t < 1.4f ? t / 1.4f : t < 2.1f ? 1 : 1 - (t - 2.1f) / 3.4f;
+        return k * k * (3 - 2 * k);
     }
 
     private Body() {

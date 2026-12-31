@@ -39,19 +39,19 @@ final class FolkRenderer extends EntityRenderer<Person> {
         s.mulPose(Axis.YP.rotationDegrees(-Mth.rotLerp(pt, p.yBodyRotO, p.yBodyRot)));
         float k = SIZE * w.tall;
         s.scale(k, k, k);
-        this.doll.slim = w.her;
+        this.doll.is(w.id(), w.her);
         this.doll.solve(this.pose);
         Vec3 c = this.entityRenderDispatcher.camera.getPosition(), at = p.getPosition(pt);
         double far = c.distanceToSqr(at.x, at.y + 1.6, at.z);
-        Painter.fine = far < 11 * 11;
-        if (Painter.fine && far < 49 && p.mood().up == 0 && this.pose.v[Pose.LID] < 0.7f) {
+        Painter.lod = Painter.lod(far, false);
+        if (far < 49 && p.mood().up == 0 && this.pose.v[Pose.LID] < 0.7f) {
             // they look at you, and not just towards you
             float a = Mth.rotLerp(pt, p.yBodyRotO, p.yBodyRot) * Mth.DEG_TO_RAD, x = (float) (c.x - at.x), z = (float) (c.z - at.z);
             Live.look(this.pose, this.doll.head, new org.joml.Vector3f(x * Mth.cos(a) + z * Mth.sin(a), (float) (c.y - at.y), -x * Mth.sin(a) + z * Mth.cos(a)).div(k), 0.9f);
         }
         Live.face(p.getId(), this.pose, p.tickCount + pt);
         Painter.folk(w, p.wear(), this.doll, this.pose, s, to, light, LivingEntityRenderer.getOverlayCoords(p, 0), p.swayX, p.swayZ, p.spin);
-        Painter.fine = true;
+        Painter.lod = 0;
         s.popPose();
         super.render(p, yaw, pt, s, to, light);
     }
@@ -68,6 +68,7 @@ final class FolkRenderer extends EntityRenderer<Person> {
             float t = p.tickCount - p.doingSince + pt;
             c.over(0, t, Mth.clamp(t / 8, 0, 1) * (1 - Math.min(1, much * 2)), q);
         }
+        Live.talk(p.getId(), q, age, c == null && much < 0.05f && p.getMainHandItem().isEmpty());
         float hit = p.getAttackAnim(pt);
         if (hit > 0) {
             q.v[Pose.RAF] = 130 - 100 * hit;

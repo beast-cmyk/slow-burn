@@ -79,7 +79,8 @@ public final class Pair {
     }
 
     private static Vector3f mouth(Doll d, Pose q, float s) {
-        return d.point(d.head, 0, 1.55f, 4.0f + Painter.LIP * Math.min(1, q.v[Pose.PUCKER])).mul(s);
+        float out = Mth.clamp(q.v[Pose.PUCKER], 0, 1);
+        return (d.real ? d.head.transformPosition(Flesh.mouth(d.who, out)) : d.point(d.head, 0, 1.55f, 4.0f + Painter.LIP * out)).mul(s);
     }
 
     private static void hand(Clip c, int role, float t, int h, Doll me, Doll you, float sm, float sy, float much) {
@@ -95,22 +96,22 @@ public final class Pair {
             boolean own = false;
             Vector3f p, pole = new Vector3f(mine * 0.7f, -1, -0.35f);
             switch (Clip.HOLDS[i]) {
-                case "cheek" -> p = you.point(you.head, theirs * 4.5f, 1.6f, 1.4f);
-                case "hair" -> p = you.point(you.head, theirs * 3.6f, 1.4f, -4.9f);
+                case "cheek" -> p = you.real ? you.point(you.head, theirs * 3.3f, 1.3f, 1.0f) : you.point(you.head, theirs * 4.5f, 1.6f, 1.4f);
+                case "hair" -> p = you.real ? you.point(you.head, theirs * 2.4f, 1.0f, -4.6f) : you.point(you.head, theirs * 3.6f, 1.4f, -4.9f);
                 case "waist" -> {
-                    p = you.point(you.chest, theirs * 4.6f, -1.4f, 0.4f);
+                    p = you.real ? you.point(you.chest, theirs * 3.3f, -0.8f, 0.2f) : you.point(you.chest, theirs * 4.6f, -1.4f, 0.4f);
                     pole.set(mine, -0.5f, -0.5f);
                 }
                 case "back" -> {
-                    p = you.point(you.chest, theirs * 1.4f, 0.8f, -2.9f);
+                    p = you.point(you.chest, theirs * 1.4f, 0.8f, you.real ? -2.3f : -2.9f);
                     pole.set(mine, -0.35f, 0);
                 }
                 case "shoulder" -> {
-                    p = you.point(you.chest, theirs * 5.0f, 6.4f, 0.3f);
+                    p = you.real ? you.point(you.chest, theirs * 3.5f, 5.3f, 0.2f) : you.point(you.chest, theirs * 5.0f, 6.4f, 0.3f);
                     pole.set(mine, -0.8f, 0);
                 }
-                case "chest" -> p = you.point(you.chest, theirs * 1.8f, 3.4f, 2.7f);
-                case "collar" -> p = you.point(you.chest, theirs * 1.5f, 5.0f, 2.7f);
+                case "chest" -> p = you.point(you.chest, theirs * 1.6f, 3.6f, 2.7f);
+                case "collar" -> p = you.point(you.chest, theirs * 1.5f, 5.0f, you.real ? 2.0f : 2.7f);
                 case "low" -> {
                     own = true;
                     p = new Vector3f(mine * 6.2f, 13.2f, 0);
@@ -130,7 +131,7 @@ public final class Pair {
                 }
                 default -> {
                     own = true;
-                    p = me.point(me.upper[h == 0 ? 2 : 3], 0, -5, 2.6f);
+                    p = me.point(me.upper[h == 0 ? 2 : 3], 0, -5, me.real ? 2.1f : 2.6f);
                 }
             }
             if (!own) {

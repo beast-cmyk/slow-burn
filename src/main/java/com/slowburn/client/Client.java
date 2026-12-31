@@ -33,6 +33,8 @@ public final class Client {
 
     private static void again(ResourceManager m) {
         Vox.forget();
+        Locks.forget();
+        Flesh.forget();
         Clip.forget();
     }
 
