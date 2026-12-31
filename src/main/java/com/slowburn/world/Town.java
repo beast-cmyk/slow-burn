@@ -35,6 +35,8 @@ import java.util.UUID;
 public class Town extends SavedData {
     public BlockPos middle;
     public boolean built;
+    /** The city behind it: whether it's there, and whether it's going up. */
+    public boolean city, growing;
     private final Map<String, float[]> spots = new HashMap<>();
     // while it's being built
     private Iterator<Map.Entry<Long, BlockState>> work;
@@ -125,8 +127,11 @@ public class Town extends SavedData {
     private static double score(ServerLevel level, int x, int z) {
         double sum = 0, all = 0;
         int n = 0;
-        for (int i = -40; i <= 40; i += 20) {
-            for (int k = -40; k <= 50; k += 18) {
+        for (int i = -70; i <= 100; i += 28) {
+            for (int k = -170; k <= 50; k += 27) {
+                if (k > -45 && Math.abs(i) > 45) {
+                    continue;
+                }
                 double h = height(level, x + i, z + k);
                 sum += h;
                 all += h * h;
@@ -142,8 +147,8 @@ public class Town extends SavedData {
     private static int mean(ServerLevel level, BlockPos m) {
         double sum = 0;
         int n = 0;
-        for (int i = -30; i <= 30; i += 15) {
-            for (int k = -30; k <= 30; k += 15) {
+        for (int i = -40; i <= 60; i += 20) {
+            for (int k = -130; k <= 30; k += 20) {
                 sum += Math.max(level.getSeaLevel(), height(level, m.getX() + i, m.getZ() + k));
                 n++;
             }
@@ -168,7 +173,7 @@ public class Town extends SavedData {
         long until = System.nanoTime() + 32_000_000L;
         int wide = Draw.EAST - Draw.WEST + 1 + EDGE * 2, deep = Draw.SOUTH - Draw.NORTH + 1 + EDGE * 2;
         while (this.column < wide * deep) {
-            column(level, Draw.WEST - EDGE + this.column % wide, Draw.NORTH - EDGE + this.column / wide);
+            column(level, Draw.WEST - EDGE + this.column % wide, Draw.NORTH - EDGE + this.column / wide, Draw.WEST, Draw.EAST, Draw.NORTH, Draw.SOUTH, Draw.HIGH);
             this.column++;
             if (System.nanoTime() > until) {
                 tell(level, (int) (this.column * 60L / (wide * deep)));
@@ -197,6 +202,7 @@ public class Town extends SavedData {
             }
         }
         this.built = true;
+        this.growing = com.slowburn.Conf.CITY.get();
         this.plan = null;
         this.work = null;
         this.joins = null;
@@ -206,7 +212,7 @@ public class Town extends SavedData {
     }
 
     /** One column of the ground: level in the middle, and going back to how it was towards the edge. */
-    private void column(ServerLevel level, int x, int z) {
+    private void column(ServerLevel level, int x, int z, int west, int east, int north, int south, int high) {
         int wx = this.middle.getX() + x, wz = this.middle.getZ() + z, y0 = this.middle.getY();
         int h = level.getHeight(Heightmap.Types.WORLD_SURFACE, wx, wz) - 1;
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(wx, h, wz);
@@ -219,13 +225,13 @@ public class Town extends SavedData {
             h--;
             p.setY(h);
         }
-        int out = Math.max(Math.max(Draw.WEST - x, x - Draw.EAST), Math.max(Draw.NORTH - z, z - Draw.SOUTH));
+        int out = Math.max(Math.max(west - x, x - east), Math.max(north - z, z - south));
         boolean in = out <= 0;
         int want = in ? y0 : Math.round(net.minecraft.util.Mth.lerp(net.minecraft.util.Mth.clamp(out / (float) (EDGE + 1), 0, 1), y0, h));
         boolean wet = !in && h < level.getSeaLevel() - 1 && want < level.getSeaLevel();
         BlockState grass = Blocks.GRASS_BLOCK.defaultBlockState(), dirt = Blocks.DIRT.defaultBlockState();
         int top = level.getHeight(Heightmap.Types.WORLD_SURFACE, wx, wz) + 1;
-        for (int y = Math.max(top, in ? y0 + Draw.HIGH : 0); y > want; y--) {
+        for (int y = Math.max(top, in ? y0 + high : 0); y > want; y--) {
             p.setY(y);
             if (!level.getBlockState(p).isAir() && !(wet && y < level.getSeaLevel())) {
                 level.setBlock(p, Blocks.AIR.defaultBlockState(), 2 | 16);
@@ -235,10 +241,135 @@ public class Town extends SavedData {
             p.setY(y);
             level.setBlock(p, y == want && !wet ? grass : y > want - 4 ? dirt : Blocks.STONE.defaultBlockState(), 2 | 16);
         }
-        if (in && Draw.rise(x, z) == 0 && z < 28 && Math.floorMod((wx * 73428767 ^ wz * 91278341) >> 7, 9) == 0) {
+        if (in && z > City.SOUTH && Draw.rise(x, z) == 0 && z < 28 && Math.floorMod((wx * 73428767 ^ wz * 91278341) >> 7, 9) == 0) {
             p.setY(want + 1);
             level.setBlock(p, Blocks.GRASS.defaultBlockState(), 2 | 16);
         }
+    }
+
+    // the city, a piece at a time
+    private List<java.util.function.Consumer<Draw>> parts;
+    private City city_;
+    private int part, tellTo;
+
+    /** The same for the city, once the town's there. People can already walk about in it while it goes up. */
+    public void grow(ServerLevel level) {
+        if (!this.built || this.city || !this.growing) {
+            return;
+        }
+        if (this.city_ == null) {
+            this.city_ = new City(RandomSource.create(level.getSeed() ^ this.middle.asLong() ^ 77));
+            this.parts = this.city_.parts();
+            this.part = -1;
+            this.column = 0;
+            this.work = null;
+        }
+        long until = System.nanoTime() + 24_000_000L;
+        int wide = City.EAST - City.WEST + 1 + EDGE * 2, deep = City.SOUTH - City.NORTH + 1 + EDGE * 2;
+        while (this.column < wide * deep) {
+            // from the old town outwards
+            int x = City.WEST - EDGE + this.column % wide, z = City.SOUTH + EDGE - this.column / wide;
+            this.column++;
+            if (z > City.SOUTH && x >= Draw.WEST - 1 && x <= Draw.EAST + 1) {
+                continue;
+            }
+            column(level, x, z, City.WEST, City.EAST, City.NORTH, City.SOUTH, City.HIGH);
+            if (System.nanoTime() > until) {
+                rising(level, (int) (this.column * 45L / (wide * deep)));
+                return;
+            }
+        }
+        BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
+        while (true) {
+            if (this.work == null || !this.work.hasNext()) {
+                if (this.joins != null) {
+                    join(level);
+                }
+                if (++this.part >= this.parts.size()) {
+                    break;
+                }
+                Draw d = new Draw(RandomSource.create(level.getSeed() + this.part * 31L));
+                this.city_.draw(this.parts.get(this.part), d);
+                d.spots.forEach((k, s) -> this.spots.put(k, new float[] { s.x(), s.y(), s.z(), s.yaw() }));
+                this.work = d.blocks.entrySet().iterator();
+                this.joins = new ArrayList<>();
+                rising(level, 45 + this.part * 55 / this.parts.size());
+                if (System.nanoTime() > until) {
+                    return;
+                }
+            }
+            while (this.work.hasNext()) {
+                Map.Entry<Long, BlockState> e = this.work.next();
+                long k = e.getKey();
+                at.set(this.middle.getX() + BlockPos.getX(k), this.middle.getY() + BlockPos.getY(k), this.middle.getZ() + BlockPos.getZ(k));
+                BlockState s = e.getValue();
+                level.setBlock(at, s, 2 | 16);
+                if (s.getBlock() instanceof CrossCollisionBlock || s.getBlock() instanceof WallBlock || s.getBlock() instanceof StairBlock) {
+                    this.joins.add(at.immutable());
+                }
+                if (System.nanoTime() > until) {
+                    return;
+                }
+            }
+        }
+        this.city = true;
+        this.growing = false;
+        this.city_ = null;
+        this.parts = null;
+        this.work = null;
+        this.joins = null;
+        setDirty();
+        fish(level);
+        for (ServerPlayer p : level.players()) {
+            p.sendSystemMessage(net.minecraft.network.chat.Component.translatable("slowburn.city.done").withStyle(net.minecraft.network.chat.Style.EMPTY.withColor(0xFFD28A)));
+        }
+    }
+
+    private void join(ServerLevel level) {
+        for (BlockPos p : this.joins) {
+            BlockState s = level.getBlockState(p), t = Block.updateFromNeighbourShapes(s, level, p);
+            if (t != s && !t.isAir()) {
+                level.setBlock(p, t, 2 | 16);
+            }
+        }
+        this.joins = null;
+    }
+
+    private void rising(ServerLevel level, int done) {
+        if (++this.tellTo % 10 == 0) {
+            for (ServerPlayer p : level.players()) {
+                if (near(p.position(), "square", 400)) {
+                    p.displayClientMessage(net.minecraft.network.chat.Component.translatable("slowburn.city.building", Math.min(99, done)), true);
+                }
+            }
+        }
+    }
+
+    /** Somebody has to live in all that water. */
+    private void fish(ServerLevel level) {
+        Vec3 t = at("tank", null);
+        if (t == null) {
+            return;
+        }
+        for (int i = 0; i < 26; i++) {
+            net.minecraft.world.entity.Mob f = i % 9 == 8 ? net.minecraft.world.entity.EntityType.TURTLE.create(level) : i % 4 == 3 ? net.minecraft.world.entity.EntityType.PUFFERFISH.create(level) : net.minecraft.world.entity.EntityType.TROPICAL_FISH.create(level);
+            if (f != null) {
+                double x = t.x + level.random.nextInt(23) - 11, z = t.z + (level.random.nextBoolean() ? level.random.nextInt(5) - 2 : 11 + level.random.nextInt(3));
+                f.moveTo(x, t.y + level.random.nextInt(4) - 2, z, level.random.nextInt(360), 0);
+                f.finalizeSpawn(level, level.getCurrentDifficultyAt(f.blockPosition()), net.minecraft.world.entity.MobSpawnType.STRUCTURE, null, null);
+                f.setPersistenceRequired();
+                level.addFreshEntity(f);
+            }
+        }
+    }
+
+    /** Whether a place is anywhere in the town or the city. */
+    public boolean covers(double x, double z) {
+        if (this.middle == null) {
+            return false;
+        }
+        int a = (int) Math.floor(x) - this.middle.getX(), b = (int) Math.floor(z) - this.middle.getZ();
+        return a >= Draw.WEST && a <= Draw.EAST && b >= Draw.NORTH && b <= Draw.SOUTH || this.city && City.in(a, b);
     }
 
     private void tell(ServerLevel level, int done) {
@@ -313,7 +444,12 @@ public class Town extends SavedData {
 
     /** Anybody who's been lost is found again, and nobody is there twice. */
     void count(ServerLevel level) {
-        if (!this.built || !level.isLoaded(this.middle) || level.getNearestPlayer(this.middle.getX(), this.middle.getY(), this.middle.getZ(), 60, false) == null) {
+        if (!this.built || !level.isLoaded(this.middle) || level.players().stream().noneMatch(p -> p.distanceToSqr(this.middle.getCenter()) < 3600 || covers(p.getX(), p.getZ()))) {
+            return;
+        }
+        Vec3 plaza = at("plaza", null);
+        // whoever is in the part that isn't there just now isn't lost
+        if (plaza != null && !level.isLoaded(BlockPos.containing(plaza))) {
             return;
         }
         for (Who w : Who.values()) {
@@ -350,6 +486,8 @@ public class Town extends SavedData {
         if (t.contains("x")) {
             w.middle = new BlockPos(t.getInt("x"), t.getInt("y"), t.getInt("z"));
             w.built = t.getBoolean("built");
+            w.city = t.getBoolean("city");
+            w.growing = t.getBoolean("growing");
             CompoundTag s = t.getCompound("spots");
             for (String k : s.getAllKeys()) {
                 int[] a = s.getIntArray(k);
@@ -366,6 +504,8 @@ public class Town extends SavedData {
             t.putInt("y", this.middle.getY());
             t.putInt("z", this.middle.getZ());
             t.putBoolean("built", this.built);
+            t.putBoolean("city", this.city);
+            t.putBoolean("growing", this.growing);
             CompoundTag s = new CompoundTag();
             this.spots.forEach((k, a) -> s.putIntArray(k, new int[] { Math.round(a[0] * 100), Math.round(a[1] * 100), Math.round(a[2] * 100), Math.round(a[3] * 100) }));
             t.put("spots", s);

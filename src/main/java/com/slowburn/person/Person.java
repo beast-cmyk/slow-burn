@@ -47,6 +47,9 @@ public class Person extends PathfinderMob {
     private int actLeft, talking, stuck, gone, call;
     private String place = "";
     private boolean there;
+    /** Somebody they've got something to say to, and how much longer they'll go on looking for them. */
+    private ServerPlayer seeks;
+    private int seeking, leaving;
     // on the player's screen: when they began to do what they're doing, and what they look like while they change
     public String doing = "";
     public int doingSince;
@@ -120,9 +123,13 @@ public class Person extends PathfinderMob {
     }
 
     /** Their mouth moves for as long as it takes to say so much. */
-    public void speak(int letters) {
-        this.talking = Math.min(80, 8 + letters / 2);
+    public void speak(String s) {
+        this.talking = Math.min(400, 8 + (int) (s.length() / 0.82f));
         this.entityData.set(SPEAK, 1);
+        CompoundTag t = new CompoundTag();
+        t.putInt("id", getId());
+        t.putString("s", s);
+        com.slowburn.net.Net.around(this, "voice", t);
     }
 
     public boolean speaking() {
@@ -153,9 +160,31 @@ public class Person extends PathfinderMob {
         this.place = "";
     }
 
+    /** Go after them, and have it out. */
+    public void after(ServerPlayer p) {
+        this.seeks = p;
+        this.seeking = 700;
+        this.leaving = 0;
+    }
+
+    /** Get away from here, quickly. */
+    public void away(ServerPlayer p) {
+        this.leaving = 160;
+        this.seeks = null;
+        this.there = false;
+        this.gone = 0;
+        Vec3 v = this.position().subtract(p.position()).multiply(1, 0, 1);
+        v = this.position().add((v.lengthSqr() < 0.01 ? new Vec3(1, 0, 0) : v.normalize()).scale(14));
+        this.getNavigation().moveTo(v.x, v.y, v.z, 1.15);
+    }
+
     public void follow(Player p) {
         this.follows = p == null ? null : p.getUUID();
         this.place = "";
+    }
+
+    public boolean following(Player p) {
+        return p.getUUID().equals(this.follows);
     }
 
     public boolean following() {
@@ -194,6 +223,14 @@ public class Person extends PathfinderMob {
             return;
         }
         ServerLevel level = (ServerLevel) this.level();
+        if (this.leaving > 0) {
+            this.leaving--;
+            return;
+        }
+        if (this.seeks != null) {
+            seek(level);
+            return;
+        }
         if (this.follows != null) {
             Player p = level.getPlayerByUUID(this.follows);
             if (p != null) {
@@ -213,6 +250,32 @@ public class Person extends PathfinderMob {
         }
     }
 
+    private void seek(ServerLevel level) {
+        ServerPlayer p = this.seeks;
+        if (--this.seeking <= 0 || p.isRemoved() || p.level() != level || !p.isAlive()) {
+            this.seeks = null;
+            return;
+        }
+        this.getLookControl().setLookAt(p, 40, 40);
+        double d = this.distanceToSqr(p);
+        if (Talk.of(p) != null || com.slowburn.love.Duo.busy(p)) {
+            // not in the middle of it. they stand there and look
+            if (d < 36) {
+                this.getNavigation().stop();
+                face(p.position());
+                return;
+            }
+        } else if (d < 7) {
+            this.seeks = null;
+            this.getNavigation().stop();
+            Talk.begin(p, this);
+            return;
+        }
+        if (this.tickCount % 8 == 0) {
+            this.getNavigation().moveTo(p, 1.2);
+        }
+    }
+
     private void face(Vec3 to) {
         double dx = to.x - getX(), dz = to.z - getZ();
         if (dx * dx + dz * dz > 0.04) {
@@ -225,6 +288,17 @@ public class Person extends PathfinderMob {
     /** Where they ought to be at this hour. */
     private String now(long t, boolean rain) {
         Who w = who();
+        Town town = Town.of((ServerLevel) this.level());
+        if (town.city) {
+            long d = this.level().getDayTime() / 24000;
+            // some of them are in the city for lunch, and two of them have something to do there in the evening
+            if (t >= 7000 && t < 10600 && !rain && (d + w.ordinal()) % 3 == 0) {
+                return "city." + w.ordinal();
+            }
+            if (t >= 11800 && t < 16500 && d % 3 == 1 && (w == Who.JUNO || w == Who.CASS) && this.spouse == null) {
+                return w.id() + ".city";
+            }
+        }
         if (t >= 14500 && t < 23200 && w != Who.WREN && w != Who.RAF && !(w == Who.JUNO && t < 17500) && !(w == Who.NADIA && t < 19000)) {
             return this.spouse != null ? "spouse" : w.id() + ".home";
         }
@@ -267,7 +341,7 @@ public class Person extends PathfinderMob {
         this.there = false;
         boolean seen = level.getNearestPlayer(this, 40) != null;
         // too far to walk, or stuck, and nobody is looking: be there
-        if (d > 2600 || this.stuck > 14 && !seen || this.stuck > 60) {
+        if (d > 2600 && (!seen || this.stuck > 6) || this.stuck > 14 && !seen || this.stuck > 60) {
             this.moveTo(at.x, at.y, at.z, town.yaw(to), 0);
             this.stuck = 0;
             return;
@@ -294,7 +368,7 @@ public class Person extends PathfinderMob {
             return;
         }
         if (!at.endsWith(".work")) {
-            if (who() == Who.JUNO && at.endsWith(".evening")) {
+            if (who() == Who.JUNO && (at.endsWith(".evening") || at.endsWith(".city"))) {
                 act("one.sing", 0);
                 feel(Mood.HAPPY);
             } else if (who() == Who.WREN && at.endsWith(".evening")) {

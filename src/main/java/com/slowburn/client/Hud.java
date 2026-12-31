@@ -158,6 +158,14 @@ public final class Hud {
         }
     }
 
+    /** And that goes down to where the hotbar was, out of the way of a face. */
+    @SubscribeEvent
+    public static void words(net.minecraftforge.client.event.CustomizeGuiOverlayEvent.Chat e) {
+        if (Stage.on() && Minecraft.getInstance().screen == null) {
+            e.setPosY(e.getPosY() + 30);
+        }
+    }
+
     private static final java.util.Set<String> GONE = java.util.Set.of("hotbar", "crosshair", "player_health", "armor_level", "food_level", "air_level", "experience_bar", "item_name", "jump_bar", "mount_health", "potion_icons");
 
     static void draw(GuiGraphics g, Font font, int w, int h, float pt) {

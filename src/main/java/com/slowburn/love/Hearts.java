@@ -26,6 +26,8 @@ public class Hearts extends SavedData {
         /** They've said that they aren't grown up: everybody is their friend, and nothing more. */
         public boolean young;
         public int day = -1;
+        /** What's being said about them. */
+        final java.util.List<Gossip.Rumour> rumours = new java.util.ArrayList<>();
 
         public Bond with(Who w) {
             Bond b = this.bonds.computeIfAbsent(w, k -> new Bond());
@@ -36,6 +38,7 @@ public class Hearts extends SavedData {
         /** Everybody is a friend from now on, and nobody has to explain anything. */
         void befriend(ServerPlayer p) {
             this.young = true;
+            this.rumours.clear();
             for (Who w : Who.values()) {
                 Bond b = with(w);
                 if (b.state == Bond.State.STRANGER) {
@@ -113,6 +116,7 @@ public class Hearts extends SavedData {
             t.putBoolean("letter", this.letter);
             t.putBoolean("young", this.young);
             t.putInt("day", this.day);
+            t.put("rumours", Gossip.save(this.rumours));
             if (this.partner != null) {
                 t.putUUID("partner", this.partner);
             }
@@ -131,6 +135,7 @@ public class Hearts extends SavedData {
             h.letter = t.getBoolean("letter");
             h.young = t.getBoolean("young");
             h.day = t.getInt("day");
+            h.rumours.addAll(Gossip.load(t));
             h.partner = t.hasUUID("partner") ? t.getUUID("partner") : null;
             return h;
         }

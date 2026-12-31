@@ -31,6 +31,7 @@ public final class Days {
             Who own = h.own();
             if (t < 2500 && h.day != today) {
                 h.day = today;
+                Gossip.morning(level, p, today);
                 morning(level, p, h, own, today);
             } else if (own != null && t > 14200 && t < 22500 && WAITED.getOrDefault(p.getUUID(), -1) != today) {
                 Person w = Town.find(level, own);

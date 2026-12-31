@@ -1,12 +1,12 @@
 # Slow Burn
 
-A romance mod for Minecraft Java 1.20.1 (Forge). Ten people live in Lantern Bay, a small town by the sea. Get to know them, and see what happens.
+A romance mod for Minecraft Java 1.20.1 (Forge). Ten people live in Lantern Bay, an old harbour town with a modern city behind it. Get to know them, and see what happens.
 
 It needs only Forge. Put the jar in your `mods` folder.
 
 ## How to begin
 
-1. You're given a letter the first time you join a world. Use it, then click **Go to Lantern Bay** in the chat. The town takes a few seconds to build.
+1. You're given a letter the first time you join a world. Use it, then click **Go to Lantern Bay** in the chat. The town takes a few seconds to build, and the city goes up behind it straight afterwards.
 2. Right-click somebody to talk. What they say comes up in the chat.
 3. With the AI on (see below), type whatever you like. Without it, click an answer in the chat or press its number.
 
@@ -25,7 +25,7 @@ It needs only Forge. Put the jar in your `mods` folder.
 ## Getting closer
 
 * Talk, flirt, bring flowers, and learn what each of them likes. The hearts at the top of the screen show how it's going.
-* Ask them out. Where you can go depends on the hour and the weather: a picnic, the stars, a dance in the square, one umbrella in the rain, a candle on the terrace, the watchtower until sunrise.
+* Ask them out. Where you can go depends on the hour and the weather: a picnic, the stars, a dance in the square, one umbrella in the rain, a candle on the terrace, the watchtower until sunrise. In the city there's the cinema, the top of the Needle at night, the big wheel, the aquarium, and coffee on the corner.
 * When you step closer, wait until their eyes drop to your mouth, and then press Space. Too soon, and they'll turn their head.
 * After a kiss, you can say that you don't want to do this with anybody else. Later there's a ring (two gold, one diamond on top), a wedding with the whole town, and a home.
 * You can also be jealous, fight, make up, break up, and find a letter under your door.
@@ -33,6 +33,19 @@ It needs only Forge. Put the jar in your `mods` folder.
 ## Through your own eyes
 
 Kisses, hugs, dances and dates are in first person: you see their face come closer, your own hands, and the dark when your eyes close. Move the mouse to look round a little. Press F5 to see it from outside instead; the mod remembers which you like.
+
+Faces move: lips shape the words while somebody speaks, eyes find yours and drop to your mouth, lids and brows go with the mood. The chat tells you the rest, moment by moment, while it happens.
+
+## The city
+
+Follow Harbour Street north from the square. There are avenues with cars, taxis and buses, a train over the second street, and crowds who walk, stop and stare, and have something to say when you right-click them. Step onto the light at the foot of the Needle or the big wheel to go up, and onto the one at the top to come down.
+
+* A new town gets its city by itself. In a world whose town was built with an older version, click **Build the city** in the chat when you join, or use `/slowburn city`. It takes the land to the north of the square (about 230 by 150 blocks), so move anything you've built there first.
+* Fewer people and cars, for a slower computer: `crowd` and `cars` in `config/slowburn-common.toml`. No city at all: `city = false`.
+
+## People talk
+
+If you kiss somebody, whoever sees it reacts there and then, and tells somebody else. By the next day it may have reached the one you're with. Then you'll be asked about it. You can tell the truth, lie, or be found out twice.
 
 ## Talk freely (AI)
 
@@ -62,9 +75,10 @@ Sneak and right-click them with an empty hand. You can hold hands, dance, hug, s
 ## Commands
 
 * `/slowburn go` takes you to the town.
+* `/slowburn city` builds the city, if the town hasn't got one.
 * `/slowburn find mira` tells you where somebody is.
 * `/slowburn love mira 500` (cheats on) sets how somebody feels, from 0 to 1000.
 
-Settings are in `config/slowburn-common.toml`: how fast people fall for you, how fast they talk, the letter, and whether players can romance each other.
+Settings are in `config/slowburn-common.toml`: how fast people fall for you, how fast they talk, the letter, the city and how busy it is, and whether players can romance each other.
 
 Everything in it (skins, hair, clothes, movements, writing and music) was made for this mod. Everybody in it is an adult.

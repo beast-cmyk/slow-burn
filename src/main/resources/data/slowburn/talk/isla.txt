@@ -151,3 +151,18 @@ own food = A boiled egg, in total silence.
 own fear = The knock at three in the morning. And the night when there isn't one, and there should have been.
 own laugh = Page forty-one. He fights a crocodile with a hat.
 own today = Eleven patients. Ten were perfectly well. They only wanted somebody to ask.
+own caught.1 = Pupils dilated. Colour high. Breathing rapid. I've seen those symptoms in you before. I was under the impression that I was the cause.
+own caught.2 = I sat on the floor, and I let you see me tired. Nobody has seen me tired. That's the part that I shan't get over.
+own caught.end = There's a point where one stops treating and lets go. I'm generally the one who tells other people. I'm calling it. It's ten past four.
+own heard = Three patients {day}, and not one of them was ill. They'd come to see how I was. I had to ask them why.
+own gossip = I'm told that you and {rival} have been sharing breath. In flu season. I'd like it noted that I'm asking as a physician.
+own saw = I've bandages, if either of you faints!
+own saw.crush = * Dr Winter drops her bag, and spends rather a long time on her knees picking up small bottles.
+own friend = I've prescribed {rival} soup, sleep and never seeing you again. The patient isn't complying.
+
+// in the city
+own cinema.1 = He'd be dead, medically speaking. From that height? Sorry. Sorry! I'll be good. Hold my hand, and I'll be good.
+own needle.1 = Do you know how many of those lights are people who ought to be asleep? I've told them. I've told most of them personally.
+own wheel.1 = Your pulse is a hundred and ten. I'm not showing off, I've just got hold of your wrist. Mine's worse.
+own aquarium.1 = It's supposed to lower the blood pressure, watching fish. I'll let you know. So far it isn't working at all.
+own cafe.1 = It's my first day off since March. I didn't know what people did. Is it this? Is this what people do? I've been a FOOL.

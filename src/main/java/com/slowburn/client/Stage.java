@@ -290,6 +290,11 @@ public final class Stage {
 
     /** What one of them sees, when both have been put where they belong. */
     static Sight sight(Scene s, boolean first, float yaw) {
+        return sight(s, first, yaw, 1);
+    }
+
+    /** At them: how much of your attention they've got, and how much of it is on whatever the two of you are looking at. */
+    static Sight sight(Scene s, boolean first, float yaw, float at_) {
         Doll me = first ? s.now.a : s.now.b, you = first ? s.now.b : s.now.a;
         float mine = first ? s.now.sa : s.now.sb, theirs = first ? s.now.sb : s.now.sa, my = first ? yaw : yaw + 180, your = my + 180;
         Vec3 at = world(s, me.point(me.head, 0, 4.1f, 0), mine, my), face = world(s, you.point(you.head, 0, 3.3f, 3.6f), theirs, your);
@@ -314,8 +319,9 @@ public final class Stage {
         // your eyes find theirs, unless their head's on your shoulder and there's nothing there to find
         double dot = ahead.dot(to), k = Mth.clamp((dot - 0.35) / 0.4, 0, 1);
         k = Math.max(k * k * (3 - 2 * k) * 0.92, switch (s.name) {
-            case "sit" -> 0.55;
-            case "umbrella", "lean", "sleep" -> 0.3;
+            case "sit" -> 0.62 * at_;
+            case "lean" -> 0.36 * at_;
+            case "umbrella", "sleep" -> 0.3;
             default -> 0;
         });
         return new Sight(at, ahead.scale(1 - k).add(to.scale(k)).normalize(), up);
@@ -338,7 +344,11 @@ public final class Stage {
         boolean first = s.a == mc.player.getId(), kiss = kiss(s), dance = s.name.startsWith("dance") || s.name.equals("spin");
         // where everything will be when the next picture is drawn
         solve(s, a, b, s.age + 1, 1);
-        Sight v = sight(s, first, s.yaw);
+        // side by side: at the view, and at them, and at the view again. Always at them when they're speaking
+        boolean view = s.name.equals("sit") || s.name.equals("lean");
+        float want = !view || Live.talks(first ? s.b : s.a) ? 1 : s.age < 60 ? 0 : 0.5f - 0.5f * Mth.cos((s.age - 60) * 0.026f);
+        glance += (want - glance) * 0.07f;
+        Sight v = sight(s, first, s.yaw, glance);
         Pose q = first ? s.now.pa : s.now.pb;
         // you can look round a bit, and your eyes come back by themselves
         float dx = Mth.wrapDegrees(mc.player.getYRot() - wasX), dy = mc.player.getXRot() - wasY;
@@ -392,7 +402,7 @@ public final class Stage {
         }
     }
 
-    private static float base;
+    private static float base, glance;
 
     @SubscribeEvent
     public static void view(ViewportEvent.ComputeFov e) {
@@ -429,10 +439,33 @@ public final class Stage {
         }
         float t = s.age + pt;
         solve(s, a, b, t, pt);
+        alive(s, a, b, t, pt);
         int light = LevelRenderer.getLightColor(level, BlockPos.containing(s.at.x, s.at.y + 1.2, s.at.z));
         float yaw = Mth.lerp(pt, s.yawO, s.yaw), sway = Mth.lerp(pt, s.swayO, s.sway);
         put(a, s.now.a, s.now.pa, s.now.sa, s, p, to, c, yaw, light, sway);
         put(b, s.now.b, s.now.pb, s.now.sb, s, p, to, c, yaw + 180, light, sway);
+    }
+
+    /** Eyes that find each other, or look at a mouth; and lips that aren't still when they're kissed. */
+    static void alive(Scene s, Entity a, Entity b, float t, float pt) {
+        Pair n = s.now;
+        boolean kiss = kiss(s);
+        for (int i = 0; i < 2; i++) {
+            Doll me = i == 0 ? n.a : n.b, you = i == 0 ? n.b : n.a;
+            Pose q = i == 0 ? n.pa : n.pb;
+            Entity e = i == 0 ? a : b;
+            float mine = i == 0 ? n.sa : n.sb, theirs = i == 0 ? n.sb : n.sa;
+            if (q.v[Pose.LID] < 0.75f) {
+                Vector3f p = you.point(you.head, q.v[Pose.GY] < -0.5f ? 0 : i == 0 ? -1.2f : 1.2f, q.v[Pose.GY] < -0.5f ? 1.5f : 4, 4);
+                Live.look(q, me.head, new Vector3f(-p.x * theirs / mine, p.y * theirs / mine, -p.z * theirs / mine), 0.92f);
+            }
+            if (kiss) {
+                Live.kiss(q, t, i == 0);
+            }
+            if (e instanceof Person) {
+                Live.face(e.getId(), q, e.tickCount + pt);
+            }
+        }
     }
 
     private static void put(Entity e, Doll d, Pose q, float size, Scene s, PoseStack p, MultiBufferSource to, Vec3 c, float yaw, int light, float sway) {
@@ -462,6 +495,7 @@ public final class Stage {
 
     private static void solve(Scene s, Entity a, Entity b, float t, float pt) {
         Pair n = s.now;
+        n.stir = s.was.stir = kiss(s) ? 1 : 0;
         ready(n, a, b, t);
         n.solve(s.clip, s.clip.loop ? t : Math.min(t, s.clip.ticks), 1);
         if (s.old != null && t < BLEND) {
@@ -491,7 +525,7 @@ public final class Stage {
         q.clear();
         q.v[Pose.TB] += Mth.sin(t * 0.11f + e.getId()) * 0.8f;
         if (e instanceof Person p) {
-            Body.face(q, p.mood(), p.tickCount, p.who().ordinal() * 13, p.speaking());
+            Body.face(q, p.mood(), p.tickCount, p.who().ordinal() * 13);
         } else {
             Body.blink(q, e.tickCount, 5);
         }

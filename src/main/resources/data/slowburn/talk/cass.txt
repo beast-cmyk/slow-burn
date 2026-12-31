@@ -191,3 +191,18 @@ own food = Toast. Cut into triangles. I'm not a savage.
 own fear = Being ordinary. Being forgotten. Moths.
 own laugh = I don't laugh. I'm told I exhaled sharply, once, in the spring.
 own today = Intolerable. Nobody argued with me until you got here.
+own caught.1 = I see. No, do go on. I've an excellent view. I have forty windows, and I appear to have chosen the wrong one to look out of.
+own caught.2 = I told you that I didn't share. I told you that I'd never learnt how. I thought you'd understood that I was frightened.
+own caught.end = I shall have your things sent round. I've had them alphabetised. It gave me something to do that wasn't this.
+own heard = I'm informed that you've been seen. By eleven people. I asked for it in writing, and then I found that I couldn't read it.
+own gossip = I take no interest in the town's chatter. You and {rival}, however, on a public street. I had to have it repeated to me. Twice.
+own saw = * Mr Thorne consults his watch, very pointedly, and doesn't move on.
+own saw.crush = * A cane snaps, quite cleanly. Cassian Thorne looks at both halves of it. // I was... passing.
+own friend = I had always supposed that I was the unpleasant one in this town. {rival} would like a word with you. I'd wear a coat.
+
+// in the city
+own cinema.1 = I've hired the whole back row. Don't look at me like that. I like to be able to concentrate. On the film. Obviously.
+own needle.1 = I own a piece of this building. I've never once come up here. It didn't seem worth the lift until I had somebody to show it to.
+own wheel.1 = I'm perfectly calm. This is my calm face. I'd be obliged if you'd go on holding my hand, so that it can be calm as well.
+own aquarium.1 = My mother used to say that I was a cold fish. I'd like it noted that they all look very happy.
+own cafe.1 = I've got eleven appointments this afternoon. I had eleven appointments this afternoon.

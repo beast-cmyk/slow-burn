@@ -10,6 +10,7 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
 
 /** The people of the town. */
 final class FolkRenderer extends EntityRenderer<Person> {
@@ -40,7 +41,17 @@ final class FolkRenderer extends EntityRenderer<Person> {
         s.scale(k, k, k);
         this.doll.slim = w.her;
         this.doll.solve(this.pose);
+        Vec3 c = this.entityRenderDispatcher.camera.getPosition(), at = p.getPosition(pt);
+        double far = c.distanceToSqr(at.x, at.y + 1.6, at.z);
+        Painter.fine = far < 11 * 11;
+        if (Painter.fine && far < 49 && p.mood().up == 0 && this.pose.v[Pose.LID] < 0.7f) {
+            // they look at you, and not just towards you
+            float a = Mth.rotLerp(pt, p.yBodyRotO, p.yBodyRot) * Mth.DEG_TO_RAD, x = (float) (c.x - at.x), z = (float) (c.z - at.z);
+            Live.look(this.pose, this.doll.head, new org.joml.Vector3f(x * Mth.cos(a) + z * Mth.sin(a), (float) (c.y - at.y), -x * Mth.sin(a) + z * Mth.cos(a)).div(k), 0.9f);
+        }
+        Live.face(p.getId(), this.pose, p.tickCount + pt);
         Painter.folk(w, p.wear(), this.doll, this.pose, s, to, light, LivingEntityRenderer.getOverlayCoords(p, 0), p.swayX, p.swayZ, p.spin);
+        Painter.fine = true;
         s.popPose();
         super.render(p, yaw, pt, s, to, light);
     }
@@ -51,7 +62,7 @@ final class FolkRenderer extends EntityRenderer<Person> {
         q.clear();
         Body.stand(q, swing, much, age, seed, p.who().her);
         Body.look(q, Mth.wrapDegrees(Mth.rotLerp(pt, p.yHeadRotO, p.yHeadRot) - Mth.rotLerp(pt, p.yBodyRotO, p.yBodyRot)), Mth.lerp(pt, p.xRotO, p.getXRot()));
-        Body.face(q, p.mood(), age, seed, p.speaking());
+        Body.face(q, p.mood(), age, seed);
         Clip c = p.doing.isEmpty() ? null : Clip.get(p.doing);
         if (c != null) {
             float t = p.tickCount - p.doingSince + pt;

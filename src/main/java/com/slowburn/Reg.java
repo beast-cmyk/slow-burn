@@ -29,6 +29,10 @@ public final class Reg {
 
     public static final RegistryObject<EntityType<Person>> PERSON = ENTITIES.register("person", () -> EntityType.Builder.<Person>of(Person::new, MobCategory.MISC).sized(0.6f, 1.8f).clientTrackingRange(10).updateInterval(2).build("person"));
 
+    /** Neither of these is kept with the world: there are always more. */
+    public static final RegistryObject<EntityType<com.slowburn.world.Passer>> PASSER = ENTITIES.register("passer", () -> EntityType.Builder.<com.slowburn.world.Passer>of(com.slowburn.world.Passer::new, MobCategory.MISC).sized(0.6f, 1.8f).clientTrackingRange(5).updateInterval(2).noSave().build("passer"));
+    public static final RegistryObject<EntityType<com.slowburn.world.Car>> CAR = ENTITIES.register("car", () -> EntityType.Builder.<com.slowburn.world.Car>of(com.slowburn.world.Car::new, MobCategory.MISC).sized(2.0f, 1.6f).clientTrackingRange(9).updateInterval(2).noSave().build("car"));
+
     public static final RegistryObject<Item> LETTER = ITEMS.register("letter", () -> new LetterItem(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON)));
     public static final RegistryObject<Item> RING = ITEMS.register("ring", () -> new Item(new Item.Properties().stacksTo(1).rarity(Rarity.RARE)));
     public static final RegistryObject<Item> BOUQUET = ITEMS.register("bouquet", () -> new Item(new Item.Properties().stacksTo(16)));
@@ -55,6 +59,7 @@ public final class Reg {
 
     private static void attributes(EntityAttributeCreationEvent e) {
         e.put(PERSON.get(), Person.attributes().build());
+        e.put(PASSER.get(), com.slowburn.world.Passer.attributes().build());
     }
 
     private Reg() {

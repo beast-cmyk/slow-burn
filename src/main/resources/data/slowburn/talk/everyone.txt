@@ -30,8 +30,69 @@
 * {who} goes on with what {they}'s doing.
 !mood:cold
 : @hurt
-== must.jealous others love>=250 cool=4 first=7 !state=ex
-!mood:cold fact:you_found_out_the_player_was_seeing_somebody_else_as_well
+== must.caught flag:caught !flag:forgiven often first=12 !state=ex
+!unflag:caught flag:forgiven mood:cross tune:off act:crossed
+* {who} has walked right across the street to you, and hasn't looked at anything else on the way.
+: @caught.1
+? "It isn't what it looked like." | hurt+20 trust-20 | lie
+? "I'm sorry. I haven't got an excuse." | hurt+4 trust+4 wrong:kissing_{rival} | sorry
+? "I care about you both. I don't know what to do." | hurt+14 trust+2 heat+6 wrong:kissing_{rival} | both
+# lie
+* {They} laughs. There's nothing funny in it.
+: @caught.lie
+-> choose
+# sorry
+!mood:sad
+* {They} looks away, fast, and blinks at a wall for a while.
+: @caught.2
+-> choose
+# both
+!mood:sad
+: Both. // * {They} says it as if it were a word in another language.
+: @caught.2
+# choose
+: So choose. Not this minute. But don't you dare take long about it.
+!flag:choose fact:you_told_the_player_to_choose_between_you_and_{rival} act: end
+* {They} walks away with {their} back very straight. Three windows close, one after another. They'd all been listening.
+.
+== must.caught2 flag:caught flag:forgiven often first=12 !state=ex
+!unflag:caught mood:cold tune:off
+* {who} isn't shouting. You'd rather {they} shouted.
+: @caught.end
+? "Please. Don't." || go
+? "You're right. I'd do the same." | trust+10 | go
+# go
+!mood:sad
+* {They} puts something small into your hand, and folds your fingers over it. It's the first flower you ever gave {them}, or it might have been. It's very flat.
+!leaves tune:off
+* {They} goes. This time nobody's watching from the windows. That's worse.
+.
+== must.heard flag:heard state=dating,engaged,married cool=1 first=11
+!unflag:heard unflag:knows mood:cold
+: @heard
+? "It's true. I'm sorry." | trust+8 hurt+10 wrong:kissing_{rival} | true
+? "People talk. Don't listen to them." | trust-16 hurt+22 wrong:lying_about_{rival} | lie
+? "Who told you?" | hurt+14 trust-6 wrong:kissing_{rival} | who
+# who
+: Everybody. That's who. The milkman was very kind about it.
+# lie
+* {They} waits, in case there's anything else. There isn't.
+: Mm. That's what I'd hoped you wouldn't say.
+.
+# true
+!mood:sad
+* {They} nods, slowly, several times.
+: Thank you. For not making me drag it out of you. I'd still like to throw something.
+.
+== must.gossip mem:gossip love>=60 cool=2 first=4 !state=ex,dating,engaged,married hurt<40
+!mood:smirk
+: @gossip
+? "It's true." | heat+6 trust+4 mood:startled || Is it! Well. // * {They} looks at you with entirely new eyes. // Well!
+? "You shouldn't listen to gossip." | trust+2 || I don't listen. It comes in by itself. Like cats.
+? "Are you jealous?" | heat+14 love+4 mood:flustered || Me? No! Of what? No. // * {They} drops something. // ... Is there something to be jealous OF?
+!forget:gossip
+== must.jealous flag:knows love>=180 cool=1 first=9 !state=ex
+!mood:cold unflag:knows fact:you_found_out_the_player_was_seeing_somebody_else_as_well
 : @jealous
 ? "There's nobody else like you. I mean it." | hurt+10 heat+8 trust-6 wrong:seeing_somebody_else | soft
 ? "I should have told you myself. I'm sorry." | trust+6 hurt+4 | soft
@@ -777,6 +838,180 @@ own title.newyear = Wait for midnight and the fireworks.
 .
 own title.doorway = Take the long way home. (a little trespassing)
 
+== date.cinema city often
+: @yes
+!fade:The_Bay_Picture_House go:cinema tune:tender wait:24 clip:sit
+* The lights go down. There's one bag of popcorn, on purpose. On the screen the sun is setting over a sea that looks a lot like yours.
+: @cinema.1
+? Reach for the popcorn at the same moment as {them}. | heat+14 love+6 mood:flustered | popcorn
+? Whisper something about the hero's hat. | love+12 mood:happy | hat
+? Put your arm along the back of the seat. | heat+14 love+8 mood:shy | arm
+# popcorn
+~ Your fingers meet at the bottom of the bag. Neither of you is holding any popcorn. Neither of you lets go.
+-> on
+# hat
+* {who} has to put a sleeve in {their} mouth. Somebody three rows back says SHH, like a tyre.
+-> on
+# arm
+~ It takes you four minutes to get it all the way there. {They} {has} known since the first one. {They} leans back into it as if it had always been part of the seat.
+# on
+!clip:lean wait:90
+: @cinema.2
+* Up on the screen, two people have finally stopped arguing. The whole room's gone quiet and gold.
+~ You've no idea what they're saying. You're watching the light move on {their} face.
+!clip:gaze wait:50 heat+12
+!near:sit
+# kissed
+* The credits have been going for a while when somebody with a broom coughs.
+: @after
+-> home
+# parted
+!clip:lean wait:60
+# home
+!fact:you_went_to_the_cinema_in_the_city_and_missed_the_end_of_the_film last:that_film
+: @cinema.3
+!love+22 tune:off stop mood:happy
+.
+
+== date.needle night city often love>=60
+: @yes
+!fade:The_top_of_the_Needle go:needle wear:evening tune:night wait:30 clip:close
+* Sixty-six floors. The lift let you out into glass and candlelight, and under that, the whole city, lit from end to end, with one dark edge where the sea starts.
+: @needle.1
+? "Find your window. Which one's yours?" | love+12 trust+4 mood:warm | window
+? Stand behind {them}, arms round {their} waist, and look where {they} {is} looking. | heat+18 love+8 mood:flustered | behind
+? "I had something clever to say. Then the lift opened, and I saw you with all that behind you." | heat+16 love+12 mood:shy | clever
+# window
+* {They} points. It might be any one of nine thousand. You say that it's the best of them, and mean it.
+-> on
+# behind
+~ {Their} back is warm all down the front of you. When {they} breathes in, you do. Far below, a train slides through the towers like a lit needle through cloth.
+-> on
+# clever
+~ {They} looks away first, at the glass. It doesn't help {them}. You're in the glass as well.
+# on
+!wait:30
+: @needle.2
+!clip:dance.near/0.7 wait:140 heat+14
+~ There's a piano somewhere. You go round slowly, and the city goes round the other way. {Scent}. {Their} hand's at the back of your neck, not moving, only there.
+* The glass has misted over in one place, about the height of two people.
+!near:
+# kissed
+* Sixty-six floors down, somebody hoots at somebody else. It has nothing at all to do with you.
+: @after
+-> home
+# parted
+!clip:lean wait:60
+# home
+!fact:you_danced_at_the_top_of_the_Needle_with_the_whole_city_lit_up_below_you last:that_night_up_the_Needle
+!love+26 hearts tune:off stop wear:day mood:love
+: @needle.3
+.
+
+== date.wheel evening dry city often
+: @yes
+!fade:The_big_wheel go:wheel tune:waltz wait:24 clip:lean
+* The wheel goes up, and up, and stops, with a small jerk, with the two of you at the very top.
+* "BACK IN A MINUTE," shouts a man who's become extremely small. "PROBABLY."
+: @wheel.1
+? Rock the car. Only a little. | heat+8 love+8 mood:startled | rock
+? "Are you frightened? You can hold on to me." | heat+14 love+8 mood:shy | hold
+? "I might have paid him to do that." | heat+12 love+12 mood:smirk | paid
+# rock
+* There's a noise that you'll both agree, later, was the wheel.
+~ There are two fistfuls of your coat in {their} hands. {They} shows no sign of giving it back.
+-> on
+# hold
+~ {They} doesn't answer. {They} just moves over, until there isn't any over left to move.
+-> on
+# paid
+* {who} looks at you. Then down at the man. The man waves.
+# on
+!clip:lean wait:80
+: @wheel.2
+* The lights come on beneath you, one street after another, as if somebody were running along with a match.
+!clip:gaze wait:50 heat+12
+!near:sit
+# kissed
+* The wheel starts again. It goes all the way round, twice, before either of you thinks of getting off.
+: @after
+-> home
+# parted
+!clip:lean wait:70
+# home
+!fact:the_big_wheel_stopped_with_the_two_of_you_at_the_very_top last:the_big_wheel
+!love+22 tune:off stop mood:love
+.
+
+== date.aquarium city often
+: @yes
+!fade:The_glass_tunnel go:aquarium tune:tender wait:30 clip:hands
+* It's blue in here, and it moves. The light comes down through ten feet of water and goes over the two of you like a slow hand. A turtle passes overhead, thinking.
+: @aquarium.1
+? "That one looks like you. In the morning." | love+10 heat+4 mood:happy | fish
+? Stop walking, and wait for {them} to notice. | heat+14 love+8 mood:shy | stop
+? Put your hand on the glass, next to {theirs}. | heat+12 love+10 mood:dreamy | glass
+# fish
+* It's a puffer fish. It sees you both looking, and, with great dignity, puffs.
+-> on
+# stop
+~ {They} stops. You're the only two things in the whole room that aren't swimming.
+-> on
+# glass
+~ Your little finger's on top of {theirs}. Something orange comes over to see what you're both staring at. You're not staring at anything orange.
+# on
+!clip:close wait:30 heat+10
+: @aquarium.2
+~ There's no sound but water, and somebody breathing. It might be you.
+!near:
+# kissed
+* When you look up, there are eleven fish at the glass, in a row.
+: @after
+-> home
+# parted
+!clip:lean wait:60
+# home
+!fact:you_stood_in_the_glass_tunnel_at_the_aquarium_with_fish_all_round_you last:the_aquarium
+!love+20 tune:off stop mood:dreamy
+.
+
+== date.cafe day city often
+: @yes
+!fade:The_café_on_the_corner go:cafe wait:24 tune:tender clip:hands
+* Two cups, one slice of the lemon one, two forks. The whole city's going past the window in a hurry, and none of it's any of your business.
+: @cafe.1
+? Take the bigger half, and then swap the plates behind {their} back. | love+14 mood:warm | swap
+? "You've got foam. No. There. No... let me." | heat+16 love+6 mood:flustered | foam
+? "Who do you think they are? Him. With the ladder and the bunch of flowers." | love+10 trust+6 mood:happy | ladder
+# swap
+* {They} was looking. {They} doesn't say so. {They} eats the bigger half very slowly.
+-> on
+# foam
+~ Your thumb, the corner of {their} mouth. It takes about a second. It goes on for a good deal longer than that.
+-> on
+# ladder
+* You decide that he's called Bernard, that it's the wrong window, and that she'll come down anyway.
+# on
+!clip:hands wait:70
+: @cafe.2
+* The coffee's cold. Neither of you has noticed, or neither of you is going to be the one to say it.
+!heat+8
+!near:
+# kissed
+* The waiter turns round and takes the bill away again.
+: @after
+-> home
+# parted
+# home
+!fact:you_had_coffee_and_lemon_cake_at_the_café_on_the_corner_in_the_city last:the_lemon_cake
+!love+18 tune:off stop mood:warm
+.
+own title.cinema = Go to the pictures, in the city.
+own title.needle = Go up the Needle, at night.
+own title.wheel = Ride the big wheel.
+own title.aquarium = Walk through the aquarium.
+own title.cafe = Coffee and lemon cake, on the corner.
+
 // ------------------------------------------------------------ what anybody would say
 own hello = Oh. Hello.
 own hello.warm = There you are. I wasn't waiting. I was standing here for other reasons.
@@ -863,6 +1098,18 @@ own picnic.2 = I can't think when I last did nothing with somebody.
 own small = Something with a hat. I never got any further than the hat.
 own berry = That's not fair. You can't just do that to a person.
 own cloud = You've got no imagination at all. That one's clearly you, asleep.
+own cinema.1 = Don't tell me how it ends. I don't care how it ends. I just like sitting next to you in the dark.
+own cinema.2 = What did she say? No, never mind. It wasn't important. You smell nice.
+own cinema.3 = What was it about? If anybody asks us. There was a hat.
+own needle.1 = Oh. Look at it. I've lived under all that, and I never knew that it did this.
+own needle.2 = They can all see us, you know. If they look up. Let them.
+own needle.3 = My ears popped. My heart's still up there, I think. It can take the stairs.
+own wheel.1 = It's stopped. Has it stopped? Is it supposed to stop?
+own wheel.2 = Everybody we know's down there. You could cover the lot of them with one hand.
+own aquarium.1 = Shh. Look up. No. Now look at me. You're blue. It suits you.
+own aquarium.2 = I could stay in here. We'd need sandwiches.
+own cafe.1 = I ordered for you. If I got it wrong, lie to me.
+own cafe.2 = We ought to go. I've been saying that for an hour. I haven't meant it once.
 own stars.1 = When I was little I thought they were holes.
 own stars.2 = If I say something now, blame the dark for it. I'm happy. That's all it was.
 own stars.3 = Walk me home the long way. The longest way there is.
@@ -932,3 +1179,15 @@ own last = I've been thinking about {last}. I can't seem to put it down.
 own limit = Easy, now. This isn't that sort of story. A kiss is quite enough trouble for me.
 own lost = Sorry, say that again? The wind took the last bit.
 own limit.young = No, not that sort of story. Tell me something else.
+own caught.1 = I was standing THERE. I was standing right there. I saw your face. I know that face. I thought that I was the only one who did.
+own caught.2 = The worst of it is that you looked happy.
+own caught.lie = Don't. I've got eyes. Don't make me a fool as well.
+own caught.end = I forgave it once. I found out that I've only got the one of those.
+own heard = So. Funny thing. Everybody stops talking when I come into a room {day}. Do you know why that might be?
+own gossip = A little bird tells me that somebody saw you with {rival}.
+own saw = Well, well. Don't mind me!
+own saw.crush = Oh. // * {who} has seen you both. {They} turns round and walks off the wrong way.
+own saw.love = * Something smashes on the pavement. {who} is standing there with {their} hands still open.
+own pass.scandal = Here comes trouble. // * {who} hums a tune about two hearts, and looks at the sky. // There's a chart, you know. In the tavern. People are betting.
+own turned.free = Not yet. Ask me again when I've got my breath back.
+own friend = * {who} gives you a look that could curdle milk. // {rival}'s been crying. I just thought I'd mention it.

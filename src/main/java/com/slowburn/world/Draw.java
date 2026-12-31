@@ -671,7 +671,7 @@ final class Draw {
             put(p[0], 2, p[1], Blocks.LANTERN);
         }
         put(3, 1, 43, Blocks.BARREL);
-        spot("pier", 0, 1, 44, 0);
+        spot("pier", 0, 1, 44, 90);
         spot("theo.work", -3, 1, 44.6f, 0);
         spot("theo.evening", 2, 1, 28, 0);
         // Theo's boathouse stands in the water
@@ -779,7 +779,7 @@ final class Draw {
                 put(x, 1, z, Blocks.PINK_PETALS);
             }
         }
-        spot("hill", 0, 1, 1, 0);
+        spot("hill", 0, 1, 1, 90);
         at(0, 0, 0, Rotation.NONE);
     }
 

@@ -59,10 +59,21 @@
  "slowburn.busy": "(Wait a moment. %s can't answer you just now.)",
  "slowburn.trouble": "(AI: %s Until then, you get answers to pick from.)",
  "slowburn.resting": "(The AI is having a rest. Pick an answer for now.)",
+ "slowburn.window": "* Somewhere above you, a curtain moves.",
  "slowburn.turn": "%s: say something",
  "slowburn.say": "Say anything to %s",
  "slowburn.say.pass": "Say or do anything. SPACE: say nothing",
  "slowburn.view": "Press %s to see it from outside",
  "slowburn.view.in": "Through your own eyes",
- "slowburn.view.out": "From outside"
+ "slowburn.view.out": "From outside",
+ "entity.slowburn.passer": "Somebody",
+ "entity.slowburn.car": "Car",
+ "slowburn.city.offer": "Lantern Bay could grow. There's room behind the old town for a whole city: towers, trams, a cinema, a big wheel. It clears about 230 by 150 blocks of land to the north of the square, so move anything you've built there first. ",
+ "slowburn.city.go": "[ Build the city ]",
+ "slowburn.city.begin": "Cranes. Everywhere. It'll take a minute or two.",
+ "slowburn.city.building": "The city is going up... %s%%",
+ "slowburn.city.done": "The city is open. Follow Harbour Street north from the square, and look up.",
+ "slowburn.city.none": "There isn't a town yet. Read the letter first.",
+ "slowburn.lift.up": "Going up",
+ "slowburn.lift.down": "Going down"
 }

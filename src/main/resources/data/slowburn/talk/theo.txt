@@ -166,3 +166,18 @@ own food = Bread and dripping. In the boat. When the sun comes up.
 own fear = Fog. Not for me. For who's waiting.
 own laugh = Seals. They look at you like you owe them money.
 own today = Caught one boot. Been looking for the other one, for company.
+own caught.1 = * He's got two coffees. He looks at them. He puts yours down on the wall, quite gently. // That was for you.
+own caught.2 = I don't take people out in the boat. I told you why. I took you.
+own caught.end = I'm not angry. I looked for it, coming in. I looked for your window. And I thought, no. Leave it. You leave it now.
+own heard = Lads at the harbour went quiet. They don't go quiet. So I asked. So now I'm asking you.
+own gossip = Heard you were seen with {rival}. Not my business. // * He's tied the same knot four times. // Nice, was it.
+own saw = * Theo turns right round and takes a great interest in a wall.
+own saw.crush = * Theo looks. He nods, as if somebody had told him the tide times. He goes back to his boat and doesn't do anything in it.
+own friend = {rival}'s not been eating. You did that. I'm only saying it because somebody should.
+
+// in the city
+own cinema.1 = That's not how you hold a rope. // * He's quiet for a bit. // Nice colours, though.
+own needle.1 = That's my boat. That speck. No, left. // * He sounds as if he's surprised that it's so small, and that you're not.
+own wheel.1 = I've been up a mast in a storm. This is worse. Come a bit closer. For ballast.
+own aquarium.1 = I know most of them. Not by name. // * He nods at a turtle. The turtle, you'd swear, nods back.
+own cafe.1 = It's a small cup. // * He holds it in both hands as if it might fly off.

@@ -166,3 +166,18 @@ own food = Standing up. Whatever it is. With one hand on my sword.
 own fear = Next question. // * There's a rumble, somewhere far out at sea. She takes one step nearer to you.
 own laugh = Recruits, on the first day, trying to salute with the hand that's holding the bucket.
 own today = Two fights, one goat, and Rafael being helpful. I trust the goat.
+own caught.1 = Stay where you are. Hands where I can see them. Not on {rival}. // * Her voice cracks right down the middle. // Just. Not on {rival}.
+own caught.2 = I've had arrows taken out that hurt less. I was awake for them. I'd like that written down.
+own caught.end = I'm relieving you of your post. You're dismissed. // * She holds the salute until her hand starts to shake. // Go. Please go first. I can't be the one who walks.
+own heard = I've had four statements since breakfast. They agree in every detail. I'd like yours. I'd like yours to be different.
+own gossip = You were observed with {rival}. By the whole of the second watch. They've asked me if they can have it as a regular patrol.
+own saw = There are regulations about that! // * She thinks. // There aren't. Carry on.
+own saw.crush = * The Captain walks straight past, saluting nobody, and into the horse trough.
+own friend = {rival} has asked me whether it's legal to be this sad. It is. What you did isn't, in my book. My book's short.
+
+// in the city
+own cinema.1 = There's two ways out, and the man in row four has got a cough. // I've finished. I'm all yours. What's this about?
+own needle.1 = Good sight lines. You could hold this with six men. // Or you could just stand in it, with one person, and not hold anything. I hadn't thought of that.
+own wheel.1 = I could climb down. I've looked. I could carry you. I'd rather that we didn't, though. I'd rather it took them all night.
+own aquarium.1 = It's quiet. I don't trust quiet. I trust you, though. So I'm going to put my back to that door, and look at the fish.
+own cafe.1 = I'm sitting with my back to the window. I never do that. I did it so that I could look at you. Don't make a thing of it.

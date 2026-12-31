@@ -9,11 +9,22 @@ public final class Pair {
     public final Pose pa = new Pose(), pb = new Pose();
     /** How big a sixteenth is for each of them. */
     public float sa = 1, sb = 1;
+    /** How much they move by themselves, besides what's written down. */
+    public float stir;
 
     /** Both stand where the middle between them is, face to face, each looking along their own +z. */
     public void solve(Clip c, float t, float much) {
         c.over(0, t, much, pa);
         c.over(1, t, much, pb);
+        if (this.stir > 0) {
+            float k = this.stir * Math.min(1, pa.v[Pose.PUCKER]);
+            pa.v[Pose.HS] += 2.4f * k * Mth.sin(t * 0.052f);
+            pb.v[Pose.HS] += 2.0f * k * Mth.sin(t * 0.052f + 0.9f);
+            pa.v[Pose.HB] += 1.6f * k * Mth.sin(t * 0.083f + 1);
+            pb.v[Pose.HB] -= 1.4f * k * Mth.sin(t * 0.083f + 0.6f);
+            pa.v[Pose.TB] += 0.9f * k * Mth.sin(t * 0.11f);
+            pb.v[Pose.TB] += 0.8f * k * Mth.sin(t * 0.10f + 2);
+        }
         a.solve(pa);
         b.solve(pb);
         float meet = Math.max(c.at(0, Clip.MEET, t), c.at(1, Clip.MEET, t)) * much;

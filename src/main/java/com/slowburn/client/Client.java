@@ -17,6 +17,8 @@ public final class Client {
     @SubscribeEvent
     public static void renderers(EntityRenderersEvent.RegisterRenderers e) {
         e.registerEntityRenderer(Reg.PERSON.get(), FolkRenderer::new);
+        e.registerEntityRenderer(Reg.PASSER.get(), PasserRenderer::new);
+        e.registerEntityRenderer(Reg.CAR.get(), CarRenderer::new);
     }
 
     @SubscribeEvent
