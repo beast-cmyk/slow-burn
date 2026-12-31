@@ -1,0 +1,64 @@
+# What people say who are only passing by. {own} is who the player is with, {other} is the other one.
+== day
+Lovely morning! If you like that sort of thing.
+You're new. You've still got that look. It wears off after the second parking ticket.
+The café on the corner. Trust me. The lemon one.
+Is that the time? It can't be. It is. Oh no.
+They say you can see the whole coast from the top of the Needle.
+I moved here for a week. That was nine years ago.
+Mind the taxis. They don't mind you.
+I only came out for milk. I've got three plants now.
+My sister swears that the turtle at the aquarium winked at her.
+If you get lost, walk downhill till your feet are wet. That's the harbour.
+You can hear the old town's bell from here, if the buses hold their breath.
+Have you tried the noodles on the plaza? Don't wear white.
+* Somebody goes by with seven balloons and a face like thunder.
+* Two old men are having an argument about a chess move from last Tuesday.
+* A woman walks past, singing to something in her pocket.
+I've got a meeting on the forty-fourth floor, and I've come out in odd shoes.
+There's a new picture on at the cinema. I cried so hard that they gave me a refund.
+Bay Street or Meridian? Bay Street. No. Go round by the park. It's got blossom.
+== night
+Look at that. They leave all those lights on just so that it's pretty.
+Last train's gone. Ah, well. There are worse places to walk.
+The city's nicer at night. It stops pretending that it's in a hurry.
+Up on the Needle there's a singer some evenings. She'll ruin your make-up.
+Can you smell that? Somebody's frying onions, and I'm going to find them.
+* A couple goes by under one coat, not quite in step.
+* Somebody on a balcony is practising the trumpet. He's nearly got it.
+They've lit the wheel. I always make a wish on the top car. Don't tell anybody.
+I can't sleep. Nobody here can. That's why there's so much cake.
+Goodnight! I don't know you! Goodnight, though!
+== rain
+Typical. I ironed this.
+* A whole bus queue is standing under one very small awning, being polite about it.
+Nice weather for the aquarium.
+There's a man on the corner who sells umbrellas. He was selling sunglasses an hour ago.
+It's not rain. It's the sea, being nosy.
+== kiss
+Aww.
+* Somebody whistles. Somebody else tells them to leave those two alone.
+Go on, you two!
+Remember when we were like that? We're still like that. Come here.
+* A taxi slows right down, and hoots, twice, cheerfully.
+Not in front of the noodles, please!
+* An old lady stops, puts down her shopping, and has a really good look.
+Well, that's cheered me up.
+* A cyclist looks for a moment too long, and goes quietly into a hedge.
+== couple
+You're the one who's with {own}! My cousin saw you. She said that you both looked ridiculous. She meant it nicely.
+How's {own}? Give {own} my love. {own} won't know who I am.
+You and {own}, eh? About time that somebody did.
+I saw {own} this morning, smiling at a lamp post. That's your fault, that is.
+* Two people nudge each other. "That's {own}'s one," says the first. "Lucky thing," says the second. You don't find out which of you they mean.
+== married
+We were at your wedding! At the back. By the cake. For most of it.
+Married life suits you. You've got jam on your coat.
+Is {own} well? I still talk about that dance.
+== affair
+Isn't that...? I thought that one was with {own}. No, {other}. No. Hang on.
+* Somebody holds up a newspaper to hide behind. It's upside down. They're drawing a diagram.
+I've got a friend with two boats. He says it's lovely, till they're in the same harbour.
+Excuse me, settle a bet for us. Is it {own}, or is it {other}?
+Does {own} know about {other}? Does {other} know about {own}? I'm not asking for me. I'm asking for everybody.
+You've got a nerve, you have. I like your coat, though.

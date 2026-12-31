@@ -52,7 +52,7 @@ final class Body {
         q.v[Pose.HB] += Mth.clamp(pitch, -50, 50) * 0.9f;
     }
 
-    static void face(Pose q, Mood m, float age, int seed, boolean speaking) {
+    static void face(Pose q, Mood m, float age, int seed) {
         float[] v = q.v;
         v[Pose.LID] += m.lid;
         v[Pose.GY] += m.up;
@@ -64,9 +64,10 @@ final class Body {
             v[Pose.HB] += 9;
             v[Pose.HS] += 4;
         }
-        if (speaking) {
-            float t = age * 0.9f + seed;
-            v[Pose.OPEN] += Mth.sin(t) + Mth.sin(t * 1.73f) * 0.6f > 0.15f ? 0.5f : 0;
+        if (m == Mood.HAPPY) {
+            v[Pose.OPEN] += 0.16f;
+        } else if (m == Mood.STARTLED || m == Mood.FLUSTERED) {
+            v[Pose.OPEN] += m == Mood.STARTLED ? 0.34f : 0.14f;
         }
         blink(q, age, seed);
     }
@@ -76,12 +77,6 @@ final class Body {
         float t = (age + seed * 37) % 94, u = (age + seed * 37) % 282;
         if (t < 3 || u > 98 && u < 101) {
             q.v[Pose.LID] = Math.max(q.v[Pose.LID], 1);
-        }
-        int look = (int) ((age + seed * 53) / 47) * 7919 % 11;
-        if (look == 3) {
-            q.v[Pose.GX] -= 0.5f;
-        } else if (look == 7) {
-            q.v[Pose.GX] += 0.5f;
         }
     }
 

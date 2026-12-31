@@ -130,3 +130,18 @@ own food = Oranges, in the dark, after a show. With my shoes off.
 own fear = An empty front row.
 own laugh = The drummer, when he thinks he's being subtle.
 own today = I was flat all through the second verse. I was looking at the door.
+own caught.1 = Oh, that was good. That was really very good. I nearly clapped. Was it the same with me, sweetheart? Was that a performance too?
+own caught.2 = You called me Joan. You called me Joan, and then you did that.
+own caught.end = I'm taking the song back. It was yours, and now it's just one I used to know. Good night. You've been a wonderful audience.
+own heard = Somebody requested the one about the cheating sailor last night. Everybody looked at me. I sang it beautifully. So. Is it true?
+own gossip = Honey, I heard about you and {rival} in three different keys last night. Is there a chorus?
+own saw = * A long, low whistle from Juno. // Encore!
+own saw.crush = * Juno's smile stays exactly where it was. Nothing else on her face does.
+own friend = I do a very sad one about {rival} now. Third number. You'll want to come early, so that everybody can look at you.
+
+// in the city
+own cinema.1 = They got the kiss wrong. You don't lean in like that. I could show you. Later. Or not later.
+own needle.1 = I sing up here, some nights. To a room full of backs. Tonight I'm off, and there's one face, and I've forgotten every word I know.
+own wheel.1 = If it never moves again, that's fine. I'll write us a song about it. It'll be short. It'll go: good.
+own aquarium.1 = Listen. No, listen. It hums. The whole place is one long note. Can you feel it? Give me your hand, you can feel it in the glass.
+own cafe.1 = I'm hiding from a man who wants me to sing at a bank. Lean in. Look as if you're saying something terribly private.

@@ -88,7 +88,7 @@ public final class Mind {
     // ------------------------------------------------------------------ what it's told
 
     private static final String RULES = """
-            You write one character in a romance story game set in Minecraft, in a small seaside town called Lantern Bay. The town, all its people and the character the player plays are adults. You only ever speak as your character.
+            You write one character in a romance story game set in Minecraft, in a seaside town called Lantern Bay. The town, all its people and the character the player plays are adults. You only ever speak as your character.
 
             HOW TO ANSWER
             - Answer what the player has just said, directly, before anything else. If it's a question, answer it. If it's a joke, react to it. Pick up their words.
@@ -124,6 +124,11 @@ public final class Mind {
             s.append(b.flags.contains("told") ? "You have already told the player this: " : "Something you haven't told the player yet, and don't bring up (you may let slip that there's something): ").append(secret).append('\n');
         }
         s.append("People you know: Mira the baker, Cassian Thorne who owns the land, Juno the singer, Theo the fisherman, Dr Isla Winter, Rafael who does something nobody can name, Wren from the lighthouse, Dev the blacksmith, Captain Nadia Rahimi of the night watch, Oren the bookseller.\n");
+        if (com.slowburn.world.Town.of(l).city) {
+            s.append("Where you live: the old harbour town is small, with a square, a tavern, a pier and a lighthouse. Harbour Street leads north from it to a modern city that has gone up behind it: skyscrapers, traffic, crowds, a train over the second street, a cinema, a café on the corner, an arcade, a plaza with giant screens, a fair with a big wheel, a park, an aquarium with a glass tunnel, and the Needle, the tallest tower, with a lift and a room of glass at the top.\n");
+        } else {
+            s.append("Where you live: it's a small harbour town, with a square, a tavern, a pier and a lighthouse. Everybody knows everybody.\n");
+        }
         s.append("\nHOW THINGS STAND\n");
         s.append("The player is called ").append(p.getGameProfile().getName()).append(". They've moved into their late great-aunt Odile's cottage. ");
         if (young) {
@@ -153,6 +158,14 @@ public final class Mind {
         for (String f : b.facts) {
             s.append("- ").append(f).append('\n');
         }
+        String heard = young ? "" : Gossip.heard(p, w);
+        if (!heard.isEmpty()) {
+            s.append("WHAT YOU'VE SEEN OR HEARD ABOUT THE PLAYER\n").append(heard).append(b.together() ? "You're with the player, so this hurts. Don't pretend that you don't know.\n" : "You may bring it up, tease them about it, or mind it more than you'd like to.\n");
+        }
+        String side = b.mem.get("side");
+        if (side != null && !young) {
+            s.append("Your friend ").append(side).append(" has been badly hurt by the player, and you're on your friend's side.\n");
+        }
         long d = l.getDayTime() % 24000;
         s.append("Times you've kissed: ").append(b.kisses).append('\n');
         s.append("\nRIGHT NOW\nIt's day ").append(Talk.day(p) + 1).append(", ").append(d < 2000 ? "early morning" : d < 5500 ? "morning" : d < 7500 ? "midday" : d < 11500 ? "afternoon" : d < 13500 ? "evening, with the sun going down" : d < 22500 ? "night" : "just before sunrise").append(l.isThundering() ? ", with a thunderstorm overhead" : l.isRaining() ? ", and it's raining" : "").append(". You're ").append(place(t)).append('.');
@@ -168,7 +181,7 @@ public final class Mind {
     }
 
     private static final String[][] PLACES = { { "tavern", "in the Kettle and Crow, the tavern" }, { "bakery", "in the bakery" }, { "clinic", "in the clinic" }, { "smithy", "at the smithy" }, { "bookshop", "in the bookshop" }, { "manor", "in the manor" }, { "cottage", "in the player's cottage" }, { "lighthouse", "by the lighthouse" },
-            { "pier", "at the end of the pier" }, { "rooftop", "on top of the watchtower" }, { "hill", "on the hill, by the cherry tree" }, { "garden", "in the rose garden" }, { "meadow", "in the meadow" }, { "terrace", "on the tavern's terrace" }, { "square", "in the town square" } };
+            { "pier", "at the end of the pier" }, { "rooftop", "on top of the watchtower" }, { "hill", "on the hill, by the cherry tree" }, { "garden", "in the rose garden" }, { "meadow", "in the meadow" }, { "terrace", "on the tavern's terrace" }, { "cinema", "in the cinema, in the dark, in the city" }, { "cafe", "in the café on the corner, in the city" }, { "arcade", "in the arcade, in the city" }, { "needle", "at the top of the Needle, the tallest tower in the city, with all its lights below" }, { "wheel", "in the top car of the big wheel, over the city" }, { "park", "on the bandstand in the park, in the city" }, { "aquarium", "in the glass tunnel of the aquarium, in the city" }, { "fair", "at the fair, in the city" }, { "plaza", "on the plaza in the middle of the city, among its screens and its crowds" }, { "square", "in the town square" } };
 
     private static String place(Talk t) {
         com.slowburn.world.Town town = com.slowburn.world.Town.of(t.you.serverLevel());
@@ -177,7 +190,7 @@ public final class Mind {
                 return a[1];
             }
         }
-        return town.near(t.you.position(), "square", 70) ? "in a street in town" : "a long way out of town, out in the wild";
+        return t.you.getZ() < town.middle.getZ() - 47 && town.covers(t.you.getX(), t.you.getZ()) ? "in a busy street in the city" : town.near(t.you.position(), "square", 70) ? "in a street in the old town, by the harbour" : "a long way out of town, out in the wild";
     }
 
     /** Send it off. The number comes back with the answer. */

@@ -137,3 +137,19 @@ own food = The end of the loaf, still warm, with too much butter. I've hit peopl
 own fear = That one day I'll get up at four and there'll be nobody left who wants any.
 own laugh = Dev trying to hold a teacup.
 own today = I dropped nine eggs. In a row. I was thinking.
+own caught.1 = I made you a CAKE. I was carrying it over. It's on the pavement, if you want it. It said something on it.
+own caught.2 = I gave a man his ring back. I was so sure. I was so stupidly, happily sure.
+own caught.end = I get up at four in the morning, and I've loved you every single day before it was light. I'm not doing it any more. I'm tired.
+own heard = Six people bought buns this morning, and all six said they were sorry for me. Sorry for what, {you}?
+own gossip = I'm not one to gossip. Sit down. You and {rival}. I want all of it, from the beginning, and I've got till these are brown.
+own saw = Ooh! // * There's a crash of trays from the bakery, and then applause.
+own saw.crush = * A tray goes down, somewhere behind you. // No, no, carry on. I was just... going off bread.
+own friend = {rival} hasn't touched a bun in two days. In MY shop. I hope you're proud.
+own turned.free = Not with the whole street looking, and my heart going like that. Ask me again in a minute.
+
+// in the city
+own cinema.1 = The popcorn wants butter. I could do this popcorn so much better. Shh. I am whispering.
+own needle.1 = You can see my chimney! There! No. That's a factory. But mine's just as good.
+own wheel.1 = I've got a bun in my pocket. In case it's a long time. I always have a bun in my pocket. Come here.
+own aquarium.1 = I can't ever make fish pie again. Look at his little face. LOOK at him.
+own cafe.1 = It's a very good lemon cake. I hate it. Give me your fork, I've got to find out how they did it.

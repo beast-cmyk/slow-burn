@@ -156,3 +156,18 @@ own food = My nephew's jam sandwiches. He puts the jam on the outside.
 own fear = Breaking something that can't be mended.
 own laugh = My nephew does an impression of me. It's just him walking into a door.
 own today = I fixed the church bell. It says 'dong' now. It used to say 'dunk'.
+own caught.1 = I'd made. It was for. // * It's a tiny silver heart. He closes his hand on it. When he opens it again it isn't any shape at all. // It doesn't matter what it was for.
+own caught.2 = I'm not cross. I thought I'd be cross. I just feel like I've come to the wrong house.
+own caught.end = I'd have been so careful of you. I was. I was so careful. I think I've got to be careful of me, now.
+own heard = My nephew came home with a black eye. Somebody said something about you, at school, and he hit them. He said it was a lie. Is it a lie?
+own gossip = I heard. Somebody said. You and {rival}. That's nice! That's. // * He's hammering, and there's nothing on the anvil. // That's really nice.
+own saw = Oh! Sorry! I didn't see! I saw! Sorry!
+own saw.crush = * Dev walks into a door frame. The door frame loses.
+own friend = I don't like to say things. But {rival} came and sat in the forge all day, just because it was warm. So. I'm saying it.
+
+// in the city
+own cinema.1 = I can't see over my own knees. It's fine. I'd only be looking at you.
+own needle.1 = Somebody bent all that steel. Every bit. I keep on wanting to find them, and shake their hand. // It holds. It's good work. You can lean on it. You can lean on me.
+own wheel.1 = I counted the bolts, on the way up. There's one missing. I wasn't going to say. Hold on to me.
+own aquarium.1 = I'm frightened of tapping on it. I haven't touched anything since we came in. Can I hold on to you? You're not glass.
+own cafe.1 = I've broken the handle. I've broken the handle off the cup. Put your napkin over it. Act as if we're in love.

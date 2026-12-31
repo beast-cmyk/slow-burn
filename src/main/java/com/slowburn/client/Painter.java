@@ -50,11 +50,20 @@ public final class Painter {
         return SKIRTS.containsKey(w);
     }
 
+    /** Whether they're near enough for a face with a shape. */
+    static boolean fine = true;
+
     /** One of the people of the town. */
     public static void folk(Who who, Wear wear, Doll d, Pose q, PoseStack p, MultiBufferSource to, int light, int overlay, float swayX, float swayZ, float spin) {
         d.slim = who.her;
         d.colour(1, 1, 1, 1).draw(p, to.getBuffer(RenderType.entityCutoutNoCull(folk("skin_" + who.id()))), light, overlay, Doll.HEAD | Doll.BODY, 0);
-        face(who.id(), d, q, p, to, light);
+        if (fine) {
+            Doll.at(p, d.head);
+            Visage.draw(who, q, p, to, light);
+            p.popPose();
+        } else {
+            face(who.id(), d, q, p, to, light);
+        }
         dress(wear, d, p, to, light, overlay, swayX, swayZ, spin, true);
         VertexConsumer v = to.getBuffer(RenderType.entityCutoutNoCull(WHITE));
         Doll.at(p, d.head);
@@ -78,6 +87,51 @@ public final class Painter {
             fall.draw(p, v, light, 0xFFFFFF);
             p.popPose();
         }
+    }
+
+    private static final int[] HAIR = { 0x1C1518, 0x2E211C, 0x4A3222, 0x6E4A2C, 0x9A6A38, 0xD8B878, 0xA8462A, 0xB8B4B8, 0x3A2A48, 0x24303E }, CLOTH = { 0x8E3A4A, 0x3A5A7A, 0xD8A03A, 0x4A7A5A, 0xE8DCD0, 0x2E2E3A, 0xB86A8A, 0x6A5A8A };
+
+    /** One of the crowd: who they are goes by a number. */
+    static void stranger(int seed, Doll d, Pose q, PoseStack p, MultiBufferSource to, int light, int overlay, float swayX, float swayZ, boolean near) {
+        boolean her = (seed & 1) == 0;
+        int tone = (seed >> 1 & 63) % 6, style = her ? new int[] { 3, 4, 5, 6, 7, 2, 4, 3 }[seed >> 7 & 7] : new int[] { 0, 1, 2, 0, 1, 8, 0, 1 }[seed >> 7 & 7];
+        int hair = HAIR[(seed >> 10 & 63) % (tone > 2 ? 4 : HAIR.length)], wear = her ? new int[] { 0, 2, 5, 6, 8, 9, 10, 12, 13, 14, 15, 13, 9, 4, 1, 15 }[seed >> 16 & 15] : new int[] { 0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 1, 3, 4, 11, 7 }[seed >> 16 & 15];
+        int skin = Visage.TONES[tone];
+        float r = (skin >> 16 & 255) / 255f, g = (skin >> 8 & 255) / 255f, b = (skin & 255) / 255f;
+        d.slim = her;
+        d.colour(r, g, b, 1).draw(p, to.getBuffer(RenderType.entityCutoutNoCull(folk("bare"))), light, overlay, Doll.HEAD | Doll.BODY, 0);
+        d.colour(1, 1, 1, 1).draw(p, to.getBuffer(RenderType.entityCutoutNoCull(folk("wear_s" + wear + (her ? "_slim" : "")))), light, overlay, Doll.BODY | Doll.JACKET, 0.16f);
+        if (near) {
+            Doll.at(p, d.head);
+            Visage.stranger(seed, her, tone, hair, q, p, to, light);
+            p.popPose();
+        } else {
+            face(her ? tone < 2 ? "isla" : tone < 4 ? "nadia" : "juno" : tone < 2 ? "cass" : tone < 4 ? "theo" : "dev", d, q, p, to, light);
+        }
+        VertexConsumer v = to.getBuffer(RenderType.entityCutoutNoCull(WHITE));
+        int over = style == 7 || style == 8 ? CLOTH[seed >> 20 & 7] : hair;
+        // the greys that it's made of are darker than white
+        over = lift(over);
+        Vox x = Vox.get("h" + style), fall = Vox.get("h" + style + ".fall");
+        if (x != null) {
+            Doll.at(p, d.head);
+            x.draw(p, v, light, over);
+            p.popPose();
+        }
+        if (fall != null) {
+            Doll.at(p, mix(new Matrix4f(d.head).translate(0, -2, -4), new Matrix4f(d.chest), 0.6f));
+            p.mulPose(com.mojang.math.Axis.XP.rotationDegrees(Mth.clamp(-swayZ * 5, -14, 10)));
+            p.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(Mth.clamp(-swayX * 5, -12, 12)));
+            p.translate(0, 2, 4);
+            fall.draw(p, v, light, over);
+            p.popPose();
+        }
+    }
+
+    private static int lift(int c) {
+        int r = c >> 16 & 255, g = c >> 8 & 255, b = c & 255;
+        float k = Math.min(1.5f, 255f / Math.max(1, Math.max(r, Math.max(g, b))));
+        return (int) (r * k) << 16 | (int) (g * k) << 8 | (int) (b * k);
     }
 
     private static Matrix4f mix(Matrix4f a, Matrix4f b, float t) {
@@ -164,7 +218,10 @@ public final class Painter {
             cell(p, to.getBuffer(RenderType.entityTranslucent(folk("face_you"))), 2, z - 0.006f, light, 1, 1, 1, Math.min(0.75f, v[Pose.BLUSH] * 0.7f));
         }
         if (v[Pose.PUCKER] > 0.05f) {
-            slabs(p, to.getBuffer(RenderType.entityCutoutNoCull(WHITE)), r * 0.86f, g * 0.62f, b * 0.62f, Math.min(1, v[Pose.PUCKER]), v[Pose.OPEN], light);
+p.pushPose();
+            p.translate(0, 0, l.mask() ? 0.52f : 0);
+            Visage.lips(tone, q, p, to, light);
+            p.popPose();
         }
         p.popPose();
     }

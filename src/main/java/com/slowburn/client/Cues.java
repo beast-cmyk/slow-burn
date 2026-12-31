@@ -19,6 +19,7 @@ public final class Cues {
             case "duo.end" -> Stage.end(t.getInt("a"), t.getInt("b"));
             case "wear" -> You.wears(t.getInt("who"), Wear.at(t.getInt("wear")));
             case "ask" -> Hud.answers = t.getInt("n");
+            case "voice" -> Live.says(t.getInt("id"), t.getString("s"));
             case "asked" -> {
                 Hud.answers = 0;
                 Hud.turn = false;

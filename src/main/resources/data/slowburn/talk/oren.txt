@@ -160,3 +160,18 @@ own food = Biscuits, over a book that I'll have to pay for.
 own fear = The last page. I always leave a page. I've got two hundred books that I've never finished.
 own laugh = Footnotes. A really spiteful footnote.
 own today = Somebody came in and asked for 'the blue one'. We were at it for two hours. It was green.
+own caught.1 = No, it's a classic scene. It's chapter thirty. I've sold it a hundred times. I always thought the third person was a bit thinly written.
+own caught.2 = I sat there and thought of the word for it, {you}. That's what I do. There's a word for everything. There isn't one.
+own caught.end = I've read the last page. I never do that. I read ours. I'd like to put it back on the shelf now, please, and not lend it out again.
+own heard = Somebody ordered a letter from me {day}. To you. From somebody who wasn't me. I wrote it, {you}. I got threepence. Then I went in the back and knocked over Poetry.
+own gossip = You and {rival}! It's all round the shop! I've had to move Romance to the front table!
+own saw = * From the bookshop comes a gasp, a thud, and a long slide of falling hardbacks.
+own saw.crush = * Oren's holding a book up in front of his face. It's upside down. It's shaking.
+own friend = {rival} came in and bought everything I've got with a sad ending. I hope you know you're cleaning out my stock.
+
+// in the city
+own cinema.1 = The book's better. I always say that. I've just noticed that I haven't looked at the screen for ten minutes, so I may have to take it back.
+own needle.1 = Nine thousand windows, and there's a story in every one. And I wouldn't swap. I wouldn't even read the backs of them.
+own wheel.1 = This happens in chapter eleven, you know. It always does. The wheel stops. And then he says... and then he can't remember what he says.
+own aquarium.1 = I've read about this blue. There's a word for it. I had it a minute ago. I had it right up until you turned round.
+own cafe.1 = I brought a book, in case you were late. I've read one line. I've read it nineteen times. It's got the word "the" in it.

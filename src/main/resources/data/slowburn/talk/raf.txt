@@ -153,3 +153,18 @@ own food = Stew. From a windowsill. You wouldn't understand. Perhaps you would.
 own fear = That one day somebody will look at me and see just what I was.
 own laugh = Guard dogs. They always end up on my lap.
 own today = I helped a woman find her ring. I hadn't even taken it. I'm losing my edge.
+own caught.1 = * He's clapping, slowly. // Beautiful work. I never saw it coming. I'm a professional, and I never felt a thing. You've got it all, by the way. Check your pockets. It's all gone from mine.
+own caught.2 = I used to be the one who climbed out of the window. I'd no idea that it was like this in the room.
+own caught.end = Front door. Look at me. I'm using the front door. It's the only honest way out, and I learnt that from you, so. Thanks.
+own heard = I pick up everything in this town, you know that. This one I'd have put back if I could. Tell me it's false. I'll believe you. I'm that stupid.
+own gossip = You and {rival}! I'm wounded. I'm impressed. I had money on the postman.
+own saw = Smooth! // * Rafael tips a hat that isn't his.
+own saw.crush = * He'd been leaning on a lamp post. He misses it. // Fine! I'm fine. I meant to do that.
+own friend = I've stolen a lot of things. I never took anything that somebody needed as much as {rival} needed you.
+
+// in the city
+own cinema.1 = I've never come in by the front before. You get a TICKET. Did you know? It's lovely. I'm keeping mine.
+own needle.1 = Every one of those windows, I used to look at and think: how do I get in? And now I'm only thinking, please don't let's ever get out.
+own wheel.1 = Could pick that lock. Could have us down in two minutes. // * He puts his hands in his pockets. // Not going to, though.
+own aquarium.1 = All that glass, and not one of them's trying to get out. I always thought that they were stupid. I'm starting to see it.
+own cafe.1 = I paid. With money. That was mine. Look at me. I'm practically a dentist.

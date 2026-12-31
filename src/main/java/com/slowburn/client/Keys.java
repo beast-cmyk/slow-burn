@@ -202,6 +202,7 @@ public final class Keys {
         Hud.forget();
         Tunes.forget();
         You.forget();
+        Live.forget();
     }
 
     private Keys() {

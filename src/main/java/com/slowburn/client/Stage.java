@@ -429,10 +429,33 @@ public final class Stage {
         }
         float t = s.age + pt;
         solve(s, a, b, t, pt);
+        alive(s, a, b, t, pt);
         int light = LevelRenderer.getLightColor(level, BlockPos.containing(s.at.x, s.at.y + 1.2, s.at.z));
         float yaw = Mth.lerp(pt, s.yawO, s.yaw), sway = Mth.lerp(pt, s.swayO, s.sway);
         put(a, s.now.a, s.now.pa, s.now.sa, s, p, to, c, yaw, light, sway);
         put(b, s.now.b, s.now.pb, s.now.sb, s, p, to, c, yaw + 180, light, sway);
+    }
+
+    /** Eyes that find each other, or look at a mouth; and lips that aren't still when they're kissed. */
+    static void alive(Scene s, Entity a, Entity b, float t, float pt) {
+        Pair n = s.now;
+        boolean kiss = kiss(s);
+        for (int i = 0; i < 2; i++) {
+            Doll me = i == 0 ? n.a : n.b, you = i == 0 ? n.b : n.a;
+            Pose q = i == 0 ? n.pa : n.pb;
+            Entity e = i == 0 ? a : b;
+            float mine = i == 0 ? n.sa : n.sb, theirs = i == 0 ? n.sb : n.sa;
+            if (q.v[Pose.LID] < 0.75f) {
+                Vector3f p = you.point(you.head, q.v[Pose.GY] < -0.5f ? 0 : i == 0 ? -1.2f : 1.2f, q.v[Pose.GY] < -0.5f ? 1.5f : 4, 4);
+                Live.look(q, me.head, new Vector3f(-p.x * theirs / mine, p.y * theirs / mine, -p.z * theirs / mine), 0.92f);
+            }
+            if (kiss) {
+                Live.kiss(q, t, i == 0);
+            }
+            if (e instanceof Person) {
+                Live.face(e.getId(), q, e.tickCount + pt);
+            }
+        }
     }
 
     private static void put(Entity e, Doll d, Pose q, float size, Scene s, PoseStack p, MultiBufferSource to, Vec3 c, float yaw, int light, float sway) {
@@ -462,6 +485,7 @@ public final class Stage {
 
     private static void solve(Scene s, Entity a, Entity b, float t, float pt) {
         Pair n = s.now;
+        n.stir = s.was.stir = kiss(s) ? 1 : 0;
         ready(n, a, b, t);
         n.solve(s.clip, s.clip.loop ? t : Math.min(t, s.clip.ticks), 1);
         if (s.old != null && t < BLEND) {
@@ -491,7 +515,7 @@ public final class Stage {
         q.clear();
         q.v[Pose.TB] += Mth.sin(t * 0.11f + e.getId()) * 0.8f;
         if (e instanceof Person p) {
-            Body.face(q, p.mood(), p.tickCount, p.who().ordinal() * 13, p.speaking());
+            Body.face(q, p.mood(), p.tickCount, p.who().ordinal() * 13);
         } else {
             Body.blink(q, e.tickCount, 5);
         }

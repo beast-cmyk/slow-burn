@@ -285,9 +285,10 @@ public final class Talk {
             case "rain" -> level.isRaining();
             case "dry" -> !level.isRaining();
             case "dressed" -> Hearts.of(this.you).wear != null;
-            case "away" -> !Town.of(level).near(this.you.position(), "square", 70);
+            case "away" -> !Town.of(level).near(this.you.position(), "square", 70) && !Town.of(level).covers(this.you.getX(), this.you.getZ());
             case "home" -> Town.of(level).near(this.you.position(), "cottage", 14) || nearBed();
             case "others" -> others();
+            case "city" -> Town.of(level).city;
             default -> true;
         };
     }
@@ -375,6 +376,7 @@ public final class Talk {
         if (this.turn) {
             this.idle++;
         }
+        tellOn();
         if (this.near >= 0) {
             hold();
             return;
@@ -601,7 +603,11 @@ public final class Talk {
         s = s.replace("{they}", this.who.they()).replace("{them}", this.who.them()).replace("{their}", this.who.their());
         s = s.replace("{They}", cap(this.who.they())).replace("{Their}", cap(this.who.their())).replace("{Them}", cap(this.who.them())).replace("{day}", this.you.serverLevel().getDayTime() % 24000 > 12500 ? "tonight" : "today");
         s = s.replace("{crier}", this.who == Who.DEV ? "Mira" : "Dev").replace("{singer}", this.who == Who.JUNO ? "Theo" : "Juno");
-        s = s.replace("{theirs}", this.who.her ? "hers" : "his");
+        s = s.replace("{theirs}", this.who.her ? "hers" : "his").replace("{themself}", this.who.her ? "herself" : "himself");
+        s = s.replace("{s}", "s").replace("{es}", "es").replace("{is}", "is").replace("{has}", "has").replace("{was}", "was");
+        if (s.contains("{Scent}")) {
+            s = s.replace("{Scent}", cap(Script.own(this.who, "scent")));
+        }
         if (s.contains("{scent}")) {
             String of = Script.own(this.who, "scent");
             s = s.replace("{scent}", of == null ? "the sea" : of);
@@ -640,7 +646,7 @@ public final class Talk {
         s = fill(s);
         say(this.you, Component.literal(this.who.first()).withStyle(style(this.who.colour, false).withBold(true)).append(Component.literal("  " + s).withStyle(style(0xFFFFFF, false).withBold(false))));
         hear(this.who.first() + ": " + s);
-        this.them.speak(s.length());
+        this.them.speak(s);
         this.wait = Math.max(this.wait, 0) + reading(s);
     }
 
@@ -818,6 +824,10 @@ public final class Talk {
             case "clip" -> {
                 int s = v.indexOf('/');
                 Duo.play(this.you, this.them, s < 0 ? v : v.substring(0, s), s < 0 ? 0 : Float.parseFloat(v.substring(s + 1)));
+                tell(s < 0 ? v : v.substring(0, s));
+                if (v.startsWith("hands") || v.startsWith("hug") || v.startsWith("dance") || v.startsWith("lean")) {
+                    Gossip.seen(this.you, this.them, v);
+                }
             }
             case "stop" -> {
                 Duo d = Duo.of(this.you);
@@ -835,7 +845,7 @@ public final class Talk {
             case "state" -> state(Bond.State.valueOf(v.toUpperCase(Locale.ROOT)));
             case "fact" -> this.bond.fact(day(this.you), fill(v.replace('_', ' ')));
             case "last" -> this.bond.mem.put("last", v.replace('_', ' '));
-            case "wrong" -> this.bond.mem.put("wrong", v.replace('_', ' '));
+            case "wrong" -> this.bond.mem.put("wrong", fill(v.replace('_', ' ')));
             case "tune" -> tune(v);
             case "fade" -> fade(v);
             case "go" -> move(v);
@@ -866,6 +876,7 @@ public final class Talk {
                 CompoundTag t = new CompoundTag();
                 t.putInt("heat", this.bond.heat);
                 Net.to(this.you, "near", t);
+                tell("close");
                 List<Choice> l = new ArrayList<>();
                 l.add(new Choice("Kiss {them}. (wait until {they} look{s} at your mouth)".replace("{s}", "s"), this::lean));
                 l.add(new Choice("Don't move. Hold {their} gaze.", this::gaze));
@@ -891,6 +902,17 @@ public final class Talk {
                 }
             }
             case "sorry" -> this.bond.hurt = Math.max(0, this.bond.hurt - 40);
+            case "forget" -> this.bond.mem.remove(v);
+            case "end" -> this.after = this::finish;
+            case "leaves" -> {
+                // this time it's them
+                state(Bond.State.EX);
+                this.bond.facts.remove(this.bond.facts.size() - 1);
+                this.bond.fact(day(this.you), "you ended it, because the player kept seeing somebody else");
+                this.bond.hurt = Math.min(100, this.bond.hurt + 20);
+                this.after = this::finish;
+                this.them.away(this.you);
+            }
             default -> com.slowburn.SlowBurn.LOG.error("In {} nobody knows how to do {}", this.scene == null ? "?" : this.scene.id, what);
         }
     }
@@ -996,8 +1018,6 @@ public final class Talk {
         if (this.near % 100 == 0) {
             this.bond.heat(3);
             this.beats++;
-            String[] f = NEAR[this.you.getRandom().nextInt(NEAR.length)].split("\\|");
-            say(this.you, Component.literal("~ " + fill(f[0])).withStyle(style(FEEL, true)));
         }
         if (this.beats >= 3 && this.near % 100 == 55) {
             if (would() && (this.bond.heat >= 60 || this.bond.together())) {
@@ -1010,10 +1030,6 @@ public final class Talk {
             }
         }
     }
-
-    private static final String[] NEAR = { "Neither of you says anything. You can hear {them} breathe.", "You could count {their} lashes.", "{They} swallow{s}. So do you.".replace("{s}", "s"),
-            "You've forgotten what you were going to say.", "There's half a hand's width of air left, and it's very warm.", "{Their} breath catches, and yours does too.", "If either of you leaned in at all, that would be it.",
-            "Somewhere a door closes. Neither of you looks round.", "{Their} hand is almost touching yours. Almost.", "You're both waiting for the other one." };
 
     /** The moment has been tried. In the clip they look at your mouth from about the 20th tick to the 66th of every hundred. */
     private void lean() {
@@ -1101,13 +1117,14 @@ public final class Talk {
 
     static int length(String kind) {
         return switch (kind) {
-            case "first" -> 150;
-            case "peck" -> 64;
-            case "deep" -> 230;
-            case "rain" -> 180;
-            case "fight", "dip" -> 170;
-            case "goodnight" -> 100;
-            default -> 80;
+            case "first" -> 250;
+            case "peck" -> 86;
+            case "deep" -> 380;
+            case "rain" -> 299;
+            case "fight" -> 275;
+            case "dip" -> 274;
+            case "goodnight" -> 170;
+            default -> 110;
         };
     }
 
@@ -1117,6 +1134,8 @@ public final class Talk {
         }
         Duo d = Duo.play(this.you, this.them, "kiss." + kind, 0);
         d.age = 0;
+        tell("kiss." + kind);
+        Gossip.seen(this.you, this.them, "kiss");
         boolean lips = !kind.equals("hand") && !kind.equals("forehead");
         if (lips) {
             this.bond.kisses++;
@@ -1140,6 +1159,7 @@ public final class Talk {
     /** Not this time. */
     private void parted(String why) {
         this.near = -1;
+        this.telling.clear();
         this.open.clear();
         Net.to(this.you, "asked");
         Net.to(this.you, "met");
@@ -1151,7 +1171,7 @@ public final class Talk {
                 this.bond.heat(-10);
                 love(-4);
                 feelLater("{They} turn{s} {their} head. There's a hand on your chest, gently, keeping you where you are.".replace("{s}", "s"));
-                speak(this.bond.hurt >= 50 ? "@turned.hurt" : "@turned");
+                speak(this.bond.hurt >= 50 ? "@turned.hurt" : this.bond.flags.contains("free") && Script.own(this.who, "turned.free") != null ? "@turned.free" : "@turned");
             }
             case "early" -> {
                 Duo.play(this.you, this.them, "turn", 0);
@@ -1183,6 +1203,38 @@ public final class Talk {
         }
         if (!jump(why) && !jump("parted")) {
             this.line = this.scene == null ? 0 : this.scene.lines.size();
+        }
+    }
+
+    /** What's being told while it happens, and how long it's been happening. */
+    private final java.util.ArrayDeque<Tell.Told> telling = new java.util.ArrayDeque<>();
+    private int told;
+
+    private void tell(String moment) {
+        this.telling.clear();
+        this.told = 0;
+        boolean first = moment.startsWith("kiss.") && !moment.equals("kiss.hand") && !moment.equals("kiss.forehead") && this.bond.kisses == 0;
+        // the same quiet thing twice in one evening needn't be told twice
+        if (moment.startsWith("kiss") || moment.equals("close") || this.often.merge("tell." + moment, 1, Integer::sum) <= 2) {
+            this.telling.addAll(Tell.of(moment, this.who, first));
+        }
+    }
+
+    private void tellOn() {
+        if (this.telling.isEmpty()) {
+            return;
+        }
+        if (Duo.of(this.you) == null) {
+            this.telling.clear();
+            return;
+        }
+        this.told++;
+        if (this.telling.peek().tick() <= this.told) {
+            String s = fill(this.telling.poll().text());
+            say(this.you, Component.literal("~ " + s).withStyle(style(FEEL, true)));
+            if (this.near < 0 && this.step < 0) {
+                this.wait = Math.max(this.wait, (int) (reading(s) * 0.7f));
+            }
         }
     }
 
@@ -1807,10 +1859,13 @@ public final class Talk {
         if (of(p) != null || Duo.busy(p) || b.talkDay < 0) {
             return;
         }
-        String key = b.hurt >= 40 ? "pass.hurt" : b.state == Bond.State.EX ? "pass.ex" : b.together() ? "pass.love" : b.state == Bond.State.CRUSH ? "pass.crush" : "pass";
+        String key = b.mem.containsKey("side") && !b.together() && p.getRandom().nextInt(2) == 0 ? "friend" : b.hurt < 40 && !b.together() && Gossip.scandal(p) && p.getRandom().nextInt(2) == 0 ? "pass.scandal" : b.hurt >= 40 ? "pass.hurt" : b.state == Bond.State.EX ? "pass.ex" : b.together() ? "pass.love" : b.state == Bond.State.CRUSH ? "pass.crush" : "pass";
         String s = Script.own(w.who(), key);
         if (s == null) {
             return;
+        }
+        if (key.equals("friend")) {
+            s = s.replace("{rival}", b.mem.get("side"));
         }
         String[] any = s.split("//");
         Talk t = new Talk(p, w);
@@ -1820,6 +1875,11 @@ public final class Talk {
         } else {
             t.speak(one);
         }
+    }
+
+    /** Said out loud by somebody who's only standing there. */
+    static void aside(ServerPlayer p, Person w, String what) {
+        new Talk(p, w).speak(what);
     }
 
     /** Being hit isn't something they forget by the evening. */

@@ -26,7 +26,7 @@ jobs:
       - name: Settings
         run: |
           mkdir -p run
-          printf 'version:3465\nonboardAccessibility:false\nskipMultiplayerWarning:true\ntutorialStep:none\nrenderDistance:7\nsimulationDistance:7\nguiScale:2\npauseOnLostFocus:false\nmaxFps:60\ngraphicsMode:1\nsoundCategory_master:0.0\nautoJump:false\nnarrator:0\n' > run/options.txt
+          printf 'version:3465\nonboardAccessibility:false\nskipMultiplayerWarning:true\ntutorialStep:none\nrenderDistance:11\nsimulationDistance:8\nguiScale:2\npauseOnLostFocus:false\nmaxFps:60\ngraphicsMode:1\nsoundCategory_master:0.0\nautoJump:false\nnarrator:0\n' > run/options.txt
       - name: Play
         run: LIBGL_ALWAYS_SOFTWARE=1 timeout 2100 xvfb-run -a -s "-screen 0 1280x720x24" gradle runClient --stacktrace 2>&1 | tee play.log | grep -E "SBCHECK|slowburn|ERROR|Exception|error:|at com.slowburn|FAILED|BUILD|crash" | head -400
       - uses: actions/upload-artifact@v4

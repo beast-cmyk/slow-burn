@@ -105,7 +105,7 @@ public final class Two {
             return;
         }
         int ticks = switch (what) {
-            case "kiss.first" -> 155;
+            case "kiss.first" -> 255;
             case "kneel" -> 150;
             case "dance" -> 900;
             default -> 500;
@@ -146,7 +146,7 @@ public final class Two {
             }
             if (on && p.clip.equals("kneel")) {
                 Duo.play(p.a, p.b, "kiss.first", 0);
-                PLANS.add(new Plan(p.a, p.b, "kiss.first", 155));
+                PLANS.add(new Plan(p.a, p.b, "kiss.first", 255));
                 Talk.fireworks(p.a.serverLevel(), p.a.position());
                 continue;
             }

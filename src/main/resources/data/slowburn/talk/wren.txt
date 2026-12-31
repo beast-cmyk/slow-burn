@@ -159,3 +159,18 @@ own food = Hot. That's my favourite. Whatever's hot.
 own fear = The dark. I never used to be able to see it.
 own laugh = Ducks. They KNOW.
 own today = I bought one bun, and I said 'good morning', and it WAS.
+own caught.1 = My chest hurts. There's nothing in there that could. I looked at you both, and something in there broke that I hadn't got yet.
+own caught.2 = I came down from four hundred years of dark for one little light in one window. I didn't know that you could leave it on for somebody else.
+own caught.end = Ships do this. They look at you the whole night, and in the morning they're gone. I understand it now. I'll go back up for a while. It's quieter, being big.
+own heard = People said a word about you. I had to ask what it meant. Then all the lamps went out. I'm sorry about the harbour. Is the word true?
+own gossip = Somebody told me that you put your face on {rival}'s face. On PURPOSE. What was it like? Was it loud?
+own saw = * Every lamp in the street flashes twice. // Oh! They're doing the thing!
+own saw.crush = * A street lamp goes out. Then the next one. Wren is underneath, holding both hands over her heart, looking surprised.
+own friend = {rival} is raining. Indoors. From the eyes. You should go and put it right.
+
+// in the city
+own cinema.1 = Are they in there all the time? The little people? Do they know that it's Tuesday?
+own needle.1 = We used to look at this from the other side. All these lights. We thought that you were a kind of sky. // We had a name for you.
+own wheel.1 = We're nearly level! Hello! She says hello back. She says, who's THAT? I said that you're mine.
+own aquarium.1 = It's just like up there. Except wet. And they've got opinions.
+own cafe.1 = It's hot, and it's got a cloud on it! You drink the cloud FIRST?

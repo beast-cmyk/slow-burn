@@ -34,8 +34,8 @@ public class Check {
     private record Step(String name, String who, String scene, int love, int time, boolean rain, Wear wear, int pick) {
     }
 
-    private static final Step[] STEPS = { new Step("kiss2", "cass", "close", 700, 11800, false, Wear.RED, 1), new Step("dance", "juno", "date.dance", 700, 12200, false, Wear.TUX, 1),
-            new Step("home", "dev", "date.dinner", 800, 11500, false, null, 1), new Step("rain", "theo", "date.rain", 700, 5000, true, null, 1), new Step("propose", "raf", "propose", 800, 11000, false, null, 1) };
+    private static final Step[] STEPS = { new Step("kiss2", "cass", "close", 700, 11800, false, Wear.RED, 1), new Step("needle", "juno", "date.needle", 700, 14200, false, Wear.TUX, 1), new Step("cinema", "mira", "date.cinema", 700, 9000, false, null, 1),
+            new Step("wheel", "theo", "date.wheel", 700, 12300, false, null, 1), new Step("aquarium", "isla", "date.aquarium", 700, 6000, false, null, 1), new Step("cafe", "raf", "date.cafe", 700, 4000, false, null, 1) };
 
     private int t, step = -1, since, shots, lines;
     private boolean asked, over;
@@ -156,10 +156,13 @@ String does = now.contains("says to you: \"hold me") ? "hug" : now.contains("say
                 mc.player.connection.sendCommand("slowburn go");
             } else if (this.since > 0) {
                 this.since++;
-                if (town.built && this.since > 200) {
+                if (town.built && !town.city && this.since % 100 == 0) {
+                    LOG.info("SBCHECK the city is going up, {} ticks, {} ms a tick", this.since, s.getAverageTickTime());
+                }
+                if (town.city && this.since > 200) {
                     if (this.talk < 0) {
                         this.talk = 0;
-                        LOG.info("SBCHECK town built at {} after {} ticks", town.middle, this.since);
+                        LOG.info("SBCHECK town and city built at {} after {} ticks", town.middle, this.since);
                     }
                     talking(mc, s, p);
                     if (this.talk > 1640) {
@@ -241,55 +244,78 @@ String does = now.contains("says to you: \"hold me") ? "hug" : now.contains("say
             b.state = k.love >= 940 ? Bond.State.ENGAGED : k.love >= 600 ? Bond.State.DATING : k.love >= 300 ? Bond.State.CRUSH : Bond.State.STRANGER;
             Hearts.of(p).dress(p, k.wear);
             p.teleportTo(s.overworld(), f.getX() + 1.3, f.getY(), f.getZ(), 90, 0);
+            if (k.name.equals("kiss2")) {
+                // two people who'd better not see this
+                Person o = Town.find(s.overworld(), Who.JUNO), n = Town.find(s.overworld(), Who.DEV);
+                Hearts.of(p).with(Who.JUNO).state = Bond.State.DATING;
+                Hearts.of(p).with(Who.JUNO).love = 700;
+                o.moveTo(f.getX() + 4, f.getY(), f.getZ() - 1, 90, 0);
+                n.moveTo(f.getX() + 5, f.getY(), f.getZ() + 1, 90, 0);
+            }
             Talk.run(p, f, k.scene);
         });
     }
 
-    /** Then a walk round the town, and the diary. */
+    private record View(String name, double x, double y, double z, float yaw, float pitch, int time, boolean fly) {
+    }
+
+    private static final View[] VIEWS = { new View("skyline", 14, 62, 30, 180, 14, 5000, true), new View("street", 16.5, 1, -47, 180, -4, 5000, false), new View("plaza", -5, 1, -100, 170, -6, 5200, false), new View("cafe", 38, 1, -62, 150, 0, 5400, false),
+            new View("fair", -50, 1, -138, 175, -28, 5600, false), new View("aquarium", 26, 1, -150, -90, -6, 5800, false), new View("crossing", 50, 1, -61, -60, 4, 6000, false), new View("oldtown", 0, 1, 12, 180, 0, 6200, false),
+            new View("skyline-night", 14, 62, 30, 180, 14, 14500, true), new View("street-night", 16.5, 1, -47, 180, -4, 14600, false), new View("plaza-night", -5, 1, -100, 170, -6, 14700, false), new View("needle-night", 10, 67, -119, 150, 14, 14800, false), new View("above-night", 110, 80, -40, 120, 24, 14900, true) };
+
+    /** Then a walk round the city, a ride in a lift, and the diary. */
     private void tour(Minecraft mc, MinecraftServer s, ServerPlayer p) {
-        String[] at = { "square", "hill" };
-        int i = this.since / 50, k = this.since % 50;
-        if (i < at.length) {
+        int i = this.since / 220, k = this.since % 220;
+        if (i < VIEWS.length) {
+            View v = VIEWS[i];
             if (k == 1) {
                 s.execute(() -> {
-                    s.overworld().setDayTime(24000L * 40 + (i % 3 == 1 ? 12900 : 6000));
+                    s.overworld().setDayTime(24000L * 40 + v.time);
                     s.overworld().setWeatherParameters(6000, 0, false, false);
-                    net.minecraft.world.phys.Vec3 v = Town.of(s.overworld()).at(at[i], null);
-                    p.teleportTo(s.overworld(), v.x, v.y, v.z, Town.of(s.overworld()).yaw(at[i]), 5);
+                    net.minecraft.core.BlockPos m = Town.of(s.overworld()).middle;
+                    p.setGameMode(v.fly ? GameType.SPECTATOR : GameType.CREATIVE);
+                    p.teleportTo(s.overworld(), m.getX() + v.x + 0.5, m.getY() + v.y, m.getZ() + v.z + 0.5, v.yaw, v.pitch);
                 });
-            } else if (k == 45) {
-                shot("place-" + at[i]);
+            } else if (k == 150 || k == 215) {
+                shot("city-" + v.name);
+            } else if (k == 200) {
+                s.execute(() -> {
+                    var box = p.getBoundingBox().inflate(100, 60, 100);
+                    var l = s.overworld().getEntitiesOfClass(com.slowburn.world.Passer.class, box);
+                    LOG.info("SBCHECK {}: {} fps, {} ms a tick, {} people, {} cars", v.name, mc.getFps(), s.getAverageTickTime(), l.size(), s.overworld().getEntitiesOfClass(com.slowburn.world.Car.class, box).size());
+                    if (!l.isEmpty()) {
+                        l.get(0).interact(p, net.minecraft.world.InteractionHand.MAIN_HAND);
+                    }
+                });
             }
             return;
         }
-        int j = this.since - at.length * 50;
-        if (j == 5) {
+        int j = this.since - VIEWS.length * 220;
+        if (j == 1) {
+            s.execute(() -> {
+                p.setGameMode(GameType.SURVIVAL);
+                net.minecraft.world.phys.Vec3 v = Town.of(s.overworld()).at("lift.needle.0", null);
+                p.teleportTo(s.overworld(), v.x, v.y, v.z, 0, 0);
+            });
+        } else if (j == 60) {
+            shot("lift");
+            s.execute(() -> {
+                LOG.info("SBCHECK the lift: {} over the ground", p.getY() - Town.of(s.overworld()).middle.getY());
+                net.minecraft.world.phys.Vec3 v = Town.of(s.overworld()).at("lift.wheel.0", null);
+                p.teleportTo(s.overworld(), v.x, v.y, v.z, 0, 0);
+            });
+        } else if (j == 120) {
+            shot("wheel-top");
+            s.execute(() -> LOG.info("SBCHECK the wheel: {} over the ground", p.getY() - Town.of(s.overworld()).middle.getY()));
+        } else if (j == 130) {
             com.slowburn.net.Net.CHANNEL.sendToServer(new com.slowburn.net.AskMsg(com.slowburn.net.AskMsg.DIARY, 0));
-        } else if (j == 40) {
+        } else if (j == 160) {
             shot("diary");
-            if (mc.screen != null) {
-                int w = Math.min(360, mc.screen.width - 16), h = Math.min(216, mc.screen.height - 16);
-                mc.screen.mouseClicked((mc.screen.width - w) / 2.0 + 120, (mc.screen.height - h) / 2.0 + 12, 0);
-            } else {
+            if (mc.screen == null) {
                 LOG.error("SBCHECK the diary didn't open");
             }
-        } else if (j == 48) {
-            shot("wardrobe");
-            int w = Math.min(360, mc.screen.width - 16), h = Math.min(216, mc.screen.height - 16);
-            mc.screen.mouseClicked((mc.screen.width - w) / 2.0 + 40, (mc.screen.height - h) / 2.0 + 12, 0);
-        } else if (j == 54) {
-            shot("people");
-            int w = Math.min(360, mc.screen.width - 16), h = Math.min(216, mc.screen.height - 16);
-            mc.screen.mouseClicked((mc.screen.width - w) / 2.0 + 230, (mc.screen.height - h) / 2.0 + 12, 0);
-        } else if (j == 60) {
-            shot("ai-page");
             mc.setScreen(null);
-        } else if (j == 62) {
-            s.execute(() -> Hearts.of(p).dress(p, Wear.GOLD));
-            mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
-        } else if (j == 100) {
-            shot("dressed");
-        } else if (j == 110) {
+        } else if (j == 180) {
             LOG.info("SBCHECK finished");
             stop(mc);
         }
