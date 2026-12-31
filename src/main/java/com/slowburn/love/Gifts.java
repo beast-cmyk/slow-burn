@@ -68,6 +68,7 @@ final class Gifts {
             t.love(sweet ? 9 : 5);
             t.them.feel(Mood.WARM);
         }
+        b.fact(today, "the player gave you " + s.getHoverName().getString().toLowerCase(java.util.Locale.ROOT) + (loved ? ", and it was exactly what you'd have chosen" : how.equals("hated") ? ", and you had no idea what to do with it" : ", and you liked it"));
         b.mem.put("gift", s.getHoverName().getString().toLowerCase(java.util.Locale.ROOT));
         s.shrink(1);
         t.speak("@gift." + how);

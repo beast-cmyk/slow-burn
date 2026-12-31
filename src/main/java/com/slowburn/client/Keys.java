@@ -4,9 +4,12 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.slowburn.SlowBurn;
 import com.slowburn.net.AskMsg;
 import com.slowburn.net.Net;
+import com.slowburn.net.TextMsg;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
 import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.ClientChatEvent;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.client.event.InputEvent;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
@@ -36,6 +39,17 @@ public final class Keys {
             return;
         }
         if (e.phase == TickEvent.Phase.START) {
+            // the key that changes the view does it here too
+            while (Stage.on() && mc.options.keyTogglePerspective.consumeClick()) {
+                Stage.flip();
+                ask(AskMsg.VIEW, Stage.inside ? 0 : 1);
+                view(true);
+                Hud.note(Component.translatable(Stage.inside ? "slowburn.view.in" : "slowburn.view.out"));
+            }
+            // and the key for the chat is for talking to whoever's in front of you
+            while (Hud.turn && Hud.talking && mc.screen == null && mc.options.keyChat.consumeClick()) {
+                say();
+            }
             // while there's something to answer, the number keys are for that
             if (Hud.answers > 0 && mc.screen == null) {
                 for (int i = 0; i < mc.options.keyHotbarSlots.length; i++) {
@@ -49,6 +63,12 @@ public final class Keys {
             }
             return;
         }
+        if (since >= 0 && ++since > 40) {
+            since = -1;
+            Ai.tell();
+            ask(AskMsg.VIEW, Stage.inside ? 0 : 1);
+        }
+        Ai.tick();
         while (DIARY.consumeClick()) {
             if (mc.screen == null) {
                 ask(AskMsg.DIARY, 0);
@@ -79,7 +99,7 @@ public final class Keys {
                 ask(AskMsg.NEXT, 0);
             }
         }
-        if (Stage.on() && !Hud.isNear() && k == GLFW.GLFW_KEY_BACKSPACE) {
+        if (Stage.on() && k == GLFW.GLFW_KEY_BACKSPACE) {
             ask(AskMsg.LEAVE, 0);
         }
     }
@@ -91,6 +111,89 @@ public final class Keys {
             e.setSwingHand(false);
             e.setCanceled(true);
         }
+    }
+
+    /** It's your turn to say something, and you can start typing straight away. */
+    static void turn(net.minecraft.nbt.CompoundTag t) {
+        Minecraft mc = Minecraft.getInstance();
+        Hud.answers = 0;
+        Hud.turn = true;
+        turn = t;
+        if (Ai.open) {
+            say();
+        } else {
+            Hud.note(Component.translatable("slowburn.turn", mc.options.keyChat.getTranslatedKeyMessage()));
+        }
+    }
+
+    private static net.minecraft.nbt.CompoundTag turn;
+
+    private static void say() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.screen == null && turn != null) {
+            mc.setScreen(new SayScreen(turn.getString("who"), turn.getInt("colour"), turn.getString("last"), turn.getBoolean("pass")));
+        }
+    }
+
+    private static int told;
+
+    /** Say, the first times, that it can be seen from outside as well. */
+    static void outside() {
+        Minecraft mc = Minecraft.getInstance();
+        if (told < 2) {
+            told++;
+            Hud.note(Component.translatable("slowburn.view", mc.options.keyTogglePerspective.getTranslatedKeyMessage()));
+        }
+    }
+
+    /** Remember, or be reminded, which way they like to see it. */
+    private static void view(boolean save) {
+        java.nio.file.Path f = net.minecraftforge.fml.loading.FMLPaths.CONFIGDIR.get().resolve("slowburn-view.txt");
+        try {
+            if (save) {
+                java.nio.file.Files.writeString(f, Stage.inside ? "first person" : "outside");
+            } else if (java.nio.file.Files.exists(f)) {
+                Stage.inside = !java.nio.file.Files.readString(f).trim().equals("outside");
+            }
+        } catch (java.io.IOException e) {
+            SlowBurn.LOG.warn("Couldn't keep slowburn-view.txt");
+        }
+    }
+
+    private static int since = -1;
+    private static boolean hinted;
+
+    /** What's typed while you're talking to somebody is for them, and nobody else hears it. */
+    @SubscribeEvent
+    public static void chat(ClientChatEvent e) {
+        if (!Hud.talking || e.getMessage().startsWith("/")) {
+            return;
+        }
+        if (Ai.ready()) {
+            e.setCanceled(true);
+            Minecraft.getInstance().gui.getChat().addRecentChat(e.getMessage());
+            Net.CHANNEL.sendToServer(new TextMsg(TextMsg.SAID, 0, e.getMessage()));
+        } else if (Ai.resting()) {
+            e.setCanceled(true);
+            Minecraft.getInstance().gui.getChat().addMessage(Component.translatable("slowburn.resting").withStyle(net.minecraft.ChatFormatting.GRAY));
+        } else {
+            hinted = false;
+            hint();
+        }
+    }
+
+    /** Once in a while, that they'd answer whatever you type, if they could. */
+    static void hint() {
+        if (!hinted && !Ai.ready() && !Ai.resting()) {
+            hinted = true;
+            Minecraft.getInstance().gui.getChat().addMessage(Component.translatable("slowburn.noai", DIARY.getTranslatedKeyMessage()).withStyle(net.minecraft.ChatFormatting.GRAY));
+        }
+    }
+
+    @SubscribeEvent
+    public static void in(ClientPlayerNetworkEvent.LoggingIn e) {
+        since = 0;
+        view(false);
     }
 
     @SubscribeEvent

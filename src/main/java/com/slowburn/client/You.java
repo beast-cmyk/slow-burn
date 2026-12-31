@@ -61,7 +61,7 @@ public final class You {
     }
 
     /** Somebody in this body, wherever it's been put. */
-    static void draw(AbstractClientPlayer p, Doll d, Pose q, PoseStack s, MultiBufferSource to, int light, int overlay, float swayX, float swayZ, float spin, boolean faces) {
+    static void draw(AbstractClientPlayer p, Doll d, Pose q, PoseStack s, MultiBufferSource to, int light, int overlay, float swayX, float swayZ, float spin, boolean faces, boolean head) {
         ResourceLocation skin = p.getSkinTextureLocation();
         d.slim = "slim".equals(p.getModelName());
         Wear w = of(p.getId());
@@ -69,14 +69,16 @@ public final class You {
         Look look = look(skin);
         int tone = look.tone;
         if (w == null) {
-            d.colour(1, 1, 1, 1).draw(s, v, light, overlay, Doll.HEAD | Doll.BODY, 0);
-            d.draw(s, to.getBuffer(RenderType.entityTranslucent(skin)), light, overlay, Doll.HAT | Doll.JACKET, 0);
+            d.colour(1, 1, 1, 1).draw(s, v, light, overlay, head ? Doll.HEAD | Doll.BODY : Doll.BODY, 0);
+            d.draw(s, to.getBuffer(RenderType.entityTranslucent(skin)), light, overlay, head ? Doll.HAT | Doll.JACKET : Doll.JACKET, 0);
         } else {
-            d.colour(1, 1, 1, 1).draw(s, v, light, overlay, Doll.HEAD, 0);
-            d.draw(s, to.getBuffer(RenderType.entityTranslucent(skin)), light, overlay, Doll.HAT, 0);
+            if (head) {
+                d.colour(1, 1, 1, 1).draw(s, v, light, overlay, Doll.HEAD, 0);
+                d.draw(s, to.getBuffer(RenderType.entityTranslucent(skin)), light, overlay, Doll.HAT, 0);
+            }
             // under the clothes there's only skin, and not whatever the skin's owner has drawn there
             d.colour((tone >> 16 & 255) / 255f, (tone >> 8 & 255) / 255f, (tone & 255) / 255f, 1).draw(s, to.getBuffer(RenderType.entityCutoutNoCull(Painter.folk("bare"))), light, overlay, Doll.BODY, 0);
-            Painter.dress(w, d, s, to, light, overlay, swayX, swayZ, spin);
+            Painter.dress(w, d, s, to, light, overlay, swayX, swayZ, spin, head);
         }
         if (faces) {
             Painter.yours(look, d, q, s, to, light);
@@ -178,7 +180,7 @@ public final class You {
         DOLL.solve(POSE);
         float vx = (float) (p.getX() - p.xo), vz = (float) (p.getZ() - p.zo), a = body * Mth.DEG_TO_RAD;
         float left = vx * Mth.cos(a) + vz * Mth.sin(a), ahead = -vx * Mth.sin(a) + vz * Mth.cos(a);
-        draw(p, DOLL, POSE, s, e.getMultiBufferSource(), e.getPackedLight(), LivingEntityRenderer.getOverlayCoords(p, 0), Mth.clamp(-left * 14, -2.5f, 2.5f), Mth.clamp(-ahead * 12, -2.6f, 2.6f), 0, false);
+        draw(p, DOLL, POSE, s, e.getMultiBufferSource(), e.getPackedLight(), LivingEntityRenderer.getOverlayCoords(p, 0), Mth.clamp(-left * 14, -2.5f, 2.5f), Mth.clamp(-ahead * 12, -2.6f, 2.6f), 0, false, true);
         item(p, right ? p.getMainHandItem() : p.getOffhandItem(), 0, s, e.getMultiBufferSource(), e.getPackedLight());
         item(p, right ? p.getOffhandItem() : p.getMainHandItem(), 1, s, e.getMultiBufferSource(), e.getPackedLight());
         s.popPose();

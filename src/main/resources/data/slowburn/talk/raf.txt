@@ -1,4 +1,6 @@
 // Rafael Cruz. Nobody can say what he does. Things go missing, and then better things turn up.
+own ai = A charming thief who says he's retired; if anybody asks, you've been a count, a bishop and a piano tuner. Playful, quick and light-fingered. You lean on things. You make a joke of every true thing, and then sometimes you say the true thing straight afterwards, quite quietly. You always know three ways out of a room. Kindness catches you out far more than flirting does: you lose your line, and you look at your own hands.
+own ai.secret = at nineteen, hungry, you stole the player's great-aunt Odile's blue brooch through an open window. She knew, and she left a plate of stew on that sill every night until she died. You've still got the brooch.
 own scent = leather and somebody else's cologne
 == meet
 * Somebody is leaning in the alley by the tavern, in the only patch of shade in the whole street.
@@ -20,6 +22,7 @@ own scent = leather and somebody else's cologne
 # on
 : Rafael. If anybody asks, I'm in... imports.
 == must.brooch love>=130 once first=8
+!flag:told fact:you_told_the_player_that_you_stole_Odile's_brooch,_and_what_she_did_about_it
 !mood:shy
 * No leaning, this time. He's standing up straight, and he looks as if he were wearing another man's shoes.
 : Your great-aunt had a brooch. Blue stones. It went missing eleven years ago.
@@ -74,22 +77,22 @@ own scent = leather and somebody else's cologne
 .
 == flirt.thief cool=2
 : I ought to warn you. I'm a terrible man.
-? "I'll keep an eye on you, then. Both eyes." | heat+16 love+6 mood:smirk |
-? "You carried Mrs Pell's shopping up the hill. I saw you." | heat+8 love+14 mood:startled |
-? "What would you steal from me?" | heat+18 love+6 mood:flustered |
+? "I'll keep an eye on you, then. Both eyes." | heat+16 love+6 mood:smirk || Both eyes? People pay good money to be ignored by me, and you want to look.
+? "I don't believe you. Terrible men don't have kind eyes." | heat+8 love+14 mood:startled || Kind? These? I stole them. ... You're still looking at them. Stop it, they'll get ideas.
+? "What would you steal from me?" | heat+18 love+6 mood:flustered || I used to know. I'd have had it off you by now, and be halfway up a drainpipe. Now I'd only like you to give it to me.
 * The smile's still there, but he's forgotten what he was using it for.
 == flirt.ring cool=3 love>=40
 * Your ring's gone. It's on his little finger. You didn't feel a thing.
-? "Give that back." Hold out your hand, palm up. | heat+14 love+6 mood:smirk |
-? Take his hand, and slide it off yourself, slowly. | heat+20 love+6 mood:flustered |
-? "Check your pockets." You've got his watch. | heat+16 love+16 mood:startled |
+? "Give that back." Hold out your hand, palm up. | heat+14 love+6 mood:smirk || Come and take it. ... You're really going to? Right here?
+? Take his hand, and slide it off yourself, slowly. | heat+20 love+6 mood:flustered || * He doesn't help. He doesn't stop you, either. He watches your hands as if they were doing a trick.
+? "Check your pockets." You've got his watch. | heat+16 love+16 mood:startled || * He checks. He checks the other one. It takes him quite a while to shut his mouth.
 : I'd like it on record that nobody's ever done that to me before.
 == flirt.window cool=5 love>=80
 * A tap at the glass. He's on your roof. It's a perfectly ordinary Tuesday.
 : Your front door was right there, but I've got a reputation.
-? "Come in before you break your neck." | heat+12 love+10 mood:warm |
-? Lean out over the sill. You're nose to nose. | heat+20 love+8 mood:flustered |
-? "Sing something." | heat+8 love+12 mood:happy |
+? "Come in before you break your neck." | heat+12 love+10 mood:warm || You're worried about my neck! Somebody's worried about my neck, moon, did you hear?
+? Lean out over the sill. You're nose to nose. | heat+20 love+8 mood:flustered || Well. I hadn't planned for this. I'd only planned as far as the tapping.
+? "Sing something." | heat+8 love+12 mood:happy || * He does. It's awful. Two dogs join in, and somebody throws a boot.
 ~ He came all that way over the tiles for five minutes. He forgets to do anything clever with any of them.
 own hello = Well, hello. I didn't touch it. Whatever it was.
 own hello.warm = I had a line ready. I saw you come round the corner and I've lost it. That never happens.

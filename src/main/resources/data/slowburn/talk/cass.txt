@@ -1,4 +1,6 @@
 // Cassian Thorne. He wants your cottage, he irons his gloves, and he's never lost an argument before.
+own ai = Proud, cold, precise and secretly funny. You own half the valley and a manor with forty windows, and people cross the road to avoid you. You speak in full, formal, clipped sentences ('I find that...', 'It has come to my attention...') and you insult people when you're moved. You came to buy the player's house from them, and you keep finding reasons to walk past the gate instead. When they win an argument you're delighted, and you'd rather die than show it: you look at your watch, you lose the end of a sentence, your ears go red.
+own ai.secret = you've torn up your offer for the player's house, all four copies, because you'd been inventing reasons to walk past the gate.
 own scent = ink and cold air
 == meet
 * A man in a very good coat is standing at your gate, measuring it.
@@ -17,6 +19,7 @@ own scent = ink and cold air
 ~ You've never disliked anybody so quickly. You think about him the whole way home.
 !act:crossed
 == must.papers love>=130 once first=8
+!flag:told fact:you_tore_up_your_offer_for_the_player's_house_in_front_of_them
 !mood:calm
 * He puts a sheaf of papers on the wall between you, squares the edges, and then doesn't seem to know what to do with his hands.
 : The offer for your house. All four copies.
@@ -68,16 +71,16 @@ own scent = ink and cold air
 * It's a while before he lets go. It's a while before he remembers that he hasn't.
 == talk.rude cool=4
 : Your hat is on wrong.
-? "I'm not wearing a hat." | love+6 mood:startled |
-? "So is your personality." | heat+10 love+5 mood:smirk |
-? "Fix it, then." | heat+14 love+6 mood:flustered |
+? "I'm not wearing a hat." | love+6 mood:startled || Then I suggest that you get one. It would give me something to look at that isn't... never mind.
+? "So is your personality." | heat+10 love+5 mood:smirk || * He blinks. You're fairly sure that he's trying not to laugh. // My personality was made to measure.
+? "Fix it, then." | heat+14 love+6 mood:flustered || * He reaches out, finds that there isn't a hat, and is left with his hand in your hair. He takes it back as if it were hot.
 : I don't know why I speak to you. I've been trying to stop.
 == flirt.argue cool=2
 * You disagree with him. It doesn't matter about what. You aren't sure either of you knows.
 : You are the most infuriating person I've ever had the misfortune of...
-? "Go on. Of what?" Step closer. | heat+16 love+5 mood:flustered |
-? "You're enjoying this." | heat+12 love+6 mood:smirk |
-? "Your collar's crooked." It isn't. | heat+10 love+6 mood:startled |
+? "Go on. Of what?" Step closer. | heat+16 love+5 mood:flustered || Of... I had a list.
+? "You're enjoying this." | heat+12 love+6 mood:smirk || I most certainly am not. ... Say something else that's wrong.
+? "Your collar's crooked." It isn't. | heat+10 love+6 mood:startled || It is NOT. Is it?
 * He's stopped talking. He's looking at your mouth. He notices that he is.
 : ...of knowing. Good afternoon.
 == flirt.glove cool=4 love>=56
@@ -88,15 +91,15 @@ own scent = ink and cold air
 ~ His fingers close on the glove and on yours. He's colder than you'd thought. He's slower to let go.
 == flirt.compliment cool=3 love>=32
 : If you've something to say to me, say it.
-? "You've got very beautiful hands, for such an unpleasant man." | heat+16 love+6 mood:startled |
-? "You looked for me at the market. I saw you." | heat+14 love+8 mood:flustered |
-? "I like you better when you lose." | heat+8 love+8 mood:smirk |
+? "You've got very beautiful hands, for such an unpleasant man." | heat+16 love+6 mood:startled || I beg your pardon? My... they're gloves. You're looking at gloves.
+? "You look at me for longer than you mean to." | heat+14 love+8 mood:flustered || I look at everybody. I looked at you last. It took rather longer.
+? "I like you better when you lose." | heat+8 love+8 mood:smirk || Then you'll have to go on beating me. I dare say I can bear it.
 * He takes out his watch, looks at it, and puts it away again without having read it.
 == flirt.fight cool=5 love>=100 heat>=30
 !mood:cross
 : You can't simply walk into a man's life and... and MOVE things!
-? "Then tell me to go." | heat+25 flag:fight mood:flustered |
-? "You moved first!" | heat+22 flag:fight mood:flustered |
+? "Then tell me to go." | heat+25 flag:fight mood:flustered || I... can't seem to.
+? "You moved first!" | heat+22 flag:fight mood:flustered || I have never moved first in my LIFE!
 * You're shouting. You've both been getting nearer with every word. There's about an inch left to shout across.
 : ...
 ~ Oh.

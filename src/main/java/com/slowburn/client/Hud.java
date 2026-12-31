@@ -27,6 +27,30 @@ public final class Hud {
     private static int nearFor, steps, stepOf, dir, left, whole;
     private static float good, bad;
     static boolean dancing;
+    /** Whether you're in the middle of a conversation. */
+    static boolean talking;
+    /** Whether they're waiting for you to say something. */
+    static boolean turn;
+    private static String thinker;
+    private static int thinkFor;
+
+    static void thinks(String who, int c) {
+        thinker = who;
+        thinkFor = 0;
+        if (who != null) {
+            colour = c;
+        }
+    }
+
+    private static Component note;
+    private static int noteFor;
+
+    /** Something small in the corner, where the chat isn't. */
+    static void note(Component c) {
+        note = c;
+        noteFor = 100;
+    }
+
     private static int dark = -1;
     private static String said = "";
 
@@ -81,6 +105,8 @@ public final class Hud {
 
     static void forget() {
         met();
+        talking = turn = false;
+        thinker = null;
         answers = 0;
         dark = -1;
         beat = warm = 0;
@@ -101,6 +127,12 @@ public final class Hud {
         }
         if (shown > 0) {
             shown--;
+        }
+        if (noteFor > 0) {
+            noteFor--;
+        }
+        if (thinker != null) {
+            thinkFor++;
         }
         if (dark >= 0 && ++dark > 46) {
             dark = -1;
@@ -138,7 +170,8 @@ public final class Hud {
             g.blit(EDGE, 0, 0, w, h, 0, 0, 128, 128, 128, 128);
             g.setColor(1, 1, 1, 1);
         }
-        if (Stage.on()) {
+        lids(g, w, h, Stage.shut(pt));
+        if (Stage.on() && !Stage.inside) {
             // the dark above and below that a film has
             g.fill(0, 0, w, h / 14, 0xE8000000);
             g.fill(0, h - h / 14, w, h, 0xE8000000);
@@ -147,9 +180,18 @@ public final class Hud {
             int s = 18 + Math.round(b * 7);
             blit(g, w / 2 - s / 2, h / 14 + 20 - s / 2, s, 0, 1, 0.35f, 0.45f, 0.95f);
             centre(g, font, Component.translatable("slowburn.near"), w / 2, h / 14 + 36, 0xFFFFDDE4);
+            centre(g, font, Component.translatable("slowburn.near.back"), w / 2, h / 14 + 47, 0x90FFDDE4);
+        }
+        if (noteFor > 4 && note != null) {
+            g.drawString(font, note, w - 8 - font.width(note), h - h / 14 - 14, Math.min(255, noteFor * 12) << 24 | 0xFFDDE4, true);
         }
         int top = h / 14 + 4;
-        if (shown > 0 && !near && !dancing) {
+        if (thinker != null && !near && !dancing) {
+            String s = thinker + " " + ".".repeat(1 + thinkFor / 7 % 3);
+            int wide = font.width(thinker + " ..."), y = Stage.on() ? top + 4 : 8;
+            g.fill((w - wide) / 2 - 6, y - 5, (w + wide) / 2 + 6, y + 13, 0x901A0E16);
+            g.drawString(font, s, (w - wide) / 2, y, 0xFF000000 | colour, true);
+        } else if (shown > 0 && !near && !dancing) {
             int a = Math.min(255, shown * 12), wide = font.width(whose) + 6 + com.slowburn.love.Talk.HEARTS.length * 11 + (how.isEmpty() ? 0 : font.width(how) + 6), x = (w - wide) / 2, y = Stage.on() ? top + 4 : 8;
             g.fill(x - 6, y - 5, x + wide + 6, y + 13, a * 5 / 9 << 24 | 0x1A0E16);
             if (a > 8) {
@@ -186,6 +228,26 @@ public final class Hud {
             if (a > 0.4f && !said.isEmpty()) {
                 centre(g, font, Component.literal(said), w / 2, h / 2 - 4, (int) (a * 255) << 24 | 0xFFDDE4);
             }
+        }
+    }
+
+    /** Your own eyelids: dark, warm, and not quite straight along the edge. */
+    private static void lids(GuiGraphics g, int w, int h, float shut) {
+        if (shut < 0.02f) {
+            return;
+        }
+        int n = 40, soft = h / 6;
+        for (int i = 0; i < n; i++) {
+            float x = (i + 0.5f) / n * 2 - 1, k = Math.min(1.25f, shut * (1.2f + 0.55f * x * x * (1 - shut)));
+            int x0 = w * i / n, x1 = w * (i + 1) / n, top = Math.round((h * 0.56f + soft) * k) - soft, low = h - Math.round((h * 0.50f + soft) * k) + soft;
+            if (top > 0) {
+                g.fill(x0, 0, x1, top, 0xFF17080D);
+            }
+            g.fillGradient(x0, top, x1, top + soft, 0xFF17080D, 0x0017080D);
+            if (low < h) {
+                g.fill(x0, low, x1, h, 0xFF17080D);
+            }
+            g.fillGradient(x0, low - soft, x1, low, 0x0017080D, 0xFF17080D);
         }
     }
 

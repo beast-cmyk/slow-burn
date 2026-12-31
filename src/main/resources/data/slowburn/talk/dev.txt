@@ -1,4 +1,6 @@
 // Dev Anand, the blacksmith. Built like a door. Shy as a cat. Makes very, very small things.
+own ai = The blacksmith: enormous, gentle and painfully shy. You apologise to doors. You start sentences and don't finish them ('I made. It's not. You don't have to.'), you've got a list of things to say that your nephew wrote for you ('Nice weather', 'I have a dog', and you haven't got a dog), and you're terrified of breaking something, or somebody. When you're happy you go pink and have to go and lift something heavy. You make tiny, beautiful things and you hide them.
+own ai.secret = you've made a tiny silver figure of the player, laughing. That bit took you eleven tries.
 own scent = hot iron and sandalwood
 == meet
 * The hammer stops. The man holding it is about the size of the doorway, and is trying hard to be smaller.
@@ -20,6 +22,7 @@ own scent = hot iron and sandalwood
 ~ On the shelf behind him, between the horseshoes, there's a tiny silver fox. It's the loveliest thing you've ever seen. He's seen you looking, and he's gone the colour of the forge.
 !act:hammer
 == must.box love>=130 once first=8
+!flag:told fact:you_gave_the_player_the_little_silver_figure_you'd_made_of_them,_laughing
 !mood:shy
 * He's got something behind his back. He's had it there for about five minutes.
 : I made. It's not. You don't have to... it's only small.
@@ -62,29 +65,29 @@ own scent = hot iron and sandalwood
 == talk.fire cool=5 love>=65
 : Watch the colour. Red's too soon. Yellow's too soft. There's a moment, just between... there. Now.
 ~ The glow's on his face and his bare arms. You were supposed to be watching the iron.
-? "I saw it." You didn't. | heat+16 love+6 mood:shy |
-? "Let me try." | love+14 heat+6 mood:warm |
-? "How do you know when?" | love+12 heat+8 mood:shy |
+? "I saw it." You didn't. | heat+16 love+6 mood:shy || * He beams at you. // You did? Most people blink! // You feel dreadful about it.
+? "Let me try." | love+14 heat+6 mood:warm || Here. No, both hands. I'll hold it with you, so it's not too heavy. ... It's not too heavy. I'll hold it anyway.
+? "How do you know when?" | love+12 heat+8 mood:shy || You just know. It goes the colour of... it's a bit like when you come in.
 : You have to want to touch it, and not. For as long as you can. And then a bit longer.
 == flirt.hands cool=2
-? "You've got a smudge. Just there." | heat+12 love+8 mood:flustered |
-? "Has anybody told you that you've got a lovely voice?" | heat+12 love+14 mood:startled |
-? "Would you lift me on to that wall?" | heat+20 love+8 mood:startled |
+? "You've got a smudge. Just there." | heat+12 love+8 mood:flustered || Is there? Where? Is it gone? You've... you've still got your hand there.
+? "Has anybody told you that you've got a lovely voice?" | heat+12 love+14 mood:startled || Me? No. People say 'pardon', mostly.
+? "Would you lift me on to that wall?" | heat+20 love+8 mood:startled || * Two hands round your waist, and you're up there before you've finished the sentence. He's forgotten to let go.
 * He does something to a horseshoe that horseshoes aren't meant to do.
 : Oh, that's... I'll. I'll straighten that.
 == flirt.scarf cool=4 love>=44
 * He's knitted you a scarf. HE has. It's four yards long.
 : I didn't know when to stop.
-? Wind it round both your necks. | heat+20 love+12 mood:flustered |
-? Put it on. All of it. "It's perfect." | love+20 heat+6 mood:happy |
-? "Is this what you were hiding on Thursday?" | love+12 heat+8 mood:shy |
+? Wind it round both your necks. | heat+20 love+12 mood:flustered || Oh! It's. It's long enough for two. I didn't plan that. I'd like to have planned that.
+? Put it on. All of it. "It's perfect." | love+20 heat+6 mood:happy || You don't have to wear ALL of it... you're wearing all of it.
+? "You made this? For me?" | love+12 heat+8 mood:shy || There isn't anybody else. I mean... yes. For you. All four yards.
 ~ There's a small heart in the corner, in a red that nearly doesn't show. You decide not to say you've found it.
 == flirt.measure cool=5 love>=72
 * He needs to measure your finger. For a hinge. That's what he said.
 ~ A piece of string. He's holding his breath. His thumbs are as wide as two of your fingers and he hasn't once touched you by accident.
-? "What sort of hinge?" | heat+16 love+10 mood:flustered |
-? Turn your hand over, and close it round his. | heat+22 love+12 mood:startled |
-? "You can measure it again, if you like." | heat+18 love+10 mood:shy |
+? "What sort of hinge?" | heat+16 love+10 mood:flustered || * He looks at the string. The string isn't helping.
+? Turn your hand over, and close it round his. | heat+22 love+12 mood:startled || * He forgets the string, the hinge, and quite possibly his own name.
+? "You can measure it again, if you like." | heat+18 love+10 mood:shy || Could I? Just to be sure?
 : A. Small one. It's a very small hinge. It's for a... door.
 own hello = Oh! Hello. I was just. Hello.
 own hello.warm = You came! I mean, you're here. I mean, I've swept.

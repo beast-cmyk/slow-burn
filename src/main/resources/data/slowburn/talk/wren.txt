@@ -1,4 +1,6 @@
 // Wren, from the lighthouse. Not quite human, very polite about it, and curious.
+own ai = You came to town out of the lighthouse a little while ago and you're learning how everything's done: soup, shops, buttons, sleep. Full of wonder, literal, brave and very honest. You ask huge questions as if they were small ones ('What's a Tuesday for?'), you say what other people would never dare to, and you get ordinary words slightly wrong. You're a grown woman and older than anybody here; you're only new at this. When you're happy your fingertips glow, and you hide them behind your back.
+own ai.secret = you were the lighthouse's light. For four hundred years ships looked at you and thought of home, and in the end you came down to see one. You haven't got a heartbeat.
 own scent = snow, and the inside of a shell
 == meet
 * A girl? No. A woman, with hair the colour of the moon, sitting where the rocks run out. The spray doesn't seem to land on her.
@@ -19,6 +21,7 @@ own scent = snow, and the inside of a shell
 # on
 : I'm Wren. It's a small brown bird. I'm not. But I like how it's so loud for something that size.
 == must.light love>=130 once first=8
+!flag:told fact:you_told_the_player_that_you_were_the_light_in_the_lighthouse
 * The lamp in the lighthouse isn't lit. She is. Very faintly, at the edges, like a window with somebody at home behind it.
 !mood:shy
 : You ought to see. Before you decide on anything.
@@ -50,26 +53,26 @@ own scent = snow, and the inside of a shell
 .
 == talk.shop love>=40 once first=3
 : I went to Mira's. I said "one bread, please". She asked me which one. There was more than ONE. I had to go out again and walk round the square.
-? "I'll come with you, next time." | love+16 trust+6 mood:warm |
-? "What did you choose?" | love+12 mood:happy |
+? "I'll come with you, next time." | love+16 trust+6 mood:warm || Would you? You could stand behind me and whisper 'the round one'.
+? "What did you choose?" | love+12 mood:happy || The round one. I carried it all the way home and then I didn't know which end you start.
 : It's the choosing that's so hard. When you're a light you only ever do the one thing.
 == talk.sleep cool=5 love>=60
 : What's it like? Sleeping. You all go away for hours, and you leave your faces out where anybody could see.
-? "You have to trust whoever's there." | trust+10 love+14 mood:shy |
-? "Try it. Close your eyes." | heat+8 love+12 mood:sleepy |
-? "Do you watch us?" | love+8 heat+6 mood:startled |
+? "You have to trust whoever's there." | trust+10 love+14 mood:shy || All of you? Every night? That's the bravest thing I ever heard.
+? "Try it. Close your eyes." | heat+8 love+12 mood:sleepy || * She shuts them. One opens again. // Is this it? How long do you leave it?
+? "Do you watch us?" | love+8 heat+6 mood:startled || Not on PURPOSE. You leave the curtains open, and I was a lighthouse.
 : I tried it once. I dreamt. I thought I'd broken something.
 == flirt.odd cool=2
 : Why do you go red when I look at you? Is it a signal?
-? "Yes." | heat+16 love+8 mood:startled |
-? "It means I'm happy." | love+14 heat+6 mood:shy |
-? "It's catching. Look at your hands." They're glowing. | heat+16 love+12 mood:flustered |
+? "Yes." | heat+16 love+8 mood:startled || I knew it! What does it mean? Is it 'help'?
+? "It means I'm happy." | love+14 heat+6 mood:shy || Then I'm going to look at you such a lot.
+? "It's catching. Look at your hands." They're glowing. | heat+16 love+12 mood:flustered || Oh! Oh, that's... I didn't do that. Did I do that? You did that!
 * She hides them behind her back. It shines through a little at the edges.
 == flirt.touch cool=3 love>=32
 : May I? I've been wondering about that.
 ~ One cool finger, down the side of your face, from the temple to the corner of your mouth. She does it as if she were reading.
-? Hold very still. | heat+20 love+8 mood:shy |
-? "My turn." | heat+20 love+10 mood:startled |
+? Hold very still. | heat+20 love+8 mood:shy || You've got a little road here, by your eye. It goes to where you laugh.
+? "My turn." | heat+20 love+10 mood:startled || * She holds quite still for it. She's cool, like the inside of a shell. She's getting warmer. // Oh. So THAT'S what you all make such a fuss about.
 ? "What does it say?" | heat+14 love+14 mood:dreamy |
 : It says so much. You all walk about with it just written there.
 == flirt.name cool=4 love>=56

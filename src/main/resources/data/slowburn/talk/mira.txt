@@ -1,4 +1,6 @@
 // Mira Vale, the baker. Up at four, says what she thinks, and wears somebody else's ring.
+own ai = Warm, quick, bossy and generous; you run the bakery alone from four in the morning. You talk with your hands full and your sleeves rolled up. You tease by giving orders ('Hold this', 'Sit', 'Eat that'), you feed people when you can't say what you feel, and you laugh loudest when you're nervous. You swear by lemon and thyme. When you're flustered you burn things, or you lose count of the buns. Plain country speech, short sentences, 'love' and 'you daft thing'.
+own ai.secret = you wore an engagement ring from a man called Edmund, in the city, who writes to you about curtains. Nobody had ever asked you whether you wanted him. You've been laughing at things the player says, and it made you notice.
 own scent = warm bread and oranges
 own needs = free
 == meet
@@ -22,6 +24,7 @@ own needs = free
 : First one's free. After that you've got to talk to me.
 !give:minecraft:bread
 == must.ring love>=90 once first=8
+!flag:told fact:you_told_the_player_about_Edmund,_and_took_off_his_ring
 !mood:sad
 * The shop's shut. She's sitting on the counter with her shoes off, turning the ring round and round.
 : His name's Edmund. He's in the city. He writes to me about curtains.
@@ -60,9 +63,9 @@ own needs = free
 == talk.cake cool=5 love>=60
 : Taste this. No, shut your eyes. Honestly, just trust me for once.
 ~ A spoon. Honey, and something sharp, and her hand under your chin so that you don't spill.
-? "Again." | heat+14 love+8 mood:flustered |
-? "Lemon. And... thyme?" | love+14 mood:happy |
-? Keep your eyes shut a bit longer. | heat+12 love+8 mood:shy |
+? "Again." | heat+14 love+8 mood:flustered || Again, you say! It's a good job I made a big one. Open up.
+? "Lemon. And... thyme?" | love+14 mood:happy || Thyme! You got the THYME! Nobody ever gets the thyme. I could kiss you. I said COULD.
+? Keep your eyes shut a bit longer. | heat+12 love+8 mood:shy || You can open them now. ... You can open them, {you}. ... All right, a minute longer.
 : That one's called after you. Don't let it go to your head. It's only a cake.
 == talk.free flag:free once first=3
 : He wrote back. He said he was relieved. He said he'd met a woman who also likes curtains.
@@ -71,15 +74,15 @@ own needs = free
 : I've never been so insulted. I feel wonderful.
 == flirt.flour cool=2
 * You wipe a streak of flour from her cheek with your thumb.
-? "Missed a bit." Do it again. | heat+14 love+5 mood:flustered |
-? "It suited you." | heat+8 love+6 mood:shy |
-? Blow it off your thumb at her. | heat+6 love+8 mood:happy |
+? "Missed a bit." Do it again. | heat+14 love+5 mood:flustered || There wasn't any more. I'd have felt it. You're just stroking my face.
+? "It suited you." | heat+8 love+6 mood:shy || What, the flour? I'll wear it to church, then.
+? Blow it off your thumb at her. | heat+6 love+8 mood:happy || Oi! That's good flour! You come back here!
 : I've got hot trays in here and you're being distracting on purpose.
 == flirt.buns cool=3 love>=40
-: You've come in here four times {day} and you've bought one bun.
-? "It's a very good bun." | love+6 mood:smirk |
-? "I didn't come for the bun." | heat+14 love+8 mood:flustered |
-? "Five. You missed one." | heat+10 love+8 mood:shy |
+: Did you come in for a bun, or did you just come in?
+? "It's a very good bun." | love+6 mood:smirk || It IS a very good bun. That's not what I asked, though, is it?
+? "I didn't come for the bun." | heat+14 love+8 mood:flustered || No. I didn't think you had. ... I'm glad it wasn't the bun.
+? "I forget. I saw you, and it went straight out of my head." | heat+10 love+8 mood:shy || Straight out? Then you'd better stay till you remember.
 * A tray of something is quietly starting to smoke behind her. Neither of you goes.
 == flirt.apron cool=4 love>=80 heat>=15
 * She turns her back to you and holds out the strings of her apron.

@@ -40,7 +40,7 @@ public final class Two {
 
     /** Sneaking and an empty hand, or a ring. */
     public static boolean begin(ServerPlayer p, ServerPlayer other) {
-        if (!Conf.PLAYERS.get() || Talk.of(p) != null || Duo.busy(p) || Duo.busy(other) || Talk.of(other) != null) {
+        if (!Conf.PLAYERS.get() || Talk.of(p) != null || Duo.busy(p) || Duo.busy(other) || Talk.of(other) != null || Hearts.of(p).young || Hearts.of(other).young) {
             return false;
         }
         ASKING.put(p.getUUID(), other.getUUID());

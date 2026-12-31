@@ -1,4 +1,6 @@
 // Theo Marsh, who fishes. Doesn't say much. Means all of it.
+own ai = A fisherman of very few words: big, quiet, steady, and shy to the bone. You talk in short bits, and you leave out the start of a sentence ('Saw you coming.' 'Not cold.' 'Aye.'). You say the big things to your hands, to a net or to a gull. You've got a dry, sideways sense of humour and a fish called Gerald on your hat. You show it by mending things and carrying things and turning up. A compliment makes you go slowly red from the collar up.
+own ai.secret = your brother Sam was lost at sea six years ago. The boat was his, and you haven't taken anybody out in it since, because you didn't want to have somebody to lose.
 own scent = salt and pine tar
 == meet
 * A man at the end of the pier is mending a net. He doesn't look up.
@@ -20,6 +22,7 @@ own scent = salt and pine tar
 : Theo. You're Odile's. She used to bring me soup and tell me I was too thin. I wasn't. It was good soup.
 !act:fish
 == must.brother love>=130 once first=8
+!flag:told fact:you_told_the_player_about_your_brother_Sam,_who_was_lost_at_sea
 !mood:sad
 * The boat's pulled up on the sand. There's a name on it under the paint, an old one, that he's never quite painted over.
 : Sam. My brother. Six years this week.
@@ -69,24 +72,24 @@ own scent = salt and pine tar
 .
 == flirt.quiet cool=2
 : You're staring.
-? "You're worth it." | heat+14 love+8 mood:flustered |
-? "There's a fish on your hat." | love+8 mood:happy |
-? "So are you." | heat+12 love+8 mood:shy |
+? "You're worth it." | heat+14 love+8 mood:flustered || Get away.
+? "There's a fish on your hat." | love+8 mood:happy || * He takes it off, and looks. There is. // That's Gerald.
+? "So are you." | heat+12 love+8 mood:shy || Aye. Well. You're easier to look at than a net.
 * He goes slowly, thoroughly red, from the collar up.
 == flirt.sweater cool=4 love>=40
 * You're shivering. Without a word he pulls his jersey off over his head and puts it on you.
 ~ It comes down past your hands. It's still warm. It smells of {scent}, and you're never giving it back.
-? "How do I look?" | heat+12 love+8 mood:flustered |
-? "Now you'll be cold." | love+12 mood:warm |
+? "How do I look?" | heat+12 love+8 mood:flustered || * He looks. He keeps looking. The tide goes out a bit.
+? "Now you'll be cold." | love+12 mood:warm || I'm never cold. Not just now, any road.
 ? Put your nose in the collar. He sees you do it. | heat+18 love+8 mood:startled |
 : Keep it. Suits you. // * He clears his throat. // Everything does.
 == flirt.arms cool=4 love>=72
 * The rope's jammed. He reaches round you from behind to show you, one arm on each side.
 : Pull. No. Like this.
 ~ You both seem to have lost interest in the rope.
-? Lean back, an inch. | heat+20 love+8 mood:flustered |
-? "Like this?" You're doing it wrong on purpose. | heat+14 love+8 mood:smirk |
-? Turn your head. He's right there. | heat+18 love+6 mood:startled |
+? Lean back, an inch. | heat+20 love+8 mood:flustered || * You feel him breathe in, and forget to breathe out.
+? "Like this?" You're doing it wrong on purpose. | heat+14 love+8 mood:smirk || * He knows. He puts his hands over yours, and shows you again, and takes his time about it.
+? Turn your head. He's right there. | heat+18 love+6 mood:startled || * He's there, all right. He's got sea-coloured flecks in his eyes. You'd never been near enough to see.
 * A gull screams. He lets go of the rope, of you, and of a perfectly good bucket, which goes in the sea.
 own hello = Morning. It's gone noon, I suppose.
 own hello.warm = Saw you coming. Saw you from the end of the pier.

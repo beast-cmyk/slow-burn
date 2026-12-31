@@ -55,7 +55,7 @@ public final class Painter {
         d.slim = who.her;
         d.colour(1, 1, 1, 1).draw(p, to.getBuffer(RenderType.entityCutoutNoCull(folk("skin_" + who.id()))), light, overlay, Doll.HEAD | Doll.BODY, 0);
         face(who.id(), d, q, p, to, light);
-        dress(wear, d, p, to, light, overlay, swayX, swayZ, spin);
+        dress(wear, d, p, to, light, overlay, swayX, swayZ, spin, true);
         VertexConsumer v = to.getBuffer(RenderType.entityCutoutNoCull(WHITE));
         Doll.at(p, d.head);
         part(who.id(), p, v, light);
@@ -94,7 +94,7 @@ public final class Painter {
     }
 
     /** What somebody has on, over their skin. */
-    public static void dress(Wear wear, Doll d, PoseStack p, MultiBufferSource to, int light, int overlay, float swayX, float swayZ, float spin) {
+    public static void dress(Wear wear, Doll d, PoseStack p, MultiBufferSource to, int light, int overlay, float swayX, float swayZ, float spin, boolean head) {
         if (wear == null) {
             return;
         }
@@ -107,6 +107,9 @@ public final class Painter {
         String[] jewels = JEWELS.get(wear);
         if (jewels != null) {
             for (String j : jewels) {
+                if (!head && !j.startsWith("neck")) {
+                    continue;
+                }
                 Doll.at(p, j.startsWith("neck") ? d.chest : d.head);
                 part(j, p, v, light);
                 p.popPose();

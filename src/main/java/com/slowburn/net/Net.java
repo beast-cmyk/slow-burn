@@ -11,12 +11,13 @@ import net.minecraftforge.network.simple.SimpleChannel;
 
 /** What the server tells the players, and what they answer. */
 public final class Net {
-    private static final String VERSION = "1";
+    private static final String VERSION = "2";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(new ResourceLocation(SlowBurn.ID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
     public static void init() {
         CHANNEL.registerMessage(0, CueMsg.class, CueMsg::write, CueMsg::new, CueMsg::handle);
         CHANNEL.registerMessage(1, AskMsg.class, AskMsg::write, AskMsg::new, AskMsg::handle);
+        CHANNEL.registerMessage(2, TextMsg.class, TextMsg::write, TextMsg::new, TextMsg::handle);
     }
 
     public static void to(ServerPlayer p, String what, CompoundTag data) {
