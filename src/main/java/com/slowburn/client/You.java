@@ -68,6 +68,10 @@ public final class You {
         VertexConsumer v = to.getBuffer(RenderType.entityCutoutNoCull(skin));
         Look look = look(skin);
         int tone = look.tone;
+        if (d.real) {
+            Painter.self(d.slim, skin, tone, w, d, q, s, to, light, overlay, swayX, swayZ, spin);
+            return;
+        }
         if (w == null) {
             d.colour(1, 1, 1, 1).draw(s, v, light, overlay, head ? Doll.HEAD | Doll.BODY : Doll.BODY, 0);
             d.draw(s, to.getBuffer(RenderType.entityTranslucent(skin)), light, overlay, head ? Doll.HAT | Doll.JACKET : Doll.JACKET, 0);

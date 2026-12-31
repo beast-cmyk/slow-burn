@@ -257,21 +257,21 @@ public class DiaryScreen extends Screen {
         Body.stand(this.pose, 0, 0, this.age + pt, k.ordinal() * 13, k.her);
         Body.blink(this.pose, this.age + pt, k.ordinal() * 13);
         this.pose.v[Pose.SMILE] = k == Who.CASS ? 0 : 0.5f;
-        this.doll.slim = k.her;
-        this.doll.solve(this.pose);
+        this.doll.is(k.id(), k.her).solve(this.pose);
         begin(g, x, y, size * k.tall);
         MultiBufferSource.BufferSource to = g.bufferSource();
         int light = known ? LightTexture.FULL_BRIGHT : LightTexture.pack(0, 1);
         if (known) {
             Painter.folk(k, wear, this.doll, this.pose, g.pose(), to, light, OverlayTexture.NO_OVERLAY, 0, 0, 0);
         } else {
-            this.doll.colour(0.45f, 0.36f, 0.38f, 1).draw(g.pose(), to.getBuffer(net.minecraft.client.renderer.RenderType.entityCutoutNoCull(Painter.folk("bare"))), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, Doll.HEAD | Doll.BODY, 0);
+            Painter.shadow(k, this.doll, this.pose, g.pose(), to, LightTexture.FULL_BRIGHT);
         }
         finish(g);
     }
 
     /** You, in something else. */
     private void draw(GuiGraphics g, Wear k, int x, int y, float size) {
+        this.doll.real = false;
         this.doll.slim = "slim".equals(this.minecraft.player.getModelName());
         this.doll.solve(this.pose);
         begin(g, x, y, size);

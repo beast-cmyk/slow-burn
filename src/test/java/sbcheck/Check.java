@@ -34,7 +34,7 @@ public class Check {
     private record Step(String name, String who, String scene, int love, int time, boolean rain, Wear wear, int pick) {
     }
 
-    private static final Step[] STEPS = { new Step("cinema", "mira", "date.cinema", 700, 9000, false, null, 1) };
+    private static final Step[] STEPS = { new Step("kiss", "mira", "close.first", 300, 3000, false, null, 1), new Step("kiss2", "cass", "close", 700, 11800, false, Wear.RED, 1), new Step("dance", "juno", "date.dance", 700, 12200, false, Wear.TUX, 1) };
 
     private int t, step = -1, since, shots, lines;
     private boolean asked, over;
@@ -264,7 +264,7 @@ String does = now.contains("says to you: \"hold me") ? "hug" : now.contains("say
     private record View(String name, double x, double y, double z, float yaw, float pitch, int time, boolean fly) {
     }
 
-    private static final View[] VIEWS = { new View("plaza", -5, 1, -106, 170, -6, 5200, false) };
+    private static final View[] VIEWS = { new View("plaza", -5, 1, -106, 170, -6, 5200, false), new View("square", 0, 1, 7, 180, 2, 3000, false) };
 
     /** Then a walk round the city, a ride in a lift, and the diary. */
     private void tour(Minecraft mc, MinecraftServer s, ServerPlayer p) {

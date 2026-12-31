@@ -290,7 +290,7 @@ public class Person extends PathfinderMob {
                 this.calm = 0;
             }
             // and where they can be seen, if there's a way round
-            boolean seen = this.position().subtract(p.position()).multiply(1, 0, 1).normalize().dot(p.getLookAngle().multiply(1, 0, 1).normalize()) > 0.45;
+            boolean seen = this.position().subtract(p.position()).multiply(1, 0, 1).normalize().dot(p.getLookAngle().multiply(1, 0, 1).normalize()) > 0.72;
             if (++this.calm > (seen ? 22 : 110)) {
                 this.seeks = null;
                 this.getNavigation().stop();

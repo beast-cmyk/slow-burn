@@ -40,6 +40,35 @@ final class Live {
         return l != null && !l.says.isEmpty();
     }
 
+    private float nod;
+
+    /** Nobody holds still while they talk: the head goes along with the words, and so do the hands, if they're free. */
+    static void talk(int id, Pose q, float now, boolean hands) {
+        Live l = of(id);
+        float want = l.says.isEmpty() ? 0 : 1;
+        l.nod += (want - l.nod) * 0.06f;
+        float k = l.nod, t = now + id * 7;
+        if (k < 0.01f) {
+            return;
+        }
+        float[] v = q.v;
+        v[Pose.HB] += k * (1.9f * Mth.sin(t * 0.29f) + 1.3f * Mth.sin(t * 0.47f + 1));
+        v[Pose.HT] += k * 2.6f * Mth.sin(t * 0.13f + 2);
+        v[Pose.HS] += k * 2.2f * Mth.sin(t * 0.101f);
+        v[Pose.TT] += k * 1.2f * Mth.sin(t * 0.083f);
+        if (hands) {
+            float a = 0.5f + 0.5f * Mth.sin(t * 0.12f), b = 0.5f + 0.5f * Mth.sin(t * 0.091f + 2.2f);
+            a *= a;
+            b *= b;
+            v[Pose.RAF] += k * 16 * a;
+            v[Pose.RE] += k * (46 * a + 5 * Mth.sin(t * 0.41f) * a);
+            v[Pose.RAT] += k * 14 * a;
+            v[Pose.LAF] += k * 13 * b;
+            v[Pose.LE] += k * (38 * b + 5 * Mth.sin(t * 0.37f) * b);
+            v[Pose.LAT] += k * 12 * b;
+        }
+    }
+
     /** Letters for every twentieth of a second. */
     private static final float PACE = 0.82f;
 
