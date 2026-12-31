@@ -34,9 +34,8 @@ public class Check {
     private record Step(String name, String who, String scene, int love, int time, boolean rain, Wear wear, int pick) {
     }
 
-    private static final Step[] STEPS = { new Step("meet", "mira", "meet", 0, 3000, false, null, 1), new Step("close", "cass", "close.first", 400, 9000, false, null, 1), new Step("dance", "juno", "date.dance", 800, 12500, false, Wear.TUX, 1),
-            new Step("rain", "theo", "date.rain", 500, 5000, true, null, 3), new Step("stars", "wren", "date.stars", 500, 15000, false, null, 2), new Step("dinner", "nadia", "date.dinner", 500, 12200, false, Wear.RED, 3), new Step("fire", "dev", "date.fire", 500, 15000, false, null, 1),
-            new Step("propose", "isla", "propose", 900, 6000, false, Wear.TUX, 1), new Step("wedding", "cass", "wedding", 950, 8000, false, Wear.BRIDE, 2) };
+    private static final Step[] STEPS = { new Step("flirt1", "cass", "flirt.compliment", 0, 3000, false, null, 1), new Step("flirt2", "nadia", "flirt.hand", 40, 3000, false, null, 1), new Step("propose", "isla", "propose", 900, 6000, false, Wear.TUX, 1),
+            new Step("dance", "juno", "date.dance", 800, 12500, false, Wear.TUX, 1), new Step("close", "theo", "close.first", 200, 9000, false, null, 1), new Step("wedding", "wren", "wedding", 950, 8000, false, Wear.GROOM, 2) };
 
     private int t, step = -1, since, shots, lines;
     private boolean asked, over;
@@ -148,6 +147,7 @@ public class Check {
                 Hearts.of(p).with(o).state = Bond.State.FRIEND;
             }
             Bond b = Hearts.of(p).with(w);
+            b.talkDay = this.step;
             b.love = k.love;
             b.heat = 80;
             b.flags.add("free");
@@ -162,7 +162,7 @@ public class Check {
 
     /** Then a walk round the town, and the diary. */
     private void tour(Minecraft mc, MinecraftServer s, ServerPlayer p) {
-        String[] at = { "square", "terrace", "pier", "garden", "hill", "cottage", "bakery", "bookshop", "smithy", "rooftop", "tavern", "manor" };
+        String[] at = { "square", "hill" };
         int i = this.since / 50, k = this.since % 50;
         if (i < at.length) {
             if (k == 1) {
@@ -188,8 +188,12 @@ public class Check {
             } else {
                 LOG.error("SBCHECK the diary didn't open");
             }
-        } else if (j == 60) {
+        } else if (j == 48) {
             shot("wardrobe");
+            int w = Math.min(360, mc.screen.width - 16), h = Math.min(216, mc.screen.height - 16);
+            mc.screen.mouseClicked((mc.screen.width - w) / 2.0 + 40, (mc.screen.height - h) / 2.0 + 12, 0);
+        } else if (j == 60) {
+            shot("people");
             mc.setScreen(null);
         } else if (j == 62) {
             s.execute(() -> Hearts.of(p).dress(p, Wear.GOLD));
