@@ -79,6 +79,7 @@ public final class Events {
                 h.letter = true;
                 p.getInventory().add(new ItemStack(Reg.LETTER.get()));
             }
+            h.back();
             h.shown(p, p);
             Town t = Town.of(p.server.overworld());
             if (t.built && !t.city && !t.growing && Conf.CITY.get()) {
@@ -98,6 +99,7 @@ public final class Events {
     @SubscribeEvent
     public static void out(PlayerEvent.PlayerLoggedOutEvent e) {
         if (e.getEntity() instanceof ServerPlayer p) {
+            Hearts.of(p).seen = System.currentTimeMillis();
             Talk.leave(p);
             com.slowburn.love.Mind.forget(p);
             com.slowburn.love.Duo.watches(p, false);

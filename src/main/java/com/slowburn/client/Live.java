@@ -11,7 +11,7 @@ import java.util.Map;
 final class Live {
     private static final Map<Integer, Live> ALL = new HashMap<>();
     /** How quickly each part of a face gets where it's going, from the lids to the lower lip. */
-    private static final float[] QUICK = { 0.55f, 0.9f, 0.9f, 0.24f, 0.2f, 0.2f, 0.75f, 1, 0.05f, 0.7f, 0.7f, 0.9f, 0.7f };
+    private static final float[] QUICK = { 0.55f, 0.9f, 0.9f, 0.24f, 0.2f, 0.2f, 0.75f, 1, 0.05f, 0.7f, 0.7f, 0.9f, 0.7f, 1, 1 };
     private final float[] f = new float[Pose.N - Pose.LID];
     private float last = -1, began = -1, lookX, lookY, toX, toY, next;
     private String says = "";

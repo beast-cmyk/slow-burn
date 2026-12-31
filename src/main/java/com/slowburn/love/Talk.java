@@ -369,6 +369,7 @@ public final class Talk {
             case "home" -> Town.of(level).near(this.you.position(), "cottage", 14) || nearBed();
             case "others" -> others();
             case "city" -> Town.of(level).city;
+            case "wall" -> wall();
             default -> true;
         };
     }
@@ -672,7 +673,19 @@ public final class Talk {
     }
 
     static void say(ServerPlayer p, Component c) {
+        if (c.getString().contains("{clock}")) {
+            // what time it is where they are is for their own computer to say
+            CompoundTag t = new CompoundTag();
+            t.putString("line", Component.Serializer.toJson(c));
+            Net.to(p, "clock", t);
+            return;
+        }
         p.sendSystemMessage(c);
+    }
+
+    /** What a clock says that nobody here can see, for anything that has to have some words there. */
+    private static String unseen(String s) {
+        return s.replace("{clock}", "very late, by your clock");
     }
 
     String fill(String s) {
@@ -725,8 +738,8 @@ public final class Talk {
         }
         s = fill(s);
         say(this.you, Component.literal(this.who.first()).withStyle(style(this.who.colour, false).withBold(true)).append(Component.literal("  " + s).withStyle(style(0xFFFFFF, false).withBold(false))));
-        hear(this.who.first() + ": " + s);
-        this.them.speak(s);
+        hear(this.who.first() + ": " + unseen(s));
+        this.them.speak(unseen(s));
         this.wait = Math.max(this.wait, 0) + reading(s);
     }
 
@@ -1149,7 +1162,7 @@ public final class Talk {
         ask(l);
     }
 
-    private static final String[] GAZE = { "You don't look away. Neither does {who}, and the colour climbs slowly up {their} neck.", "Your pulse is in your ears, your wrists, your mouth.", "It's unbearable, and you'd give anything for it not to stop." };
+    private static final String[] GAZE = { "You don't look away. Neither does {who}, and the colour climbs slowly up {their} neck.", "You can hear your own pulse. Your mouth's gone dry.", "You can feel {their} breath on your lips. Neither of you looks away." };
 
     /** Lips have met. */
     private void begun() {
@@ -1191,7 +1204,7 @@ public final class Talk {
             return "first";
         }
         if (b.love >= 500 && b.together() && b.heat >= 35) {
-            return "deep";
+            return this.you.getRandom().nextInt(5) < 2 ? "slow" : "deep";
         }
         return b.love >= 300 || b.heat >= 50 ? "first" : "peck";
     }
@@ -1205,6 +1218,7 @@ public final class Talk {
             case "fight" -> 275;
             case "dip" -> 274;
             case "goodnight" -> 170;
+            case "slow" -> 724;
             default -> 110;
         };
     }
@@ -1226,13 +1240,14 @@ public final class Talk {
                 case "deep" -> "a long, breathless kiss";
                 case "dip" -> "a kiss where one of you was dipped, like in a story";
                 case "goodnight" -> "a goodnight kiss";
+                case "slow" -> "a very slow kiss, that neither of you will forget";
                 default -> "you kissed";
             });
             this.bond.flags.add("kissed");
             Net.to(this.you, "swell");
         }
         love(lips ? 14 : 8);
-        this.bond.heat(kind.equals("deep") ? -25 : 6);
+        this.bond.heat(kind.equals("deep") || kind.equals("slow") ? -25 : 6);
         this.wait = length(kind);
         this.them.feel(Mood.LOVE);
     }
@@ -1438,6 +1453,12 @@ public final class Talk {
         if (closer()) {
             l.add(new Choice("Step closer.", () -> close("")));
         }
+        if (slowly()) {
+            l.add(new Choice("\"Kiss me. Slowly.\"", () -> then("slow")));
+        }
+        if (!through().isEmpty()) {
+            l.add(new Choice("Reach through the screen.", this::reach));
+        }
         if (!young && !grave().isEmpty()) {
             l.add(new Choice("Say something serious.", this::serious));
         }
@@ -1571,6 +1592,92 @@ public final class Talk {
         ask(l);
     }
 
+    /** Whether it's come to that. */
+    private boolean slowly() {
+        return this.bond.kisses > 0 && this.bond.state != Bond.State.EX && closer() && would();
+    }
+
+    /** Whether they know that there's a screen, and you on the other side of it. */
+    private static boolean wall() {
+        return com.slowburn.Conf.WALL.get();
+    }
+
+    /** What can be done about the glass between you: the scene, how it's offered, and what it means. */
+    private List<String[]> through() {
+        List<String[]> l = new ArrayList<>();
+        Bond b = this.bond;
+        if (!wall() || Hearts.of(this.you).young || !b.flags.contains("wall") || b.state == Bond.State.EX || b.hurt >= 40) {
+            return l;
+        }
+        l.add(new String[] { "held", "\"Hold me. Don't let go.\"", "you hold the player for a long time, and you breathe together" });
+        l.add(new String[] { "glass", "\"Put your hand on the glass.\"", "you lay your hand flat against the inside of the player's screen, and they put theirs on it" });
+        return l;
+    }
+
+    private void reach() {
+        List<Choice> l = new ArrayList<>();
+        for (String[] g : through()) {
+            l.add(new Choice(g[1], () -> then(g[0])));
+        }
+        l.add(new Choice("Never mind.", this::menu));
+        ask(l);
+    }
+
+    private static final java.util.regex.Pattern HELD = java.util.regex.Pattern.compile("(?i)\\b(hold me|hug me|cuddle|be held|in your arms)\\b"), TOUCH = java.util.regex.Pattern.compile("(?i)\\b(feel (your lips|your kiss|the kiss)|on my (own |real )*lips|kiss me[ ,.]*(very |really |so )?(slow|slowly|softly|gently|for real|so (that )?i can feel it))\\b"), GLASS = java.util.regex.Pattern.compile("(?i)\\b(hand|palm|fingers?|touch)\\b.*\\b(glass|screen)\\b");
+
+    /** Asking for one of those in so many words. */
+    private String asks(String text) {
+        if (text.length() < 90 && slowly() && TOUCH.matcher(text).find()) {
+            return "slow";
+        }
+        String what = text.length() > 90 ? "" : GLASS.matcher(text).find() ? "glass" : HELD.matcher(text).find() ? "held" : "";
+        for (String[] g : through()) {
+            if (g[0].equals(what)) {
+                return what;
+            }
+        }
+        return "";
+    }
+
+    private static final java.util.Map<java.util.UUID, Long> NOTICED = new HashMap<>();
+    private static final String[] NOTICES = { "photo", "back", "late", "numbers", "still" };
+
+    /** Something has happened on the player's side of the screen, and somebody's near enough to have noticed. */
+    public static void notice(ServerPlayer p, int what) {
+        long now = System.currentTimeMillis();
+        if (!wall() || what < 0 || what >= NOTICES.length || now - NOTICED.getOrDefault(p.getUUID(), 0L) < 60000 || Duo.busy(p)) {
+            return;
+        }
+        Person near = null;
+        for (Person w : p.serverLevel().getEntitiesOfClass(Person.class, p.getBoundingBox().inflate(9))) {
+            Bond b = Hearts.of(p).with(w.who());
+            if (b.love >= 90 && b.hurt < 40 && b.state != Bond.State.EX && (near == null || w.distanceToSqr(p) < near.distanceToSqr(p)) && w.hasLineOfSight(p)) {
+                near = w;
+            }
+        }
+        if (near == null || of(p) != null && (of(p).them != near || !of(p).turn)) {
+            return;
+        }
+        String key = "wall." + NOTICES[what], own = Script.own(near.who(), key);
+        if (own == null) {
+            return;
+        }
+        NOTICED.put(p.getUUID(), now);
+        String[] any = own.split("\\|\\|");
+        Talk t = new Talk(p, near);
+        for (String part : any[p.getRandom().nextInt(any.length)].split("//")) {
+            part = part.trim();
+            if (part.startsWith("*")) {
+                t.act(part.substring(1).trim());
+            } else {
+                t.speak(part);
+            }
+        }
+        CompoundTag c = new CompoundTag();
+        c.putInt("what", what);
+        Net.to(p, "noticed", c);
+    }
+
     /** What there is to be serious about, going by what's really happened: the scene, how it's offered, and what it means. */
     private List<String[]> weighty() {
         List<String[]> l = new ArrayList<>();
@@ -1623,6 +1730,9 @@ public final class Talk {
             if (closer() && would()) {
                 m.put("kiss", "you stand a breath away from each other, and it may become a kiss. Whenever the player asks for a kiss, goes for one or steps closer; and by yourself when neither of you can bear it any longer");
             }
+            if (slowly()) {
+                m.put("slow", "a long, very slow kiss, when the player asks for one like that, or when it has been building up for a while");
+            }
             ItemStack held = this.you.getMainHandItem();
             if (!held.isEmpty() && Gifts.good(held)) {
                 m.put("gift", "the player gives you " + Gifts.called(held) + ", which is in their hand; only if they offer it");
@@ -1631,6 +1741,9 @@ public final class Talk {
                 for (Script.Scene s : dates()) {
                     m.put("go:" + s.id.substring(5), "you go there together now: " + title(s));
                 }
+            }
+            for (String[] g : through()) {
+                m.put(g[0], g[2]);
             }
             for (String[] g : weighty()) {
                 m.put(g[0], g[2]);
@@ -1719,6 +1832,11 @@ public final class Talk {
             this.them.feel(Mood.SMIRK);
             this.heard.remove(this.heard.size() - 2);
             this.next = this::back;
+            return;
+        }
+        String asks = this.kept == null ? asks(text) : "";
+        if (!asks.isEmpty()) {
+            this.next = () -> then(asks);
             return;
         }
         think("The player says to you: \"" + text + "\"");
@@ -1899,6 +2017,10 @@ public final class Talk {
             case "sorry" -> {
                 does("sorry trust+6 mood:shy");
                 this.bond.fact(day(this.you), "the player said sorry, and meant it, and you forgave them");
+            }
+            case "held", "slow", "glass" -> {
+                this.next = null;
+                then(what);
             }
             case "propose" -> {
                 this.next = null;

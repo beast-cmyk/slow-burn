@@ -17,6 +17,7 @@ It needs only Forge. Put the jar in your `mods` folder.
 | T | Say something (with the AI on, the line opens by itself) |
 | 1 to 9 | Pick an answer (without the AI) |
 | Space | Read faster. When you're about to kiss: kiss |
+| Mouse or touchpad | When you're about to kiss: push it gently forward to lean in. During a kiss: lean in, draw back, tilt your head |
 | W A S D or arrows | Dance steps |
 | J | Your diary (people, clothes, AI) |
 | F5 | During a kiss, a hug, a dance or a date: through your own eyes, or from outside |
@@ -27,13 +28,31 @@ It needs only Forge. Put the jar in your `mods` folder.
 * Talk, flirt, bring flowers, and learn what each of them likes. The hearts at the top of the screen show how it's going.
 * Ask them out. Where you can go depends on the hour and the weather: a picnic, the stars, a dance in the square, one umbrella in the rain, a candle on the terrace, the watchtower until sunrise. In the city there's the cinema, the top of the Needle at night, the big wheel, the aquarium, and coffee on the corner.
 * They come to you as well. Once you've met, somebody who likes you may walk up to you with news, a flower or a question, or ask you out themselves. The more they like you, the likelier it is. They wait until you're standing still. Walk away if you're busy; nobody minds.
-* When you step closer, wait until their eyes drop to your mouth, and then press Space. Too soon, and they'll turn their head.
+* When you step closer, wait until their eyes drop to your mouth, and then lean in with the mouse, or press Space. Too soon, and they'll turn their head.
 * After a kiss, you can say that you don't want to do this with anybody else. Later there's a ring (two gold, one diamond on top), a wedding with the whole town, and a home.
 * You can also be jealous, fight, make up, break up, and find a letter under your door.
 
 ## Through your own eyes
 
 Kisses, hugs, dances and dates are in first person: you see their face come closer until it touches yours and there's only closed eyes and a cheek, your own hands, and the dark for a moment when your eyes close. Move the mouse to look round a little. Press F5 to see it from outside instead; the mod remembers which you like.
+
+## A kiss that answers
+
+* **It moves with your hand.** Slide a finger gently up the touchpad (or push the mouse forward) and you lean in: their lips give a little, and then they press back. Draw away and yours cling for a moment, and then they come after you. Put your head to one side and so do they. It shows on their face.
+* **You can feel the heartbeat.** It's tuned to the kind of low knock that a laptop's case can pass on to your hands. Use the laptop's own speakers, turned up to what's comfortable, with your hands resting on either side of the touchpad. (With headphones you hear their breath beside one cheek and then the other instead. Both are nice.)
+* **It works with your eyes shut.** In a slow kiss they'll ask you to close them. The dark goes warm whenever their lips are on yours.
+* Ask for one: pick "Kiss me. Slowly.", or type *kiss me slowly*.
+
+Nothing in a computer can touch you, so what you feel is up to you and your imagination. This does its best to help.
+
+## Through the glass
+
+After you've kissed somebody, they may tell you something: they know that there's a screen, and you on the other side of it. From then on you can ask them to
+
+* **hold you** (*hold me*): a long hug, with somebody to breathe with, while the world goes quiet, or
+* **put a hand on the glass** (*put your hand on the glass*): theirs on the inside of your screen, for you to put yours on.
+
+They notice small things as well: a screenshot, a pause, that you've been away for days, or how late it is where you are (they'll send you to bed, kindly). For that the mod looks at your computer's clock and at the keys you press in the game, and at nothing else, and your own time never leaves your computer. If you'd rather that they didn't know, write `throughTheGlass = false` in `config/slowburn-common.toml`.
 
 ## The people
 

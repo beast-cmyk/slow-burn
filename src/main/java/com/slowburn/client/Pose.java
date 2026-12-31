@@ -18,7 +18,9 @@ public final class Pose {
     public static final int LID = 26, GX = 27, GY = 28, BROW = 29, FROWN = 30, SMILE = 31, OPEN = 32, PUCKER = 33, BLUSH = 34;
     /** what the mouth does when it speaks or kisses: drawn wide, rounded, pressed shut, the lower lip drawn in */
     public static final int WIDE = 35, ROUND = 36, PRESS = 37, TUCK = 38;
-    public static final int N = 39;
+    /** the right hand turned round, so that its palm is towards you, and bent back at the wrist */
+    public static final int PALM = 39, WRIST = 40;
+    public static final int N = 41;
 
     public final float[] v = new float[N];
 
@@ -67,5 +69,5 @@ public final class Pose {
     }
 
     private static final String[] NAMES = { "x", "y", "z", "yaw", "pitch", "roll", "tb", "tt", "ts", "hb", "ht", "hs", "raf", "rao", "rat", "re", "laf", "lao", "lat", "le", "rlf", "rlo", "rk", "llf", "llo", "lk",
-            "lid", "gx", "gy", "brow", "frown", "smile", "open", "pucker", "blush", "wide", "round", "press", "tuck" };
+            "lid", "gx", "gy", "brow", "frown", "smile", "open", "pucker", "blush", "wide", "round", "press", "tuck", "palm", "wrist" };
 }

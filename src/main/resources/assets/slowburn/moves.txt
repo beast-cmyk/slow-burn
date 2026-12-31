@@ -50,6 +50,26 @@ ab 30 z=-4.2 ts=2
 ab 60 z=-4.5 ts=0
 ab 90 z=-4.2 ts=-2
 ab 120 z=-4.5 ts=0
+clip hug.held 180 loop
+ab 0 z=-4.5 tb=6 rh.back=1 lh.back=1 x=1.6 lid=1 smile=0.6 blush=0.6 hb=10
+a 0 hs=-14 ht=-26 brow=0.1 frown=-0.3
+b 0 hs=-10 ht=18
+ab 80 z=-4.25 tb=3.4 hb=8
+ab 180 z=-4.5 tb=6 hb=10
+a 90 hs=-15.5 ts=1.2
+b 90 ts=-1.2
+ab 180 ts=0
+a 180 hs=-14
+clip look 100 loop
+a 0 z=-7.6 raf=4 laf=4 re=10 le=10 rao=3 lao=3 tb=1 hb=3 lid=0.12 smile=0.22 blush=0.45 brow=0.15 hs=2
+b 0 z=-7.8 raf=4 laf=4 re=10 le=10 rao=3 lao=3 tb=1 hb=2 lid=0.1 smile=0.2 blush=0.3
+a 50 hs=6 smile=0.34 z=-7.4
+a 100 hs=2 smile=0.22 z=-7.6
+clip glass 120 loop
+a 0 z=-7.4 raf=4 laf=4 re=10 le=10 rao=3 lao=3 tb=2 hb=2 lid=0.12 smile=0.25 blush=0.55 brow=0.25 rh.glass=1 palm=75 wrist=40 hs=3
+b 0 z=-7.6 raf=4 laf=4 re=10 le=10 rao=3 lao=3 tb=1 hb=2 lid=0.1 smile=0.2 blush=0.3
+a 60 hs=6 smile=0.4 z=-7.2 lid=0.2
+a 120 hs=3 smile=0.25 z=-7.4 lid=0.12
 clip dance 80 loop
 a 0 z=-6.8 hb=2 smile=0.5 blush=0.5 rh.high=1 lh.shoulder=1 roll=2 x=0.8 hs=3 lid=0.15 rlf=0 llf=0 rk=0 lk=0
 b 0 z=-6.8 hb=3 smile=0.4 blush=0.3 lh.high=1 rh.waist=1 roll=-2 x=-0.8 hs=-3 rlf=0 llf=0 rk=0 lk=0
@@ -145,6 +165,61 @@ a 244 meet=0 z=-7.4 gy=0 lid=0.3 smile=0.7 open=0 blush=1 ht=0 hs=4 hb=8 tb=4
 b 244 meet=0 z=-7.8 lid=0 smile=0.6 blush=1 ht=0 hs=0 hb=2 tb=3 lh.hair=0 lh.waist=1
 a 250 rh.cheek=1 lh.waist=1
 b 250 rh.waist=1
+# very slowly: first there is only a breath between them. When it lands, and lands again, is in Wall.press
+clip kiss.slow 724
+ab 0 z=-8 raf=4 laf=4 re=10 le=10 rao=3 lao=3 blush=0.7 lid=0.3 open=0.15 meet=0 pucker=0
+b 6 rh.waist=0 lh.back=0
+a 8 rh.cheek=0 lh.shoulder=0
+a 28 rh.cheek=1 lh.shoulder=1 z=-5.4 tb=7 gy=-1
+b 28 rh.waist=1 lh.back=1 z=-5.4 tb=7
+ab 40 meet=0.84 hs=8 lid=0.5 pucker=0.3 open=0.14
+ab 90 meet=0.88 hs=10 lid=0.6 pucker=0.35 open=0.16
+ab 128 meet=0.94 hs=13 lid=0.72 pucker=0.45 open=0.08
+ab 154 meet=0.93 hs=12 lid=0.85 pucker=0.5 open=0.1
+ab 170 meet=1 pucker=1 open=0 lid=1 hs=15 blush=1
+a 170 ht=-14
+b 170 ht=14
+ab 170 tb=8
+ab 183 tb=10.8
+ab 210 tb=10.4
+ab 232 tb=8
+ab 250 tb=8
+ab 263 tb=10.8
+ab 290 tb=10.4
+ab 312 tb=8
+ab 330 tb=8
+ab 343 tb=10.8
+ab 370 tb=10.4
+ab 392 tb=8
+ab 410 tb=8
+ab 423 tb=10.8
+ab 450 tb=10.4
+ab 472 tb=8
+ab 490 tb=8
+ab 503 tb=10.8
+ab 530 tb=10.4
+ab 552 tb=8
+ab 570 tb=8
+ab 583 tb=10.8
+ab 610 tb=10.4
+ab 632 tb=8
+ab 304 meet=1 pucker=1 open=0 hs=15
+a 304 ht=-14
+b 304 ht=14
+ab 316 meet=0.88 pucker=0.5 open=0.16 hs=0 ht=0
+ab 329 meet=1 pucker=1 open=0 hs=-15
+a 329 ht=14
+b 329 ht=-14
+ab 642 lid=1
+a 660 lid=0.3
+b 656 lid=0.15
+ab 664 meet=1 pucker=1 hs=-15 tb=8 open=0
+a 664 ht=14 rh.cheek=1
+b 664 ht=-14
+ab 688 meet=0 pucker=0 hs=0 ht=0 open=0.1
+ab 706 z=-5.4 tb=6 hb=3 smile=0.45 open=0
+a 724 rh.cheek=1 lh.shoulder=1
+b 724 rh.waist=1 lh.back=1
 clip kiss.peck 86
 ab 0 z=-9 raf=4 laf=4 re=10 le=10 rao=3 lao=3 blush=0.4 meet=0 pucker=0
 a 0 smile=0.4

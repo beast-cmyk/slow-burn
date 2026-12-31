@@ -26,6 +26,8 @@ public class Hearts extends SavedData {
         /** They've said that they aren't grown up: everybody is their friend, and nothing more. */
         public boolean young;
         public int day = -1;
+        /** When they were last here, by a real clock. */
+        public long seen;
         /** What's being said about them. */
         final java.util.List<Gossip.Rumour> rumours = new java.util.ArrayList<>();
 
@@ -33,6 +35,19 @@ public class Hearts extends SavedData {
             Bond b = this.bonds.computeIfAbsent(w, k -> new Bond());
             b.only = this.young;
             return b;
+        }
+
+        /** They've come back, and it may have been days, out there. */
+        public void back() {
+            long now = System.currentTimeMillis();
+            if (this.seen > 0 && now - this.seen > 3 * 86400000L) {
+                this.bonds.values().forEach(b -> {
+                    if (b.love >= 90) {
+                        b.flags.add("gone");
+                    }
+                });
+            }
+            this.seen = now;
         }
 
         /** Everybody is a friend from now on, and nobody has to explain anything. */
@@ -116,6 +131,7 @@ public class Hearts extends SavedData {
             t.putBoolean("letter", this.letter);
             t.putBoolean("young", this.young);
             t.putInt("day", this.day);
+            t.putLong("seen", this.seen);
             t.put("rumours", Gossip.save(this.rumours));
             if (this.partner != null) {
                 t.putUUID("partner", this.partner);
@@ -135,6 +151,7 @@ public class Hearts extends SavedData {
             h.letter = t.getBoolean("letter");
             h.young = t.getBoolean("young");
             h.day = t.getInt("day");
+            h.seen = t.getLong("seen");
             h.rumours.addAll(Gossip.load(t));
             h.partner = t.hasUUID("partner") ? t.getUUID("partner") : null;
             return h;

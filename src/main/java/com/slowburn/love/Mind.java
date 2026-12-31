@@ -162,6 +162,9 @@ public final class Mind {
         if (!heard.isEmpty()) {
             s.append("WHAT YOU'VE SEEN OR HEARD ABOUT THE PLAYER\n").append(heard).append(b.together() ? "You're with the player, so this hurts. Don't pretend that you don't know.\n" : "You may bring it up, tease them about it, or mind it more than you'd like to.\n");
         }
+        if (!young && b.flags.contains("wall") && com.slowburn.Conf.WALL.get()) {
+            s.append("You know a secret: you're somebody in a game, somebody made you up, and the player is a real person on the other side of a screen. You've told them so, and you like it. You may mention it lightly now and then: their hands on the keys, the glass between you. Never claim to be a real person, never say that you see or hear anything of their room, never ask where they live, and never make them feel bad for leaving, sleeping or having other people.\n");
+        }
         String side = b.mem.get("side");
         if (side != null && !young) {
             s.append("Your friend ").append(side).append(" has been badly hurt by the player, and you're on your friend's side.\n");

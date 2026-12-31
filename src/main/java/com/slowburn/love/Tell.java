@@ -91,7 +91,7 @@ final class Tell {
         if (steps == null) {
             return l;
         }
-        boolean lips = moment.startsWith("kiss.") && !moment.equals("kiss.hand") && !moment.equals("kiss.forehead"), hold = moment.startsWith("hug"), near = moment.equals("close");
+        boolean lips = moment.startsWith("kiss.") && !moment.equals("kiss.slow") && !moment.equals("kiss.hand") && !moment.equals("kiss.forehead"), hold = moment.startsWith("hug"), near = moment.equals("close");
         int n = steps.size(), own = lips ? n < 3 ? R.nextInt(3) == 0 ? 1 : -1 : 2 : hold ? 0 : near ? 1 : -1;
         for (int i = 0; i < n; i++) {
             Step s = steps.get(i);
@@ -103,6 +103,10 @@ final class Tell {
                 mine = OWN.get(who.id() + (hold ? ".hold" : near ? ".near" : ".kiss"));
             } else if (lips && n > 2 && i == n - 1 && R.nextInt(100) < 55) {
                 mine = OWN.get(who.id() + ".part");
+            }
+            if (lips && !first && n > 2 && i > 0 && i != own && R.nextInt(100) < 45) {
+                // what it's like on your own lips
+                ways = all().get("kiss.felt").get(0).ways;
             }
             l.add(new Told(s.tick, pick(mine == null ? ways : mine)));
         }

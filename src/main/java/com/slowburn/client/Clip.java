@@ -13,7 +13,7 @@ import java.util.Map;
 /** Something two bodies do together, or one does by itself, as it's written down in moves.txt. */
 public final class Clip {
     /** What a hand can hold on to, on the other one's body or on its own. */
-    public static final String[] HOLDS = { "cheek", "waist", "back", "shoulder", "hair", "chest", "low", "high", "collar", "face", "heart", "knee" };
+    public static final String[] HOLDS = { "cheek", "waist", "back", "shoulder", "hair", "chest", "low", "high", "collar", "face", "heart", "knee", "glass" };
     /** After the joints: how far their lips have found each other, then where each hand is. */
     public static final int MEET = Pose.N, RIGHT = MEET + 1, LEFT = RIGHT + HOLDS.length, ALL = LEFT + HOLDS.length;
 

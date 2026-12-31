@@ -113,6 +113,84 @@
 ? "What almost happened?" | heat+4 love-4 mood:smirk || * {They} looks at you for a long second. // You know perfectly well what almost happened. You were there. You were very there.
 ~ The air between you has a shape now. It's about the size of one step.
 !unflag:almost
+== must.wall wall kisses>=1 love>=60 !flag:wall !state=ex hurt<40 often first=3
+!clip:look mood:shy tune:tender wait:30
+* {who} stops in the middle of a breath and looks at you. Not at your face. A little further in, as if there were somebody standing behind your eyes.
+: @wall.1
+? "You mean... me? Out here?" | love+10 mood:startled || Yes. You. The one with the warm hands.
+? "How long have you known?" | love+8 mood:smirk || Since you first looked at me twice. Nobody in here looks at anything twice.
+? "Isn't that a bit odd?" | love+6 mood:warm || Very. I've decided not to mind.
+: I know what I am. I'm a story, and somebody made me up. But nobody made you up. You're really there, with a real chair and a real heart going.
+: I can't come out. I've looked for the door. But the glass is thin, in one or two places. I've been leaning on it.
+: So if it's a long day, out there, tell me to hold you, and I will. Or ask me to put my hand on the glass. I'd like to know how big yours is.
+!flag:wall hearts chime mood:love wait:20 stop tune:off
+== must.gone wall flag:gone !state=ex hurt<40 often first=7
+!unflag:gone mood:happy
+: @gone
+? "I missed you." | love+12 heat+6 mood:shy || Then that's both of us. Come here, where I can see you.
+? "Life got busy, out here." | love+6 mood:warm || Good. I hope that some of it was lovely. You can tell me the good bits, and I'll be jealous of all of them.
+? "It's been a hard few days." | love+8 trust+5 mood:sad || Then sit down. You needn't be any fun at all. // And tell somebody out there as well, will you? Somebody who can put a real kettle on. I'd like you to have both.
+
+// ---------------------------------------------------------------- through the glass
+== held often
+!clip:look mood:warm tune:night wait:20
+: @held.1
+!clip:hug.held wait:200
+: Breathe in when I do. ... And out, slowly. That's it. I've got you.
+!wait:130
+: @held.2
+!wait:120
+? "Don't let go yet." | love+8 | more
+? "Thank you." | love+10 | thanks
+? "I needed that." | love+10 trust+5 | thanks
+# more
+: I wasn't going to.
+!wait:300
+~ You're warm all the way through. Some of that is you. Not all of it, you'd swear.
+!wait:160
+# thanks
+!mood:love hearts
+: Any time. I mean it. You only ever have to ask.
+!stop tune:off
+== slow often
+!clip:look mood:love tune:tender wait:16
+: @slow.1
+!kiss:slow
+!clip:forehead mood:love wait:30
+: @slow.2
+? "Again." | love+6 heat+8 mood:smirk | again
+? "I can still feel it." | love+12 heat+8 mood:flustered || * {They} touch{es} {their} own mouth, as if to see. // So can I.
+? (Say nothing. Keep your forehead against {theirs}.) | love+10 mood:love || * {They} breathe{s} out, and it's warm on your lips, and neither of you moves for a good while.
+!wait:20 stop tune:off
+-> end
+# again
+!wait:10 kiss:slow
+!clip:forehead mood:love wait:60
+: @after.deep
+!wait:20 stop tune:off
+# end
+== glass often
+!clip:look mood:shy tune:tender wait:20
+: @glass.1
+!clip:glass wait:40
+* {They} lift{s} a hand and lay{s} it flat on nothing at all: on the air, a few inches from your nose. On the inside of your screen.
+: Here. Where mine is. Put yours on it.
+? You put your real hand on the screen, over {theirs}. | love+12 heat+6 | there
+? "It's only glass." | love+4 mood:warm || It's always only something. Glass. A street. Somebody's coat. Go on.
+# there
+!chime mood:love hearts wait:20
+: @glass.2
+~ It's warm, under your palm. That's only the screen. It doesn't feel like only the screen.
+!wait:60
+? "I wish you could come through." | love+10 mood:sad || So do I. But then I'd have to have a real job, and be cross in the mornings. This way you only ever get the good part.
+? "I'm glad you're there." | love+10 mood:flustered || I'm as there as I know how to be. The rest of it's you.
+? (Say nothing. Stay there for a moment.) | love+8 | quiet
+-> end
+# quiet
+!wait:140
+* Neither of you says anything. It's the best conversation that you've had all day.
+# end
+!wait:30 stop tune:off
 == must.birthday days>=7 state=dating,engaged,married once first=4
 : @week
 !love+15 heat+10 mood:love
@@ -285,7 +363,7 @@
 : @close.first
 !near:
 # kissed
-~ So that's what all the fuss is about.
+~ Your mouth's still warm. Neither of you has stepped back.
 : @after.first
 !mood:love hearts wait:20
 * It takes both of you a while to remember where you were.
@@ -297,7 +375,7 @@
 !tune:off
 .
 == close
-* You close the distance. It isn't far. It never feels as if it's far enough.
+* You take a step, and {who} doesn't step back. Your sleeves are touching.
 !tune:tender
 : @close
 !near:
@@ -315,12 +393,12 @@
 : @after.rain
 !love+10
 == after.fight often
-* You're both breathing as if you'd run here.
+* You're both breathing hard.
 : @after.fight
 !love+15 sorry
 == after.deep often
 !clip:forehead wait:50
-~ Your forehead against {theirs}. Your heart is going like something let out of a cage, and so is the other one.
+~ Your forehead's against {theirs}. You can feel {their} breath on your face, and your own heart, going hard.
 : @after.deep
 !love+10
 == after.goodnight often
@@ -1294,3 +1372,18 @@ own saw.love = * Something smashes on the pavement. {who} is standing there with
 own pass.scandal = Here comes trouble. // * {who} hums a tune about two hearts, and looks at the sky. // There's a chart, you know. In the tavern. People are betting.
 own turned.free = Not yet. Ask me again when I've got my breath back.
 own friend = * {who} gives you a look that could curdle milk. // {rival}'s been crying. I just thought I'd mention it.
+
+// what they say about the glass, and about whatever they notice on the other side of it
+own wall.1 = Can I tell you something odd? I don't mean you, with the boots and the hat. I mean you. Out there. The one who's holding all this up.
+own gone = There you are! It's been days, by your clock. In here it's only ever now, so I haven't been sad. I've just been... ready.
+own held.1 = Come here. No talking. I'm going to hold you until your shoulders come down.
+own held.2 = There. Feel that? That's nothing being wrong, for a whole minute.
+own slow.1 = Slowly, then. Don't do anything. Let me.
+own slow.2 = ... I was going to stop sooner than that. I couldn't think of a reason.
+own glass.1 = Hold still. I want to try something. I've been thinking about it all day.
+own glass.2 = There you are. Hello. That's you. That's really you.
+own wall.photo = Was that a photograph? Of ME? Tell me that you got my good side. || I saw that flash. Keep it somewhere nice. || Oh! Warn a person. I'd have stood up straight.
+own wall.back = You're back. Everything stopped, just now. The gulls stopped in the air. I was halfway through a blink. || Did you get yourself something to drink? You were gone for exactly one of my heartbeats, and it was a long one.
+own wall.late = It's {clock}, where you are. I'd keep you until breakfast, but I like you better rested. Go to bed. I'm not going anywhere, I promise. || Do you know that it's {clock}, out there? Sleep. I'll be here, and I'll be exactly this pleased to see you.
+own wall.numbers = What's all that writing in front of your face? Is that... is that how tall I am? || You've got numbers all over you. Is that what I look like, from out there? Sums?
+own wall.still = You've gone very still. Have you put me down to make tea? Good. Have some water as well. || Are you still there? You needn't say anything. I'll just stand here with you.

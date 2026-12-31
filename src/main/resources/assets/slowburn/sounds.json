@@ -62,5 +62,53 @@
     "stream": true
    }
   ]
+ },
+ "press": {
+  "sounds": [
+   {
+    "name": "slowburn:press",
+    "stream": false
+   }
+  ]
+ },
+ "breath_in": {
+  "sounds": [
+   {
+    "name": "slowburn:breath_in",
+    "stream": false
+   }
+  ]
+ },
+ "breath_out": {
+  "sounds": [
+   {
+    "name": "slowburn:breath_out",
+    "stream": false
+   }
+  ]
+ },
+ "near_l": {
+  "sounds": [
+   {
+    "name": "slowburn:near_l",
+    "stream": false
+   }
+  ]
+ },
+ "near_r": {
+  "sounds": [
+   {
+    "name": "slowburn:near_r",
+    "stream": false
+   }
+  ]
+ },
+ "near_in": {
+  "sounds": [
+   {
+    "name": "slowburn:near_in",
+    "stream": false
+   }
+  ]
  }
 }
