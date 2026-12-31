@@ -94,7 +94,7 @@ public final class Painter {
         Skirt.Cut c = SKIRTS.get(wear);
         f.skin(to, who.id(), Flesh.tone(who.id()), Flesh.cloth(wear.id() + (d.slim ? "_slim" : "")), c == null ? 0 : c.length());
         f.face(to, who.id(), LASHES[who.ordinal()]);
-        clothes(f, wear, d, p, to, light, swayX, swayZ, spin);
+        clothes(f, wear, d, p, to, light, swayX, swayZ, spin, true);
         VertexConsumer v = to.getBuffer(RenderType.entityCutoutNoCull(WHITE));
         Doll.at(p, d.head);
         if (lod < 2) {
@@ -113,8 +113,8 @@ public final class Painter {
     static void shadow(Who who, Doll d, Pose q, PoseStack p, MultiBufferSource to, int light) {
         Flesh f = Flesh.of(who.id(), d, q, p, light, OverlayTexture.NO_OVERLAY, 1);
         if (f != null) {
-            f.shadow(to.getBuffer(RenderType.entityCutoutNoCull(WHITE)), 0.45f, 0.36f, 0.38f);
-            hair(who.id(), d, p, to.getBuffer(RenderType.entityCutoutNoCull(WHITE)), light, 0x4A3C40, 0, 0, who == Who.NADIA);
+            f.shadow(to.getBuffer(RenderType.entityCutoutNoCull(WHITE)), 0.40f, 0.31f, 0.34f);
+            hair(who.id(), d, p, to.getBuffer(RenderType.entityCutoutNoCull(WHITE)), light, 0x5C484E, 0, 0, who == Who.NADIA);
         }
     }
 
@@ -172,7 +172,7 @@ public final class Painter {
     /** How far clothes stand off from whoever is in them. */
     static final float FAT = 0.10f;
 
-    private static void clothes(Flesh f, Wear wear, Doll d, PoseStack p, MultiBufferSource to, int light, float swayX, float swayZ, float spin) {
+    private static void clothes(Flesh f, Wear wear, Doll d, PoseStack p, MultiBufferSource to, int light, float swayX, float swayZ, float spin, boolean head) {
         String on = wear.id() + (d.slim ? "_slim" : "");
         Skirt.Cut c = SKIRTS.get(wear);
         float skirt = c == null ? 0 : c.length();
@@ -190,6 +190,9 @@ public final class Painter {
                     Wares.neck(j, d, p, v, light);
                     continue;
                 }
+                if (!head) {
+                    continue;
+                }
                 Doll.at(p, d.head);
                 if (j.startsWith("ear")) {
                     Wares.ears(j, d.who, p, v, light);
@@ -201,21 +204,36 @@ public final class Painter {
         }
     }
 
-    /** You, as you see yourself: the shape of a person, in your own skin or in what you've put on, with hands that have fingers. */
-    static void self(boolean her, net.minecraft.resources.ResourceLocation skin, int tone, Wear wear, Doll d, Pose q, PoseStack p, MultiBufferSource to, int light, int overlay, float swayX, float swayZ, float spin) {
-        d.who = her ? "her0" : "his0";
-        Flesh f = Flesh.of(d.who, d, q, p, light, overlay, 0);
+    /** You: the shape of a person, with the colours of your own skin, in what it wears or in what you've put on. */
+    static void self(You.Look look, ResourceLocation skin, Wear wear, Doll d, Pose q, PoseStack p, MultiBufferSource to, int light, int overlay, float swayX, float swayZ, float spin, boolean head) {
+        Flesh f = Flesh.of(d.who, d, q, p, light, overlay, lod);
         if (f == null) {
             return;
         }
-        if (wear == null) {
-            f.hands(to, tone);
+        boolean face = head && look.kind() >= 0;
+        if (face) {
+            f.face(to, "x" + (d.slim ? 1 : 0) + look.kind(), look.tone(), TONES[look.kind()]);
+            f.face(to, "x" + look.iris(), 0x140C0E);
+        }
+        Skirt.Cut c = wear == null ? null : SKIRTS.get(wear);
+        if (wear == null && !look.dressed()) {
+            // a shirt and trousers, for somebody whose skin hasn't got any
+            String on = "s0" + (d.slim ? "_slim" : "");
+            int[] rows = Flesh.cloth(on);
+            f.arms(to, look.tone(), rows, 0);
+            VertexConsumer v = to.getBuffer(RenderType.entityCutoutNoCull(folk("cloth_" + on)));
+            f.cloth(v, FAT, false, null, 0, false, 1, 1, 1, 1);
+            f.cloth(v, FAT + 0.14f, true, rows, 0, false, 1, 1, 1, 1);
+        } else if (wear == null) {
+            f.hands(to, look.tone());
             f.cloth(to.getBuffer(RenderType.entityCutoutNoCull(skin)), 0.06f, false, null, 0, false, 1, 1, 1, 1);
             f.cloth(to.getBuffer(RenderType.entityTranslucent(skin)), 0.22f, true, null, 0, false, 1, 1, 1, 1);
         } else {
-            Skirt.Cut c = SKIRTS.get(wear);
-            f.arms(to, tone, Flesh.cloth(wear.id() + (d.slim ? "_slim" : "")), c == null ? 0 : c.length());
-            clothes(f, wear, d, p, to, light, swayX, swayZ, spin);
+            f.arms(to, look.tone(), Flesh.cloth(wear.id() + (d.slim ? "_slim" : "")), c == null ? 0 : c.length());
+            clothes(f, wear, d, p, to, light, swayX, swayZ, spin, head);
+        }
+        if (face && look.hair() >= 0) {
+            hair(d.slim ? "h3" : "h0", d, p, to.getBuffer(RenderType.entityCutoutNoCull(folk("hair"))), light, lift(look.hair()), swayX, swayZ, false);
         }
     }
 

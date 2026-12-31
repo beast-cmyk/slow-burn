@@ -43,7 +43,7 @@ final class Flesh {
     private static byte[] part, much;
     private static final float[][] SHADE = new float[2][];
     private static int[] where;
-    private static float[] uv;
+    private static float[] uv, thin;
     private static final Level[] LEVELS = new Level[3];
     private static final int[][] LAID = new int[4][];
     private static final Ball[] EYES = new Ball[2];
@@ -113,6 +113,19 @@ final class Flesh {
         }
         for (int i = 0; i < 4; i++) {
             LAID[i] = shorts(b, b.getInt() * 4);
+        }
+        // women's sleeves are a sixteenth narrower in front and behind, on the picture as well
+        thin = uv.clone();
+        for (int l = 0; l < 3; l++) {
+            Level k = LEVELS[l];
+            for (int i = 0; i < k.cloth.length; i++) {
+                int limb = k.clothAt[i / 4] / 12, c = k.cloth[i];
+                if (limb == 1 || limb == 2) {
+                    float o = limb == 1 ? 40 : 32, x = uv[c * 2] * 64 - o;
+                    x = x < 4 ? x : x < 8 ? 4 + (x - 4) * 0.75f : x < 12 ? x - 1 : 11 + (x - 12) * 0.75f;
+                    thin[c * 2] = (o + x) / 64;
+                }
+            }
         }
         for (int l = 0; l < 3; l++) {
             boolean[] used = new boolean[places];
@@ -257,7 +270,6 @@ final class Flesh {
     private final Matrix4f m;
     private final Matrix3f n;
     private final int light, over;
-    private float r = 1, g = 1, b = 1;
 
     private Flesh(Someone s, Doll d, Pose q, PoseStack p, int light, int over, int lod) {
         this.s = s;
@@ -441,6 +453,19 @@ final class Flesh {
         bare(to, tone, hide, skirt, false);
     }
 
+    /** Only a face and a neck, whose picture was made for skin of one colour, on somebody with skin of another. */
+    void face(MultiBufferSource to, String picture, int tone, int made) {
+        smooth(l.face, l.bare);
+        float[] sh = SHADE[s.her ? 1 : 0];
+        float hot = Mth.clamp(v[Pose.BLUSH], 0, 1) * 0.19f, r = Math.min(1.25f, (tone >> 16 & 255) / (float) (made >> 16 & 255)), g = Math.min(1.25f, (tone >> 8 & 255) / (float) (made >> 8 & 255)), b = Math.min(1.25f, (tone & 255) / (float) (made & 255));
+        VertexConsumer t = to.getBuffer(RenderType.entityCutoutNoCull(Painter.folk("hd_" + picture)));
+        for (int c : l.face) {
+            int i = where[c], o = i * 3;
+            float k = hot * s.blush[i];
+            corner(t, c, Math.min(1, r * sh[o]), Math.min(1, g * sh[o + 1] * (1 - k)), Math.min(1, b * sh[o + 2] * (1 - 0.8f * k)), 1, 0);
+        }
+    }
+
     private void bare(MultiBufferSource to, int tone, int[] hide, float skirt, boolean hands) {
         float[] sh = SHADE[s.her ? 1 : 0];
         float r = (tone >> 16 & 255) / 255f, g = (tone >> 8 & 255) / 255f, b = (tone & 255) / 255f;
@@ -465,6 +490,7 @@ final class Flesh {
 
     /** All of them in one colour. */
     void shadow(VertexConsumer to, float r, float g, float b) {
+        glow = true;
         smooth(l.face, l.bare);
         for (int[] q : new int[][] { l.face, l.bare }) {
             for (int c : q) {
@@ -473,8 +499,9 @@ final class Flesh {
         }
         smooth(l.cloth);
         for (int c : l.cloth) {
-            corner(to, c, r, g, b, 1, 0.1f);
+            corner(to, c, r, g, b, 1, 0);
         }
+        glow = false;
     }
 
     /** What can be seen of the skin of somebody who can't see their own face. */
@@ -500,7 +527,7 @@ final class Flesh {
      */
     void cloth(VertexConsumer to, float fat, boolean second, int[] rows, float skirt, boolean plain, float r, float g, float b, float a) {
         smooth(l.cloth);
-        float[] sh = SHADE[s.her ? 1 : 0];
+        float[] sh = SHADE[s.her ? 1 : 0], at_ = s.her ? thin : uv;
         for (int i = 0; i < l.clothAt.length; i++) {
             int at = l.clothAt[i], limb = at / 12, row = at % 12;
             if (second && rows != null && !shows(rows[limb + 5], row) || skirt > 0 && (limb == 0 && row > 8 && (!second || plain) || limb > 2 && row < skirt - 2)) {
@@ -513,9 +540,9 @@ final class Flesh {
                 if (second) {
                     // the same place on the picture, one layer up
                     float du = limb == 2 ? 16 / 64f : limb == 4 ? -16 / 64f : 0, dv = limb == 0 || limb == 1 || limb == 3 ? 16 / 64f : 0;
-                    to.vertex(m, pos[o] + nor[o] * more, pos[o + 1] + nor[o + 1] * more, pos[o + 2] + nor[o + 2] * more).color(r * k, g * k, b * k, a).uv(uv[c * 2] + du, uv[c * 2 + 1] + dv).overlayCoords(over).uv2(light).normal(n, nor[o], nor[o + 1], nor[o + 2]).endVertex();
+                    to.vertex(m, pos[o] + nor[o] * more, pos[o + 1] + nor[o + 1] * more, pos[o + 2] + nor[o + 2] * more).color(r * k, g * k, b * k, a).uv(at_[c * 2] + du, at_[c * 2 + 1] + dv).overlayCoords(over).uv2(light).normal(n, nor[o], nor[o + 1], nor[o + 2]).endVertex();
                 } else {
-                    corner(to, c, r * k, g * k, b * k, a, more);
+                    to.vertex(m, pos[o] + nor[o] * more, pos[o + 1] + nor[o + 1] * more, pos[o + 2] + nor[o + 2] * more).color(r * k, g * k, b * k, a).uv(at_[c * 2], at_[c * 2 + 1]).overlayCoords(over).uv2(light).normal(n, nor[o], nor[o + 1], nor[o + 2]).endVertex();
                 }
             }
         }

@@ -4,7 +4,7 @@ import net.minecraftforge.common.ForgeConfigSpec;
 
 public final class Conf {
     public static final ForgeConfigSpec SPEC;
-    public static final ForgeConfigSpec.BooleanValue LETTER, PLAYERS, CITY, VISITS;
+    public static final ForgeConfigSpec.BooleanValue LETTER, PLAYERS, CITY, VISITS, REAL;
     public static final ForgeConfigSpec.IntValue CROWD, CARS;
     public static final ForgeConfigSpec.DoubleValue PACE, TALK, EVERY;
 
@@ -19,6 +19,7 @@ public final class Conf {
         CARS = b.comment("How many cars drive about near a player in the city").defineInRange("cars", 14, 0, 40);
         PACE = b.comment("How fast people fall for you (2 is twice as fast)").defineInRange("pace", 1.6, 0.1, 10.0);
         TALK = b.comment("How fast people talk (2 is twice as fast)").defineInRange("talkSpeed", 1.0, 0.3, 5.0);
+        REAL = b.comment("In a kiss, a dance or a dress you have the shape of a person too, in the colours of your own skin. If not, you're made of blocks").define("realPlayers", true);
         SPEC = b.build();
     }
 

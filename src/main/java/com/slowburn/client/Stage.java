@@ -527,13 +527,11 @@ public final class Stage {
         breathe(n.pb, b, t);
     }
 
-    /** Everybody has the shape of a person, except for players as others see them, who are what they always are. */
     private static void shape(Doll d, Entity e) {
         if (e instanceof Person p) {
             d.is(p.who().id(), p.who().her);
-        } else {
-            d.real = own(e);
-            d.who = d.slim ? "her0" : "his0";
+        } else if (e instanceof AbstractClientPlayer y) {
+            You.shape(d, y);
         }
     }
 

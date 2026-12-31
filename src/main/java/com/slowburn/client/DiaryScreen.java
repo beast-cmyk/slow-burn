@@ -261,18 +261,20 @@ public class DiaryScreen extends Screen {
         begin(g, x, y, size * k.tall);
         MultiBufferSource.BufferSource to = g.bufferSource();
         int light = known ? LightTexture.FULL_BRIGHT : LightTexture.pack(0, 1);
+        Painter.lod = size > 60 ? 0 : 1;
         if (known) {
             Painter.folk(k, wear, this.doll, this.pose, g.pose(), to, light, OverlayTexture.NO_OVERLAY, 0, 0, 0);
         } else {
             Painter.shadow(k, this.doll, this.pose, g.pose(), to, LightTexture.FULL_BRIGHT);
         }
+        Painter.lod = 0;
         finish(g);
     }
 
     /** You, in something else. */
     private void draw(GuiGraphics g, Wear k, int x, int y, float size) {
-        this.doll.real = false;
-        this.doll.slim = "slim".equals(this.minecraft.player.getModelName());
+        You.shape(this.doll, this.minecraft.player);
+        Painter.lod = size > 60 ? 0 : 1;
         this.doll.solve(this.pose);
         begin(g, x, y, size);
         int id = this.minecraft.player.getId();
@@ -280,6 +282,7 @@ public class DiaryScreen extends Screen {
         You.wears(id, k);
         You.draw(this.minecraft.player, this.doll, this.pose, g.pose(), g.bufferSource(), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 0, 0, 0, false, true);
         You.wears(id, had);
+        Painter.lod = 0;
         finish(g);
     }
 
