@@ -24,7 +24,7 @@ import java.util.UUID;
 public final class Chatter {
     private static Map<String, List<String>> all;
     private static final Map<UUID, Long> LAST = new HashMap<>();
-    private static String before = "";
+    private static final java.util.ArrayDeque<String> BEFORE = new java.util.ArrayDeque<>();
 
     private static List<String> of(String kind) {
         if (all == null) {
@@ -67,11 +67,15 @@ public final class Chatter {
         if (l.isEmpty()) {
             return null;
         }
-        String s = l.get(r.nextInt(l.size()));
-        if (s.equals(before)) {
-            s = l.get(r.nextInt(l.size()));
+        // not what the last few people have said
+        List<String> fresh = new ArrayList<>(l);
+        fresh.removeAll(BEFORE);
+        String s = fresh.isEmpty() ? l.get(r.nextInt(l.size())) : fresh.get(r.nextInt(fresh.size()));
+        BEFORE.remove(s);
+        BEFORE.addLast(s);
+        if (BEFORE.size() > 16) {
+            BEFORE.removeFirst();
         }
-        before = s;
         Who other = own;
         for (Who w : Who.values()) {
             if (w != own && h.with(w).together()) {
@@ -109,6 +113,7 @@ public final class Chatter {
 
     public static void clear() {
         LAST.clear();
+        BEFORE.clear();
     }
 
     private Chatter() {

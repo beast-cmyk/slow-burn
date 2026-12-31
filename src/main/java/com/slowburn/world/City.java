@@ -515,8 +515,8 @@ final class City {
         }
         // they never turn all of the lights down
         for (int a = x + 5; a <= x1 - 5; a += 6) {
-            glow(a, 7, z - 9, 8);
-            glow(a, 5, z - 14, 8);
+            glow(a, 7, z - 9, 11);
+            glow(a, 5, z - 14, 10);
         }
         this.d.spot("cinema", x + 9, 4.5f, z - 9, -90);
     }
@@ -798,7 +798,7 @@ final class City {
             }
         }
         for (int[] l : new int[][] { { 4, 3 }, { -4, 3 }, { 0, 6 }, { 5, -3 }, { -5, -3 }, { 0, -6 } }) {
-            glow(cx + l[0], TOP + 3, cz + l[1], 10);
+            glow(cx + l[0], TOP + 3, cz + l[1], 13);
         }
         for (int[] l : new int[][] { { 5, 5 }, { -5, 5 }, { 5, -5 }, { -5, -5 }, { 0, 7 }, { 0, -7 } }) {
             this.d.put(cx + l[0], TOP + 4, cz + l[1], Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));

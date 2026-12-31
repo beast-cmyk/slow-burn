@@ -320,7 +320,7 @@ hold: She hugs with her whole self, like somebody kneading something she's fond 
 kiss: Cassian Thorne has forgotten to be cold. He kisses you as though he'd been handed something breakable and told that it was his.
 kiss: He's so careful for so long. Then his breath shakes, and he makes a low, shocked sound, and he isn't careful.
 kiss: His gloves are off. You hadn't noticed him do it. His bare fingers are cold against your jaw, and then they're burning.
-kiss: You can feel forty years of good posture give way, one button at a time, right down his spine.
+kiss: You can feel forty years of good posture give way, one inch at a time, right down his spine.
 part: He straightens his cuffs. They're straight. He does it again. "I see," he says. His voice cracks in the middle of it.
 part: He looks utterly wrecked, and quite furious about it, and he hasn't let go of your hand.
 near: His jaw's tight. He's looking at your mouth as if it had made an offer, and he were about to accept it against all advice.
