@@ -1,0 +1,8 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="All rights reserved"
+[[mods]]
+modId="sbcheck"
+version="1"
+displayName="Checks Slow Burn"
+description="Plays the mod by itself and takes pictures. Not part of it."
