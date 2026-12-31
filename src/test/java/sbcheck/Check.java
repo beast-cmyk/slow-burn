@@ -102,8 +102,8 @@ public class Check {
             case 320 -> s.execute(() -> Talk.pick(p, 3));
             case 460 -> type(mc, "hold me");
             case 680 -> type(mc, "i want too much");
-            case 820 -> type(mc, "i have the wrong key");
-            case 960 -> s.execute(() -> Talk.pick(p, 3));
+            case 800 -> type(mc, "are you there");
+            case 960 -> type(mc, "i have the wrong key");
             case 1060 -> {
                 s.execute(() -> LOG.info("SBCHECK asked {} times, facts {}", this.asks, Hearts.of(p).with(Who.MIRA).facts));
                 s.execute(() -> Talk.leave(p));
@@ -174,7 +174,7 @@ public class Check {
         if (this.since % 34 == 20) {
             shot(k.name);
         }
-        if (k.name.equals("dance") && (this.since == 260 || this.since == 420)) {
+        if (k.name.equals("dance") && (this.since == 400 || this.since == 500)) {
             net.minecraft.client.KeyMapping.click(mc.options.keyTogglePerspective.getKey());
         }
         if (this.since % 45 == 0) {

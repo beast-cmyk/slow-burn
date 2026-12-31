@@ -54,6 +54,8 @@ public final class Ai {
     /** The key was turned down, and there's no point in trying it again until it's been changed. */
     private static volatile boolean bad;
     private static long told;
+    /** When there'll be somebody to ask again, if nobody has time just now. */
+    private static volatile long back;
     private static boolean read;
 
     private static Path file() {
@@ -92,13 +94,26 @@ public final class Ai {
             last = "Couldn't save the key.";
         }
         bad = false;
-        told = 0;
+        told = back = 0;
         tell();
     }
 
     static boolean ready() {
         load();
-        return on && !bad && (!key.isEmpty() || !url.equals(GROQ));
+        return on && !bad && back == 0 && (!key.isEmpty() || !url.equals(GROQ));
+    }
+
+    /** There's a key, and nobody has time to answer. */
+    static boolean resting() {
+        load();
+        return on && !bad && back != 0;
+    }
+
+    static void tick() {
+        if (back != 0 && System.currentTimeMillis() >= back) {
+            back = 0;
+            tell();
+        }
     }
 
     /** Let the server know whether to ask. */
@@ -140,7 +155,7 @@ public final class Ai {
             told = t;
             Minecraft.getInstance().gui.getChat().addMessage(Component.translatable("slowburn.trouble", why).withStyle(ChatFormatting.GRAY));
         }
-        if (bad) {
+        if (bad || back != 0) {
             tell();
         }
     }
@@ -152,7 +167,7 @@ public final class Ai {
             boolean ok = false;
             try {
                 RESTS.clear();
-                String s = ask("Answer with one JSON object and nothing else.", "Answer with {\"say\":\"hello\"}", 200);
+                String s = ask("Answer with one JSON object and nothing else.", "Answer with {\"say\":\"hello\"}", 500);
                 ok = s != null;
                 if (ok) {
                     last = "It works. You're using " + used + ".";
@@ -162,7 +177,10 @@ public final class Ai {
             }
             fine = ok;
             boolean k = ok;
-            Minecraft.getInstance().execute(() -> then.accept(k));
+            Minecraft.getInstance().execute(() -> {
+                tell();
+                then.accept(k);
+            });
         });
     }
 
@@ -244,6 +262,13 @@ public final class Ai {
             if (g.code == 429) {
                 why = "You've reached the free limit for now. It comes back by itself.";
             }
+        }
+        long soon = Long.MAX_VALUE;
+        for (String m : models()) {
+            soon = Math.min(soon, RESTS.getOrDefault(m, 0L));
+        }
+        if (soon != Long.MAX_VALUE && soon > System.currentTimeMillis()) {
+            back = soon;
         }
         throw new Refused(why);
     }

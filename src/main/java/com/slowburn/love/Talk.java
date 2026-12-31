@@ -1506,6 +1506,10 @@ public final class Talk {
             go(must);
             return;
         }
+        if (l.isEmpty() && !Mind.on(this.you)) {
+            menu();
+            return;
+        }
         List<Choice> all = new ArrayList<>();
         for (String s : l) {
             all.add(new Choice("\"" + s + "\"", () -> say(s)));

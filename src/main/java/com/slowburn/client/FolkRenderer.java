@@ -67,6 +67,6 @@ final class FolkRenderer extends EntityRenderer<Person> {
     @Override
     protected boolean shouldShowName(Person p) {
         net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
-        return !Stage.on() && (mc.crosshairPickEntity == p || mc.player != null && p.distanceToSqr(mc.player) < 9);
+        return !Stage.on() && !Hud.talking && (mc.crosshairPickEntity == p || mc.player != null && p.distanceToSqr(mc.player) < 9);
     }
 }

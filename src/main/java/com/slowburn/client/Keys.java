@@ -42,6 +42,7 @@ public final class Keys {
             // the key that changes the view does it here too
             while (Stage.on() && mc.options.keyTogglePerspective.consumeClick()) {
                 Stage.flip();
+                ask(AskMsg.VIEW, Stage.inside ? 0 : 1);
                 view(true);
                 mc.gui.setOverlayMessage(Component.translatable(Stage.inside ? "slowburn.view.in" : "slowburn.view.out"), false);
             }
@@ -61,7 +62,9 @@ public final class Keys {
         if (since >= 0 && ++since > 40) {
             since = -1;
             Ai.tell();
+            ask(AskMsg.VIEW, Stage.inside ? 0 : 1);
         }
+        Ai.tick();
         while (DIARY.consumeClick()) {
             if (mc.screen == null) {
                 ask(AskMsg.DIARY, 0);
@@ -144,6 +147,9 @@ public final class Keys {
             e.setCanceled(true);
             Minecraft.getInstance().gui.getChat().addRecentChat(e.getMessage());
             Net.CHANNEL.sendToServer(new TextMsg(TextMsg.SAID, 0, e.getMessage()));
+        } else if (Ai.resting()) {
+            e.setCanceled(true);
+            Minecraft.getInstance().gui.getChat().addMessage(Component.translatable("slowburn.resting").withStyle(net.minecraft.ChatFormatting.GRAY));
         } else {
             hinted = false;
             hint();
@@ -152,7 +158,7 @@ public final class Keys {
 
     /** Once in a while, that they'd answer whatever you type, if they could. */
     static void hint() {
-        if (!hinted && !Ai.ready()) {
+        if (!hinted && !Ai.ready() && !Ai.resting()) {
             hinted = true;
             Minecraft.getInstance().gui.getChat().addMessage(Component.translatable("slowburn.noai", DIARY.getTranslatedKeyMessage()).withStyle(net.minecraft.ChatFormatting.GRAY));
         }

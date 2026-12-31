@@ -84,6 +84,7 @@ public final class Events {
         if (e.getEntity() instanceof ServerPlayer p) {
             Talk.leave(p);
             com.slowburn.love.Mind.forget(p);
+            com.slowburn.love.Duo.watches(p, false);
         }
     }
 

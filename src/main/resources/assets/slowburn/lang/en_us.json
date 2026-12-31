@@ -57,6 +57,7 @@
  "slowburn.care": "If something is hard for real, please tell somebody you trust, or call a helpline where you live. You matter more than any game.",
  "slowburn.busy": "(Wait a moment. %s can't answer you just now.)",
  "slowburn.trouble": "(AI: %s Until then, people say what's written for them.)",
+ "slowburn.resting": "(The AI is having a rest. Pick an answer for now.)",
  "slowburn.view": "Press %s to see it from outside",
  "slowburn.view.in": "Through your own eyes",
  "slowburn.view.out": "From outside"

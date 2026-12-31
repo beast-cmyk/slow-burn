@@ -17,6 +17,8 @@ import java.util.List;
 /** Two who are close enough that their bodies have to be moved together. */
 public final class Duo {
     private static final List<Duo> ALL = new ArrayList<>();
+    /** Those who'd rather see it from outside, and need room for a camera. */
+    private static final java.util.Set<java.util.UUID> OUTSIDE = new java.util.HashSet<>();
     public final ServerPlayer you;
     public final LivingEntity them;
     public Vec3 at;
@@ -48,6 +50,14 @@ public final class Duo {
         return false;
     }
 
+    public static void watches(ServerPlayer p, boolean outside) {
+        if (outside) {
+            OUTSIDE.add(p.getUUID());
+        } else {
+            OUTSIDE.remove(p.getUUID());
+        }
+    }
+
     /** Begin, or go on to something else. */
     public static Duo play(ServerPlayer you, LivingEntity them, String clip, float spin) {
         Duo d = of(you);
@@ -66,12 +76,16 @@ public final class Duo {
         return d;
     }
 
-    /** Stand somewhere, turned so that there's room to look at them from the side. */
+    /** Stand somewhere: as they were, or turned so that there's room to look at them from the side. */
     public void place(Vec3 mid) {
         ServerLevel level = (ServerLevel) this.you.level();
         Vec3 d = this.you.position().subtract(this.them.position());
         float to = d.horizontalDistanceSqr() < 0.01 ? this.you.getYRot() + 180 : (float) (Mth.atan2(d.z, d.x) * Mth.RAD_TO_DEG) - 90;
         this.at = new Vec3(mid.x, floor(level, mid), mid.z);
+        if (!OUTSIDE.contains(this.you.getUUID())) {
+            this.yaw = to;
+            return;
+        }
         double best = -1;
         for (int i = 0; i < 12; i++) {
             float turn = to + (i % 2 == 0 ? 1 : -1) * ((i + 1) / 2) * 30;
@@ -183,6 +197,7 @@ public final class Duo {
     }
 
     public static void clear() {
+        OUTSIDE.clear();
         ALL.clear();
     }
 }
