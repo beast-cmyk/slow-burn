@@ -30,6 +30,18 @@ public final class Hud {
     private static int dark = -1;
     private static String said = "";
 
+    // how things stand with whoever you're talking to
+    private static String whose = "", how = "";
+    private static int colour, hearts, shown;
+
+    static void bond(String who, int c, int full, String s) {
+        whose = who;
+        colour = c;
+        hearts = full;
+        how = s;
+        shown = 110;
+    }
+
     static void near(int h) {
         near = true;
         nearFor = 0;
@@ -87,6 +99,9 @@ public final class Hud {
         if (left > 0) {
             left--;
         }
+        if (shown > 0) {
+            shown--;
+        }
         if (dark >= 0 && ++dark > 46) {
             dark = -1;
         }
@@ -134,6 +149,20 @@ public final class Hud {
             centre(g, font, Component.translatable("slowburn.near"), w / 2, h / 14 + 36, 0xFFFFDDE4);
         }
         int top = h / 14 + 4;
+        if (shown > 0 && !near && !dancing) {
+            int a = Math.min(255, shown * 12), wide = font.width(whose) + 6 + com.slowburn.love.Talk.HEARTS.length * 11 + (how.isEmpty() ? 0 : font.width(how) + 6), x = (w - wide) / 2, y = Stage.on() ? top + 4 : 8;
+            g.fill(x - 6, y - 5, x + wide + 6, y + 13, a * 5 / 9 << 24 | 0x1A0E16);
+            if (a > 8) {
+                g.drawString(font, whose, x, y, a << 24 | colour, true);
+                x += font.width(whose) + 6;
+                for (int i = 0; i < com.slowburn.love.Talk.HEARTS.length; i++) {
+                    boolean full = i < hearts;
+                    blit(g, x, y - 1, 10, full ? 0 : 7, full ? 1 : 0.75f, full ? 0.3f : 0.6f, full ? 0.45f : 0.65f, a / 255f);
+                    x += 11;
+                }
+                g.drawString(font, how, x + 6, y, a << 24 | 0xF2B8CA, true);
+            }
+        }
         if (dancing) {
             for (int i = 0; i < stepOf; i++) {
                 g.fill(w / 2 - stepOf * 5 + i * 10, top + 38, w / 2 - stepOf * 5 + i * 10 + 7, top + 40, i < steps - 1 ? 0xFFFFD28A : i == steps - 1 ? 0xFFFFFFFF : 0x60FFFFFF);

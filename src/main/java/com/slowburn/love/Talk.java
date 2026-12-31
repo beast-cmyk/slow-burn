@@ -586,7 +586,7 @@ public final class Talk {
 
     private int shownLove = -1, shownHeat = -1;
 
-    /** How things stand, in small hearts over the hotbar, whenever it's changed. */
+    /** How things stand, in small hearts at the top of the screen, whenever it's changed. */
     private void show() {
         Bond b = this.bond;
         if (b.love == this.shownLove && b.heat == this.shownHeat) {
@@ -603,11 +603,12 @@ public final class Talk {
             full += b.love >= at ? 1 : 0;
         }
         String how = b.heat >= 75 ? "{their} heart is racing" : b.heat >= 55 ? "{they} can't look away" : b.heat >= 35 ? "{they}'s blushing" : b.heat >= 15 ? "{they}'s smiling at you" : "";
-        MutableComponent c = Component.literal(this.who.first() + "  ").withStyle(style(this.who.colour, false)).append(Component.literal("\u2665".repeat(full)).withStyle(style(0xFF4A6E, false))).append(Component.literal("\u2665".repeat(HEARTS.length - full)).withStyle(style(0x5A4A52, false)));
-        if (!how.isEmpty()) {
-            c.append(Component.literal("   " + fill(how)).withStyle(style(FEEL, true)));
-        }
-        this.you.displayClientMessage(c, true);
+        CompoundTag t = new CompoundTag();
+        t.putString("who", this.who.first());
+        t.putInt("colour", this.who.colour);
+        t.putInt("full", full);
+        t.putString("how", fill(how));
+        Net.to(this.you, "bond", t);
     }
 
     /** How much love each of the hearts stands for. */
