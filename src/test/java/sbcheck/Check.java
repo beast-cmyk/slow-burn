@@ -34,7 +34,7 @@ public class Check {
     private record Step(String name, String who, String scene, int love, int time, boolean rain, Wear wear, int pick) {
     }
 
-    private static final Step[] STEPS = { new Step("kiss2", "cass", "close", 700, 11800, false, Wear.RED, 1), new Step("dance", "juno", "date.dance", 700, 12200, false, Wear.TUX, 1), new Step("rain", "theo", "date.rain", 700, 5000, true, null, 1) };
+    private static final Step[] STEPS = { new Step("kiss", "mira", "close.first", 300, 3000, false, null, 1), new Step("kiss2", "cass", "close", 700, 11800, false, Wear.RED, 1), new Step("kiss3", "theo", "close", 700, 5000, false, null, 1) };
 
     private int t, step = -1, since, shots, lines;
     private boolean asked, over;
@@ -180,10 +180,10 @@ String does = now.contains("says to you: \"hold me") ? "hug" : now.contains("say
             tour(mc, s, p);
             return;
         }
-        if (this.since % 34 == 20) {
+        if (this.since % 17 == 10) {
             shot(k.name);
         }
-        if (k.name.equals("dance") && (this.since == 400 || this.since == 640) || k.name.equals("kiss2") && (this.since == 200 || this.since == 330)) {
+        if (k.name.equals("dance") && (this.since == 400 || this.since == 640) ) {
             net.minecraft.client.KeyMapping.click(mc.options.keyTogglePerspective.getKey());
         }
         if (this.since % 45 == 0) {
@@ -318,6 +318,9 @@ String does = now.contains("says to you: \"hold me") ? "hug" : now.contains("say
                 LOG.error("SBCHECK the diary didn't open");
             }
             mc.setScreen(null);
+        } else if (j == 165) {
+            LOG.info("SBCHECK finished");
+            stop(mc);
         } else if (j == 170 || j == 1170) {
             // somebody comes up to you: once from across the square, and once in the city, from nowhere near
             s.execute(() -> {

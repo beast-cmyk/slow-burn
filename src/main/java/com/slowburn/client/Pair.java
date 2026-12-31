@@ -47,8 +47,8 @@ public final class Pair {
                     pa.v[Pose.Y] -= (dy - up) / sa;
                     ca += (dy - up) / sa;
                 }
-                pa.v[Pose.Z] += (-0.02f - ma.z) / sa * meet;
-                pb.v[Pose.Z] += (-0.02f - mb.z) / sb * meet;
+                pa.v[Pose.Z] += (PRESS - ma.z) / sa * meet;
+                pb.v[Pose.Z] += (PRESS - mb.z) / sb * meet;
                 // sideways: what's right for one is left for the other
                 float dx = ma.x + mb.x;
                 pa.v[Pose.X] += dx / 2 / sa * meet;
@@ -66,6 +66,9 @@ public final class Pair {
             hand(c, 1, t, h, b, a, sb, sa, much);
         }
     }
+
+    /** Lips are soft: each goes a little further than where they'd only just touch. */
+    private static final float PRESS = 0.07f;
 
     private static void crouch(Pose q, float by) {
         if (by <= 0.01f) {
@@ -96,7 +99,7 @@ public final class Pair {
             boolean own = false;
             Vector3f p, pole = new Vector3f(mine * 0.7f, -1, -0.35f);
             switch (Clip.HOLDS[i]) {
-                case "cheek" -> p = you.real ? you.point(you.head, theirs * 3.3f, 1.3f, 1.0f) : you.point(you.head, theirs * 4.5f, 1.6f, 1.4f);
+                case "cheek" -> p = you.real ? you.point(you.head, theirs * 3.4f, 0.9f, -0.5f) : you.point(you.head, theirs * 4.5f, 1.6f, 1.4f);
                 case "hair" -> p = you.real ? you.point(you.head, theirs * 2.4f, 1.0f, -4.6f) : you.point(you.head, theirs * 3.6f, 1.4f, -4.9f);
                 case "waist" -> {
                     p = you.real ? you.point(you.chest, theirs * 3.3f, -0.8f, 0.2f) : you.point(you.chest, theirs * 4.6f, -1.4f, 0.4f);
