@@ -16,10 +16,13 @@ import java.util.Map;
 /**
  * Everything anybody ever says, read from data/slowburn/talk. In those files a scene begins with "==", its name and when it can
  * happen; ":" is said by them, "*" is something they do, "~" something you feel, "!" something that happens, "?" one of your
- * answers with what it does and where it leads, "#" a place to go on from, "->" goes there and "." is the end.
+ * answers with what it does, where it leads and what they say to it, "#" a place to go on from, "->" goes there and "." is the end.
  */
 public final class Script {
-    public record Line(char kind, String text, String does, String to) {
+    public record Line(char kind, String text, String does, String to, String reply) {
+        Line(char kind, String text, String does, String to) {
+            this(kind, text, does, to, "");
+        }
     }
 
     public static final class Scene {
@@ -139,7 +142,7 @@ public final class Script {
             case '#' -> s.labels.put(rest, s.lines.size());
             case '?' -> {
                 String[] p = rest.split("\\|", -1);
-                s.lines.add(new Line('?', p[0].trim(), p.length > 1 ? p[1].trim() : "", p.length > 2 ? p[2].trim() : ""));
+                s.lines.add(new Line('?', p[0].trim(), p.length > 1 ? p[1].trim() : "", p.length > 2 ? p[2].trim() : "", p.length > 3 ? p[3].trim() : ""));
             }
             case ':', '*' -> {
                 // one line can hold several things, said and done by turns

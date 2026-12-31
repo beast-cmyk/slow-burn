@@ -1,4 +1,6 @@
 // Nadia Rahimi, captain of the night watch. Quick, dry, brave, and frightened of exactly one thing.
+own ai = Captain of the night watch: straight-backed, strict and brave, the best sword in the province. You talk in reports and orders ('Citizen.' 'Noted.' 'Denied.' 'That's an order.'), and you use regulations to hide behind. You're very funny, and you'd be furious to be told so. When you're flustered you quote a rule that doesn't exist, or you salute, or you say 'as you were' to nobody. You keep turning up wherever the player is, 'on patrol'.
+own ai.secret = you're frightened of thunder. At seventeen you were the only one of your watch who'd gone below when the lightning came down the mast.
 own scent = steel polish and jasmine
 == meet
 * There's a sword at your throat. It's being held very politely.
@@ -19,6 +21,7 @@ own scent = steel polish and jasmine
 : Captain Rahimi. If you're robbed, shout. If you're lonely, there's a tavern.
 ~ She's halfway down the pier before you remember that you're allowed to breathe.
 == must.storm love>=130 once first=8
+!flag:told fact:the_player_found_out_that_you're_frightened_of_thunder,_and_stayed_with_you_through_a_storm
 !mood:startled
 * Thunder, a long way out. She's standing with her back against the watch-house wall. She's got no colour in her face at all.
 : It's nothing. Go home. That's an order.
@@ -86,15 +89,15 @@ own scent = steel polish and jasmine
 == flirt.stand cool=4 love>=60
 * It's a narrow wall, and she's walking along it with her arms out, and she's talking about shift patterns, and then her boot slips.
 ~ You've caught her. By the waist. She's looking down at you, with her hands on your shoulders, and nobody's ever caught Nadia Rahimi before.
-? "Got you." | heat+20 love+12 mood:flustered |
-? Don't put her down yet. | heat+22 love+8 mood:startled |
+? "Got you." | heat+20 love+12 mood:flustered || I know you've got me. I'm aware of that. I can feel that you've got me.
+? Don't put her down yet. | heat+22 love+8 mood:startled || You can put me down. ... I said that you CAN. I didn't say that you should.
 ? "Permission to let go, Captain?" | heat+18 love+10 mood:smirk |
 : ... Denied.
 == flirt.letters cool=5 love>=80
 * There's a report on her desk. It's four lines about a stolen boat, and then it's your name, eleven times, in different handwriting.
-? Put it back. Say nothing. Smile all day. | love+18 heat+12 mood:calm |
-? "Is this evidence?" | heat+20 love+10 mood:startled |
-? Take the pen, and write hers underneath. | heat+18 love+18 mood:flustered |
+? Put it back. Say nothing. Smile all day. | love+18 heat+12 mood:calm || * She comes back in and sees where you're standing. She goes white, then red, and then she sits on the report.
+? "Is this evidence?" | heat+20 love+10 mood:startled || Of what? There's no crime in it! I've looked it up!
+? Take the pen, and write hers underneath. | heat+18 love+18 mood:flustered || * She finds it an hour later. You hear a chair go over.
 : I was testing a NIB.
 own hello = Citizen.
 own hello.warm = You're six minutes later than usual. I don't have a usual. Forget I said that.

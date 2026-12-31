@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.slowburn.SlowBurn;
 import com.slowburn.person.Person;
+import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.AbstractClientPlayer;
@@ -24,11 +25,12 @@ import net.minecraftforge.client.event.RenderLevelStageEvent;
 import net.minecraftforge.client.event.ViewportEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+import org.joml.Vector3f;
 
 import java.util.ArrayList;
 import java.util.List;
 
-/** Everything that two bodies do together, and the camera that goes round them while they do it. */
+/** Everything that two bodies do together, seen through your own eyes, or by a camera that goes round them if you'd rather watch. */
 @Mod.EventBusSubscriber(modid = SlowBurn.ID, value = Dist.CLIENT)
 public final class Stage {
     static final class Scene {
@@ -58,6 +60,13 @@ public final class Stage {
     private static Marker eye;
     private static int out;
     private static float round, far = 3.2f, high = 1.45f;
+
+    /** Through your own eyes, or from outside. */
+    static boolean inside = true;
+    // how it's seen from the inside: which way the head is tilted, how wide the eyes see, how far they've closed
+    private static float roll, rollO, wide, wideO, shut, shutO, lookX, lookY, wasX, wasY;
+    private static int closed;
+    private static CameraType before;
 
     static boolean on() {
         return eye != null;
@@ -139,7 +148,7 @@ public final class Stage {
 
     static void forget() {
         ALL.clear();
-        eye = null;
+        leave(Minecraft.getInstance());
     }
 
     static void tick() {
@@ -161,12 +170,7 @@ public final class Stage {
     private static void camera(Minecraft mc) {
         Scene s = mine();
         if (s == null) {
-            if (eye != null) {
-                if (mc.getCameraEntity() == eye) {
-                    mc.setCameraEntity(mc.player);
-                }
-                eye = null;
-            }
+            leave(mc);
             return;
         }
         boolean start = eye == null;
@@ -176,8 +180,23 @@ public final class Stage {
             out = 0;
             far = 3.4f;
             high = 1.5f;
+            before = mc.options.getCameraType();
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            Vec3 from = mc.player.getEyePosition();
+            eye.moveTo(from.x, from.y, from.z, mc.player.getYRot(), mc.player.getXRot());
+            roll = rollO = shut = shutO = lookX = lookY = 0;
+            wide = wideO = 70;
+            closed = 0;
+            wasX = mc.player.getYRot();
+            wasY = mc.player.getXRot();
+            Keys.outside();
         }
         out++;
+        if (inside) {
+            inside(mc, s);
+            return;
+        }
+        shut = shutO = roll = rollO = 0;
         boolean kiss = s.name.startsWith("kiss") && !s.name.equals("kiss.hand"), dance = s.name.startsWith("dance") || s.name.equals("spin"), low = s.name.equals("sit") || s.name.equals("lean") || s.name.equals("gaze") || s.name.equals("sleep");
         float wantFar = kiss ? 1.95f : s.name.equals("close") || s.name.equals("gaze") ? 2.25f - Math.min(0.45f, s.age * 0.0016f) : s.name.equals("forehead") ? 1.9f : dance ? 3.3f : s.name.equals("kneel") ? 3.4f : 2.8f;
         float wantHigh = kiss ? 1.46f : low ? 1.12f : 1.5f;
@@ -198,20 +217,178 @@ public final class Stage {
         }
         Vec3 d = mid.subtract(from);
         float yaw = (float) (Mth.atan2(d.z, d.x) * Mth.RAD_TO_DEG) - 90, pitch = (float) -(Mth.atan2(d.y, Math.sqrt(d.x * d.x + d.z * d.z)) * Mth.RAD_TO_DEG);
-        if (start) {
-            eye.moveTo(from.x, from.y, from.z, yaw, pitch);
+        move(mc, from, yaw, pitch, start || flipped);
+        flipped = false;
+    }
+
+    private static boolean flipped;
+
+    /** The other way of looking at it, from now on. */
+    static void flip() {
+        inside = !inside;
+        flipped = true;
+        lookX = lookY = 0;
+    }
+
+    private static void leave(Minecraft mc) {
+        if (eye != null) {
+            if (mc.getCameraEntity() == eye) {
+                mc.setCameraEntity(mc.player);
+            }
+            if (before != null) {
+                mc.options.setCameraType(before);
+            }
+            eye = null;
+        }
+        shut = shutO = 0;
+    }
+
+    private static void move(Minecraft mc, Vec3 to, float yaw, float pitch, boolean now) {
+        if (now) {
+            eye.moveTo(to.x, to.y, to.z, yaw, pitch);
         } else {
             eye.xo = eye.xOld = eye.getX();
             eye.yo = eye.yOld = eye.getY();
             eye.zo = eye.zOld = eye.getZ();
             eye.yRotO = eye.getYRot();
             eye.xRotO = eye.getXRot();
-            eye.setPos(from);
+            eye.setPos(to);
             eye.setYRot(eye.yRotO + Mth.wrapDegrees(yaw - eye.yRotO));
             eye.setXRot(pitch);
         }
         if (mc.getCameraEntity() != eye) {
             mc.setCameraEntity(eye);
+        }
+    }
+
+    // ------------------------------------------------------------------ through your own eyes
+
+    /** Where somebody's eyes are, where they're looking, and which way is up for them. */
+    record Sight(Vec3 at, Vec3 ahead, Vec3 up) {
+        float yaw() {
+            return (float) (Mth.atan2(this.ahead.z, this.ahead.x) * Mth.RAD_TO_DEG) - 90;
+        }
+
+        float pitch() {
+            return (float) -(Mth.atan2(this.ahead.y, Math.sqrt(this.ahead.x * this.ahead.x + this.ahead.z * this.ahead.z)) * Mth.RAD_TO_DEG);
+        }
+
+        /** How far the head has gone over to its right. */
+        float roll() {
+            Vec3 right = this.ahead.cross(new Vec3(0, 1, 0));
+            if (right.lengthSqr() < 1.0E-4) {
+                return 0;
+            }
+            right = right.normalize();
+            return (float) (Mth.atan2(this.up.dot(right), this.up.dot(right.cross(this.ahead))) * Mth.RAD_TO_DEG);
+        }
+    }
+
+    private static boolean kiss(Scene s) {
+        return s.name.startsWith("kiss") && !s.name.equals("kiss.hand");
+    }
+
+    /** What one of them sees, when both have been put where they belong. */
+    static Sight sight(Scene s, boolean first, float yaw) {
+        Doll me = first ? s.now.a : s.now.b, you = first ? s.now.b : s.now.a;
+        float mine = first ? s.now.sa : s.now.sb, theirs = first ? s.now.sb : s.now.sa, my = first ? yaw : yaw + 180, your = my + 180;
+        Vec3 at = world(s, me.point(me.head, 0, 4.1f, 0), mine, my), face = world(s, you.point(you.head, 0, 3.3f, 3.6f), theirs, your);
+        Vec3 ahead = turn(me.head.transformDirection(new Vector3f(0, 0, 1)), my), up = turn(me.head.transformDirection(new Vector3f(0, 1, 0)), my), to = face.subtract(at);
+        // from where eyes really are, a face that's this close is nothing but a nose
+        double near = to.length(), back = Mth.clamp((kiss(s) ? 0.40 : 0.44) - near, 0, 0.26);
+        to = to.normalize();
+        at = at.subtract(to.scale(back));
+        // and nobody looks out from inside somebody else's hair
+        Vec3 head = world(s, you.point(you.head, 0, 4.2f, -0.6f), theirs, your), off = at.subtract(head);
+        if (off.length() < 0.47) {
+            // to the side rather than up
+            off = new Vec3(off.x, off.y * 0.4, off.z);
+            at = head.add(off.lengthSqr() < 1.0E-4 ? new Vec3(0, 0.47, 0) : off.normalize().scale(0.47));
+            to = face.subtract(at).normalize();
+        }
+        if (s.name.startsWith("hug")) {
+            // over their shoulder, with their hair at the edge of it
+            Vec3 on = turn(new Vector3f(0, 0, 1), my), right = on.cross(new Vec3(0, 1, 0));
+            return new Sight(at, on.add(right.scale(head.subtract(at).dot(right) > 0 ? -0.3 : 0.3)).add(0, -0.1, 0).normalize(), up);
+        }
+        // your eyes find theirs, unless their head's on your shoulder and there's nothing there to find
+        double dot = ahead.dot(to), k = Mth.clamp((dot - 0.35) / 0.4, 0, 1);
+        k = Math.max(k * k * (3 - 2 * k) * 0.92, switch (s.name) {
+            case "sit" -> 0.55;
+            case "umbrella", "lean", "sleep" -> 0.3;
+            default -> 0;
+        });
+        return new Sight(at, ahead.scale(1 - k).add(to.scale(k)).normalize(), up);
+    }
+
+    private static Vec3 turn(Vector3f v, float yaw) {
+        v.rotateY(-yaw * Mth.DEG_TO_RAD);
+        return new Vec3(v.x, v.y, v.z);
+    }
+
+    private static Vec3 world(Scene s, Vector3f v, float size, float yaw) {
+        return s.at.add(turn(v.mul(FolkRenderer.SIZE * size), yaw));
+    }
+
+    private static void inside(Minecraft mc, Scene s) {
+        Entity a = mc.level.getEntity(s.a), b = mc.level.getEntity(s.b);
+        if (a == null || b == null) {
+            return;
+        }
+        boolean first = s.a == mc.player.getId(), kiss = kiss(s), dance = s.name.startsWith("dance") || s.name.equals("spin");
+        // where everything will be when the next picture is drawn
+        solve(s, a, b, s.age + 1, 1);
+        Sight v = sight(s, first, s.yaw);
+        Pose q = first ? s.now.pa : s.now.pb;
+        // you can look round a bit, and your eyes come back by themselves
+        float dx = Mth.wrapDegrees(mc.player.getYRot() - wasX), dy = mc.player.getXRot() - wasY;
+        wasX = mc.player.getYRot();
+        wasY = mc.player.getXRot();
+        if (out > 6 && Math.abs(dx) < 45 && !dance) {
+            lookX = Mth.clamp(lookX + dx, -55, 55);
+            lookY = Mth.clamp(lookY + dy, -35, 35);
+        }
+        lookX *= kiss ? 0.86f : 0.965f;
+        lookY *= kiss ? 0.86f : 0.965f;
+        float yaw = v.yaw() + lookX, pitch = Mth.clamp(v.pitch() + lookY, -80, 80), lean = v.roll() * (kiss ? 0.4f : 0.7f), k = Math.min(1, out / 13f);
+        k = k * k * (3 - 2 * k);
+        // eyes don't jump: they get there
+        float quick = flipped || dance ? 1 : 0.3f + 0.4f * k;
+        float toYaw = eye.getYRot() + Mth.wrapDegrees(yaw - eye.getYRot()) * quick, toPitch = Mth.lerp(quick, eye.getXRot(), pitch);
+        Vec3 was = eye.position(), to = out < 14 ? was.add(v.at().subtract(was).scale(k)) : v.at();
+        boolean far = was.distanceToSqr(to) > 9;
+        move(mc, to, far ? yaw : toYaw, far ? pitch : toPitch, far || flipped);
+        rollO = roll;
+        roll += (lean - roll) * 0.35f;
+        wideO = wide;
+        wide += ((kiss ? 62 : Hud.isNear() ? 58 - Math.min(8, s.age * 0.02f) : 66) - wide) * 0.08f;
+        lids(s, q, kiss);
+        flipped = false;
+    }
+
+    /** Your eyes close when you're kissed, and open again for a moment, because you want to see it. */
+    private static void lids(Scene s, Pose q, boolean kiss) {
+        float lid = q.v[Pose.LID], want = 0;
+        closed = lid > 0.72f ? closed + 1 : 0;
+        if (closed > 4) {
+            int n = closed % 96;
+            want = kiss ? closed < 24 || n > 78 ? 1 : 0.28f : n > 74 ? 0.9f : 0.2f;
+        } else if (lid > 0.28f && lid <= 0.72f) {
+            want = 0.1f;
+        }
+        shutO = shut;
+        shut += (want - shut) * (want > shut ? 0.2f : 0.11f);
+    }
+
+    /** How far your eyes have closed. */
+    static float shut(float pt) {
+        return eye == null || !inside ? 0 : Mth.lerp(pt, shutO, shut);
+    }
+
+    @SubscribeEvent
+    public static void angles(ViewportEvent.ComputeCameraAngles e) {
+        if (eye != null && inside) {
+            e.setRoll(e.getRoll() + Mth.lerp((float) e.getPartialTick(), rollO, roll));
         }
     }
 
@@ -221,7 +398,8 @@ public final class Stage {
     public static void view(ViewportEvent.ComputeFov e) {
         // a longer lens, for faces
         if (eye != null && e.usedConfiguredFov()) {
-            e.setFOV(Mth.lerp(Math.min(1, out / 12f), e.getFOV(), 46));
+            float pt = (float) e.getPartialTick();
+            e.setFOV(Mth.lerp(Math.min(1, out / 12f), e.getFOV(), inside ? Mth.lerp(pt, wideO, wide) - Hud.beat * 1.6f : 46));
         }
     }
 
@@ -267,7 +445,9 @@ public final class Stage {
         if (e instanceof Person w) {
             Painter.folk(w.who(), w.wear(), d, q, p, to, light, OverlayTexture.NO_OVERLAY, swing, 0, sway);
         } else if (e instanceof AbstractClientPlayer y) {
-            You.draw(y, d, q, p, to, light, OverlayTexture.NO_OVERLAY, swing, 0, sway, true);
+            // nobody sees their own head
+            boolean yours = eye != null && inside && y == Minecraft.getInstance().player;
+            You.draw(y, d, q, p, to, light, OverlayTexture.NO_OVERLAY, swing, 0, sway, !yours, !yours);
         }
         p.popPose();
     }

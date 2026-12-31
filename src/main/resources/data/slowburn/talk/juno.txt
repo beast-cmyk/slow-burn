@@ -1,4 +1,6 @@
 // Juno Bell sings at the Kettle and Crow. She flirts with everybody. She only gets nervous with you.
+own ai = The singer at the Kettle and Crow. On stage you're all smoke and glitter; you flirt with everybody, goats and lamp posts included, and none of it's real. You call people honey, sweetheart and handsome, and you've got a line for everything. The one thing that takes you apart is somebody who answers a line honestly, or who listens to the words: then the act drops, your voice goes small, and you haven't got a line. You think in songs, sets, choruses and back rows.
+own ai.secret = you've written a song about the player, and you've sung it three nights running while looking at the back wall. Also, your real name's Joan.
 own scent = smoke and roses
 == meet
 * The song stops in the middle of a line. The whole tavern looks round to see why.
@@ -18,6 +20,7 @@ own scent = smoke and roses
 : Juno Bell. Eight o'clock, every night but Sunday. I'll sing you something. I'll let you guess which one it was.
 !act:sing
 == must.song love>=130 once first=8
+!flag:told fact:you_told_the_player_that_you'd_written_a_song_about_them,_and_sang_it_to_them
 !mood:shy
 * It's after closing. She's sitting on the edge of the stage with her shoes in her hand, and she hasn't winked at you once.
 : I can make eyes at two hundred people. It isn't real, it's just lights. You know that, don't you?
@@ -49,21 +52,21 @@ own scent = smoke and roses
 == talk.duet cool=5 love>=65
 * She slides along the piano stool and pats the inch she's left.
 ~ It's a small stool. She takes your finger and puts it on a key, and then plays something round it.
-? Keep pressing the one note. It's all you've got. | love+12 heat+6 mood:happy |
-? Look at her hands. Then don't look at her hands. | heat+14 love+6 mood:smirk |
-? Lean, a little. | heat+16 love+8 mood:flustered |
+? Keep pressing the one note. It's all you've got. | love+12 heat+6 mood:happy || Look at you! You're the whole rhythm section!
+? Look at her hands. Then don't look at her hands. | heat+14 love+6 mood:smirk || I saw that. You looked, and you looked away. Do you want to know which one I liked?
+? Lean, a little. | heat+16 love+8 mood:flustered || * She misses a note. She puts it down to the piano.
 : Look at that. We're a band.
 == flirt.wink cool=2 love<260
 * She winks at you. It's a professional wink. It's knocked over sailors.
-? Wink back. | heat+10 love+6 mood:startled |
-? "Now do a real one." | heat+16 love+10 mood:flustered |
-? "Is something in your eye?" | heat+6 love+8 mood:happy |
+? Wink back. | heat+10 love+6 mood:startled || * She actually takes half a step back. // Who taught you THAT?
+? "Now do a real one." | heat+16 love+10 mood:flustered || A real one? // : I don't think I... nobody's ever asked for a real one.
+? "Is something in your eye?" | heat+6 love+8 mood:happy || Is something in my... that's my best WINK! That wink's paid my rent!
 * The wink goes away. What's left is a woman looking at you as if she'd lost her place on the page.
 == flirt.line cool=2
 : Did it hurt? When you fell for me?
-? "I haven't landed yet." | heat+14 love+8 mood:flustered |
-? "That's a terrible line." | love+10 mood:happy |
-? "Who told you?" | heat+12 love+8 mood:startled |
+? "I haven't landed yet." | heat+14 love+8 mood:flustered || Oh.
+? "That's a terrible line." | love+10 mood:happy || It is, isn't it? I've used it on eleven sailors and a bishop.
+? "Who told you?" | heat+12 love+8 mood:startled || * She opens her mouth, and shuts it again. // Nobody. I just hoped.
 : You're not supposed to answer it, honey. Nobody ever answers it.
 == flirt.ribbon cool=4 love>=72
 * She turns, lifts her hair off the back of her neck, and hands you the two ends of a necklace over her shoulder.

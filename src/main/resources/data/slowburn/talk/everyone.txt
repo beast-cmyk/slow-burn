@@ -18,6 +18,11 @@
 ~ {They} looks you over once, slowly, and then very hard at a wall.
 : @dressed
 !mood:flustered heat+10 love+4
+== greet.last mem:last cool=1 first=2 !state=ex
+: @last
+? "So have I." | heat+10 love+8 mood:shy || * {They} looks at the ground, and then at you, and can't seem to stop smiling at either of them.
+? "Which part?" | heat+9 love+7 mood:flustered || All of it. ... The end. Mostly the end.
+? "We should do it again." | heat+6 love+9 mood:happy || Yes. Soon. Is now too soon?
 == again.1 often
 : @again
 
@@ -26,11 +31,11 @@
 !mood:cold
 : @hurt
 == must.jealous others love>=250 cool=4 first=7 !state=ex
-!mood:cold
+!mood:cold fact:you_found_out_the_player_was_seeing_somebody_else_as_well
 : @jealous
-? "There's nobody else like you. I mean it." | hurt+10 heat+8 trust-6 | soft
+? "There's nobody else like you. I mean it." | hurt+10 heat+8 trust-6 wrong:seeing_somebody_else | soft
 ? "I should have told you myself. I'm sorry." | trust+6 hurt+4 | soft
-? "I didn't know I was yours to be jealous of." | hurt+22 heat+14 flag:fight | hard
+? "I didn't know I was yours to be jealous of." | hurt+22 heat+14 flag:fight wrong:seeing_somebody_else | hard
 # soft
 : @jealous.soft
 .
@@ -42,9 +47,9 @@
 !mood:shy
 * Neither of you mentions it for a good half-minute.
 : @almost
-? "We could try that again. With fewer gulls." | heat+12 love+8 mood:flustered |
-? "I haven't thought about anything else." | heat+15 love+10 mood:flustered |
-? "What almost happened?" | heat+4 love-4 mood:smirk |
+? "We could try that again. With fewer gulls." | heat+12 love+8 mood:flustered || Deal. I'll deal with the gulls. You deal with the rest.
+? "I haven't thought about anything else." | heat+15 love+10 mood:flustered || Oh, good. I thought it was only me, going round and round like that.
+? "What almost happened?" | heat+4 love-4 mood:smirk || * {They} looks at you for a long second. // You know perfectly well what almost happened. You were there. You were very there.
 ~ The air between you has a shape now. It's about the size of one step.
 !unflag:almost
 == must.birthday days>=7 state=dating,engaged,married once first=4
@@ -53,10 +58,9 @@
 
 == talk.weather love<200 cool=3
 : @weather
-? "I like it like this." | love+4 |
-? "I'd like it more with company." | love+4 heat+5 mood:warm |
-? "I hadn't noticed the weather." | love+3 heat+7 mood:shy |
-: @weather.2
+? "I like it like this." | love+4 || Do you? Then you'll like it here. It does this a lot.
+? "I'd like it more with company." | love+4 heat+5 mood:warm || * {They} pretends to look at the sky. // Well. You've got some. For as long as you're standing there.
+? "I hadn't noticed the weather." | love+3 heat+7 mood:shy || What have you been looking at, then? ... Oh.
 == talk.aunt love<300 once
 : Your great-aunt used to say this town only had two kinds of people: the ones who left and the ones who hadn't found the harbour yet.
 ? "What was she like?" | love+8 trust+3 | like
@@ -71,18 +75,17 @@
 == talk.dream cool=6 love>=40
 * You sit on the nearest wall for a while and watch people go by.
 : @dream
-? "Tell me the rest." | love+8 trust+4 mood:warm |
-? "Was I in it?" | heat+10 love+4 mood:flustered |
-? "I never remember mine." | love+5 |
-: @dream.2
+? "Tell me the rest." | love+8 trust+4 mood:warm || That's all of it. It wiped its feet, and it asked if we'd got any biscuits.
+? "Was I in it?" | heat+10 love+4 mood:flustered || ... You opened the door. In your socks. You weren't even surprised.
+? "I never remember mine." | love+5 || Then you can have half of mine.
 == talk.hands cool=8 love>=80
 * You're both leaning on the same rail. {Their} little finger is next to yours.
 ~ Next to it, and then against it.
 !heat+8
 : @hands
-? Leave your hand exactly where it is. | heat+10 love+6 mood:shy |
-? Hook your finger round {theirs}. | heat+14 love+8 mood:flustered |
-? Pretend to look at a boat. | heat+3 love+3 |
+? Leave your hand exactly where it is. | heat+10 love+6 mood:shy || * {They} doesn't move {theirs} either. {They} goes on talking about nothing at all, a little too fast.
+? Hook your finger round {theirs}. | heat+14 love+8 mood:flustered || * {They} stops in the middle of a word. {They} doesn't pull away.
+? Pretend to look at a boat. | heat+3 love+3 || That's a rock.
 ~ Neither of you says a word about it. It's all you'll think about tonight.
 == talk.quiet cool=5 state=dating,engaged,married
 * You don't talk about anything. It's the best conversation you've had all week.
@@ -90,38 +93,36 @@
 
 == flirt.look cool=3 love<250
 * You let the silence go on one second longer than is polite.
-? "You've got flour on your face. No, you haven't. I wanted to look." | heat+8 love+4 mood:shy |
-? "Do you always stand like that, or is it for me?" | heat+7 love+2 mood:smirk |
-? "Say something so I'll stop staring." | heat+9 love+4 mood:flustered |
-: @flirt.look
+? "You've got flour on your face. No, you haven't. I wanted to look." | heat+8 love+4 mood:shy || You wanted to... you can't just SAY that. Is it still there? The flour that isn't there?
+? "Do you always stand like that, or is it for me?" | heat+7 love+2 mood:smirk || I don't stand like anything! Do I? How do I stand? Now I can't remember how to do it.
+? "Say something so I'll stop staring." | heat+9 love+4 mood:flustered || All right. Something. ... You're still doing it.
 == flirt.name cool=5 love>=30
 : @name
-? Say {their} name again, slower. | heat+12 love+4 mood:flustered |
-? "I could get used to saying it." | heat+8 love+6 mood:shy |
-? "I'll think of a better one." | heat+4 love+2 mood:smirk |
+? Say {their} name again, slower. | heat+12 love+4 mood:flustered || * {They} shuts {their} eyes, for about as long as it takes to say it.
+? "I could get used to saying it." | heat+8 love+6 mood:shy || Then you'd better. I'd hate for it to go to waste.
+? "I'll think of a better one." | heat+4 love+2 mood:smirk || You will not. I've only just started to like that one.
 ~ You didn't know a name could do that to a person's breathing.
 == flirt.close cool=4 love>=60
 * You both reach for the same door, and then neither of you opens it.
 ~ {They} smells of {scent}. You are near enough to know that now.
 !heat+8 mood:shy
-? "After you." | heat+4 love+4 |
-? Don't move. | heat+14 love+6 mood:flustered |
-? "Funny. I was going to say the same thing." | heat+7 love+5 mood:warm |
-: @flirt.close
+? "After you." | heat+4 love+4 || No, after you. I insist. I'll just stand here and insist.
+? Don't move. | heat+14 love+6 mood:flustered || * {They} doesn't move either. Somebody behind you coughs, gives up, and goes round by the window.
+? "Funny. I was going to say the same thing." | heat+7 love+5 mood:warm || I hadn't said anything yet!
 == flirt.collar cool=6 love>=80 heat>=20
 * Your collar is crooked. {who} sees it. {who} tries, visibly, to leave it alone.
 !clip:brush wait:36
 ~ Fingers at your neck, putting it straight. It takes much longer than it needs to.
 !stop heat+14 love+6 mood:flustered
 : @collar
-? "Is it straight?" | heat+6 |
-? "Do the other side." | heat+12 mood:smirk |
-? Say nothing. You can't. | heat+10 love+4 |
+? "Is it straight?" | heat+6 || It was straight a while ago.
+? "Do the other side." | heat+12 mood:smirk || * {They} does the other side. It didn't need it. You both know that.
+? Say nothing. You can't. | heat+10 love+4 || Cat got your tongue? Good. It's got mine as well.
 == flirt.couple cool=3 state=dating,engaged,married
 : @flirt.love
-? "Come here and say that." | heat+14 love+6 mood:smirk |
-? "You've had me since the first day." | heat+8 love+10 mood:love |
-? "Say it again. I wasn't listening. I was looking." | heat+12 love+8 mood:flustered |
+? "Come here and say that." | heat+14 love+6 mood:smirk || * {They} comes there, and says it, quite close to your ear.
+? "You've had me since the first day." | heat+8 love+10 mood:love || The first day! You barely looked at me the first day! ... You did? The whole time?
+? "Say it again. I wasn't listening. I was looking." | heat+12 love+8 mood:flustered || * {They} goes pink to the ears, and says it again, much worse.
 ~ It still works on you. You're beginning to think it always will.
 
 == flirt.compliment cool=1
@@ -151,10 +152,9 @@
 : @fl.whisper
 == flirt.dare cool=2
 : @fl.dare
-? Do it. | heat+13 love+9 mood:happy |
-? "You first." | heat+12 love+7 mood:smirk |
-? "What do I get if I do?" | heat+15 love+6 mood:flustered |
-* {who} is trying very hard not to smile. It isn't working at all.
+? Do it. | heat+13 love+9 mood:happy || * It's the longest ten seconds of your life. When it's over, {they}'s clapping. // You did it! I never thought you'd do it!
+? "You first." | heat+12 love+7 mood:smirk || Oh, that's not fair. All right. Shut your eyes, then. ... I'm doing it. ... I did it. You'll have to take my word.
+? "What do I get if I do?" | heat+15 love+6 mood:flustered || What would you like? ... Don't look at me like that. I meant a bun.
 == flirt.hand cool=2 love>=25
 ? Hold out your hand, palm up, and wait. | heat+13 love+8 | wait
 ? "Let me see your hand. I can tell fortunes." | heat+12 love+8 mood:warm | fortune
@@ -171,8 +171,8 @@
 ~ Neither of you lets go first.
 # end
 == flirt.miss cool=2 love>=30
-? "I thought about you all night." | heat+13 love+8 mood:flustered |
-? "I walked past here four times today. You only saw one of them." | heat+10 love+10 mood:shy |
+? "I keep thinking about you. It's very inconvenient." | heat+13 love+8 mood:flustered |
+? "I missed you. I had something clever ready, and it's gone." | heat+10 love+10 mood:shy |
 ? "It's quiet when you're not there. I don't like it." | heat+8 love+12 mood:warm |
 : @fl.miss
 == flirt.lean cool=2 love>=20
@@ -185,9 +185,9 @@
 
 == talk.food cool=2
 : @food
-? "I'll cook it for you some time." | love+9 heat+4 mood:warm |
-? "That's terrible. I love it." | love+9 mood:happy |
-? "Save me some." | love+7 heat+3 |
+? "I'll cook it for you some time." | love+9 heat+4 mood:warm || Would you? For me? Nobody's cooked for me in years. I'll hold you to it.
+? "That's terrible. I love it." | love+9 mood:happy || It is NOT terrible. You haven't lived. I'll bring you some, and you can apologise to it.
+? "Save me some." | love+7 heat+3 || I'll save you the good half. That's as near to a promise as I get.
 == talk.fear cool=3 love>=20
 ? "What are you afraid of?" | love+8 trust+5 | fear
 ? "What makes you laugh?" | love+9 | laugh
@@ -214,9 +214,9 @@
 == talk.today cool=1
 * You ask how the day's been. Most people would say "fine".
 : @today
-? Listen to all of it. | love+10 trust+3 mood:warm |
-? "You work too hard." | love+8 heat+3 mood:warm |
-? "It's better now, though." | love+7 heat+7 mood:shy |
+? Listen to all of it. | love+10 trust+3 mood:warm || * It takes a while. {They} gets to the end and looks a bit surprised. // You really listened to all of that.
+? "You work too hard." | love+8 heat+3 mood:warm || Somebody's got to. ... You could come and stop me now and then.
+? "It's better now, though." | love+7 heat+7 mood:shy || Yes. It is. I was just thinking that.
 
 == close.first
 * You take one step. {who} doesn't take one back.
@@ -290,8 +290,8 @@
 == sorry
 * {who} lets you stand there.
 : @sorry.1
-? "I was unkind, and you didn't deserve it." | sorry trust+5 | ok
-? "I got scared. That isn't an excuse." | sorry trust+8 | ok
+? "I'm sorry for {wrong}. You didn't deserve it." | sorry trust+5 fact:the_player_said_sorry,_and_meant_it | ok
+? "There's no excuse for {wrong}. I'd take it back if I could." | sorry trust+8 fact:the_player_said_sorry,_and_meant_it | ok
 ? "Can we just forget it?" | hurt-10 | meh
 # ok
 !mood:shy wait:14
@@ -311,7 +311,7 @@
 !mood:startled tune:night
 : @break.1
 ? "I'm so sorry." || go
-? "No. Wait. I didn't mean it." | love-15 hurt+20 | stay
+? "No. Wait. I didn't mean it." | love-15 hurt+20 wrong:nearly_ending_it | stay
 # go
 !mood:sad wait:30
 : @break.2
@@ -451,6 +451,7 @@ own title.newyear = Wait for midnight and the fireworks.
 # parted
 !clip:lean wait:60
 # home
+!fact:you_had_a_picnic_in_the_meadow last:the_picnic
 !wait:20
 ~ You carry the empty basket between you, one handle each, all the way back.
 !love+20 mood:warm tune:off stop
@@ -487,6 +488,7 @@ own title.newyear = Wait for midnight and the fireworks.
 # parted
 !clip:lean wait:80
 # home
+!fact:you_watched_the_stars_together_from_the_hill last:the_night_on_the_hill
 !love+22 mood:love tune:off stop
 : @stars.3
 .
@@ -520,6 +522,7 @@ own title.newyear = Wait for midnight and the fireworks.
 -> home
 # parted
 # home
+!fact:you_danced_together_in_the_square,_dressed_up,_by_lantern_light last:that_dance_in_the_square
 !love+20 hearts tune:off stop wear:day
 .
 
@@ -553,6 +556,7 @@ own title.newyear = Wait for midnight and the fireworks.
 # parted
 !wait:10
 # home
+!fact:you_sat_at_the_end_of_the_pier_and_fished_together last:the_afternoon_on_the_pier
 !love+18 tune:off stop give:minecraft:cod mood:happy
 .
 
@@ -588,6 +592,7 @@ own title.newyear = Wait for midnight and the fireworks.
 -> home
 # parted
 # home
+!fact:you_shared_one_umbrella_in_the_rain last:that_umbrella
 !love+20 tune:off stop mood:love
 : @rain.3
 .
@@ -622,6 +627,7 @@ own title.newyear = Wait for midnight and the fireworks.
 -> home
 # parted
 # home
+!fact:you_had_dinner_by_candlelight_on_the_tavern_terrace last:that_dinner
 !love+20 tune:off stop wear:day
 .
 
@@ -649,6 +655,7 @@ own title.newyear = Wait for midnight and the fireworks.
 # parted
 !clip:lean wait:50
 # home
+!fact:you_stayed_up_on_the_watchtower_all_night_and_saw_the_sun_rise last:that_sunrise
 !love+28 tune:off stop mood:love
 .
 
@@ -682,6 +689,7 @@ own title.newyear = Wait for midnight and the fireworks.
 -> home
 # parted
 # home
+!fact:you_cooked_together_at_the_player's_house_and_burnt_the_soup last:the_soup
 !love+22 give:minecraft:mushroom_stew tune:off stop mood:love
 .
 
@@ -706,6 +714,7 @@ own title.newyear = Wait for midnight and the fireworks.
 -> home
 # parted
 # home
+!fact:you_sat_by_the_player's_fire_until_it_went_out last:that_evening_by_the_fire
 * The clock on the shelf clears its throat. You walk {them} to the door, and it takes a quarter of an hour.
 !clip:hands wait:60
 : @fire.3
@@ -739,6 +748,7 @@ own title.newyear = Wait for midnight and the fireworks.
 !sparks sparks clip:hug wait:84
 : @year.3
 # home
+!fact:you_saw_the_New_Year_in_together,_with_fireworks_over_the_harbour last:midnight
 !love+20 tune:off stop wear:day mood:love
 .
 
@@ -761,6 +771,7 @@ own title.newyear = Wait for midnight and the fireworks.
 -> home
 # parted
 # home
+!fact:you_hid_from_the_guards_together_in_a_very_narrow_doorway last:that_doorway
 !love+18 stop mood:flustered
 : @hide.3
 .
@@ -917,3 +928,7 @@ own food = Hot potatoes in your coat pockets. You keep your hands warm all the w
 own fear = Being the last one awake.
 own laugh = Geese. They're so angry, and nobody's told them that they're geese.
 own today = Long. Somebody shouted at me about a hat.
+own last = I've been thinking about {last}. I can't seem to put it down.
+own limit = Easy, now. This isn't that sort of story. A kiss is quite enough trouble for me.
+own lost = Sorry, say that again? The wind took the last bit.
+own limit.young = No, not that sort of story. Tell me something else.

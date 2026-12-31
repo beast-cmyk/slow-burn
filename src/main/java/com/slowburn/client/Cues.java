@@ -25,6 +25,9 @@ public final class Cues {
             case "met" -> Hud.met();
             case "step" -> Hud.step(t.getInt("dir"), t.getInt("left"), t.getInt("n"), t.getInt("of"));
             case "bond" -> Hud.bond(t.getString("who"), t.getInt("colour"), t.getInt("full"), t.getString("how"));
+            case "ai" -> Ai.answer(t.getInt("id"), t.getString("about"), t.getString("now"));
+            case "thinking" -> Hud.thinks(t.getString("who"), t.getInt("colour"));
+            case "thought" -> Hud.thinks(null, 0);
             case "right" -> Hud.danced(true);
             case "wrong" -> Hud.danced(false);
             case "swell" -> {
@@ -35,7 +38,13 @@ public final class Cues {
             case "tune" -> Tunes.play(t.getString("name"));
             case "fade" -> Hud.fade(t.getString("say"));
             case "diary" -> DiaryScreen.open(t);
+            case "talking" -> {
+                Hud.talking = true;
+                Keys.hint();
+            }
             case "end" -> {
+                Hud.talking = false;
+                Hud.thinks(null, 0);
                 Hud.answers = 0;
                 Hud.met();
                 Tunes.play("off");

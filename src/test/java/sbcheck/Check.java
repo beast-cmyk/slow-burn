@@ -34,13 +34,83 @@ public class Check {
     private record Step(String name, String who, String scene, int love, int time, boolean rain, Wear wear, int pick) {
     }
 
-    private static final Step[] STEPS = { new Step("flirt1", "cass", "flirt.compliment", 0, 3000, false, null, 1), new Step("flirt2", "nadia", "flirt.stare", 40, 3000, false, null, 2) };
+    private static final Step[] STEPS = { new Step("kiss", "mira", "close.first", 300, 3000, false, null, 1), new Step("kiss2", "cass", "close", 700, 11800, false, Wear.RED, 1), new Step("dance", "juno", "date.dance", 700, 12200, false, Wear.TUX, 1),
+            new Step("stars", "isla", "date.stars", 700, 14000, false, null, 1), new Step("rain", "theo", "date.rain", 700, 5000, true, null, 1), new Step("propose", "raf", "propose", 800, 11000, false, null, 1) };
 
     private int t, step = -1, since, shots, lines;
     private boolean asked, over;
 
     public Check() {
         MinecraftForge.EVENT_BUS.addListener(this::tick);
+        try {
+            // somebody who pretends to be an AI
+            var h = com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress("127.0.0.1", 18080), 0);
+            h.createContext("/v1/chat/completions", x -> {
+                String q = new String(x.getRequestBody().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+                var o = com.google.gson.JsonParser.parseString(q).getAsJsonObject();
+                String now = o.getAsJsonArray("messages").get(1).getAsJsonObject().get("content").getAsString();
+                int n = ++this.asks;
+                LOG.info("SBCHECK the AI is asked, {} letters, model {}, key {}: {}", q.length(), o.get("model"), x.getRequestHeaders().getFirst("Authorization"), now.replace("\n", " / "));
+                int code = now.contains("too much") ? 429 : now.contains("wrong key") ? 401 : 200;
+                var m = new com.google.gson.JsonObject();
+                m.addProperty("content", "{\"act\":\"She wipes her hands on her apron.\",\"say\":\"Answer number " + n + ". Lemon, always lemon. What's yours?\",\"mood\":\"shy\",\"love\":6,\"heat\":7,\"remember\":\"the player asked about buns\",\"want\":\"" + (now.contains("hold me") ? "hug" : "nothing") + "\",\"answers\":[\"Lemon too, now.\",\"Whichever one you made.\",\"Why lemon?\"],\"young\":false,\"care\":false}");
+                var c = new com.google.gson.JsonObject();
+                c.add("message", m);
+                var l = new com.google.gson.JsonArray();
+                l.add(c);
+                var a = new com.google.gson.JsonObject();
+                a.add("choices", l);
+                byte[] b = (code == 200 ? a.toString() : "{\"error\":{\"message\":\"no\"}}").getBytes(java.nio.charset.StandardCharsets.UTF_8);
+                x.sendResponseHeaders(code, b.length);
+                x.getResponseBody().write(b);
+                x.close();
+            });
+            h.start();
+            java.nio.file.Files.writeString(net.minecraftforge.fml.loading.FMLPaths.CONFIGDIR.get().resolve("slowburn-ai.txt"), "key=not-a-real-key\nmodel=openai/gpt-oss-120b\nurl=http://127.0.0.1:18080/v1\non=true\n");
+        } catch (java.io.IOException e) {
+            LOG.error("SBCHECK no pretend AI", e);
+        }
+    }
+
+    private volatile int asks;
+    private int talk = -1;
+
+    /** Type into the chat, as a person would. */
+    private static void type(Minecraft mc, String s) {
+        mc.setScreen(new net.minecraft.client.gui.screens.ChatScreen(s));
+        mc.screen.keyPressed(257, 0, 0);
+    }
+
+    /** A talk with the baker, who has an AI today. */
+    private void talking(Minecraft mc, MinecraftServer s, ServerPlayer p) {
+        int t = this.talk++;
+        if (t == 0) {
+            s.execute(() -> {
+                s.overworld().setDayTime(24000L + 3000);
+                Person f = Town.find(s.overworld(), Who.MIRA);
+                Bond b = Hearts.of(p).with(Who.MIRA);
+                b.love(150);
+                b.talkDay = 0;
+                b.flags.add("free");
+                p.teleportTo(s.overworld(), f.getX() + 1.3, f.getY(), f.getZ(), 90, 0);
+                Talk.begin(p, f);
+            });
+        }
+        switch (t) {
+            case 160 -> type(mc, "What's your favourite bun?");
+            case 190, 330, 470, 560, 760, 900, 1040 -> shot("ai");
+            case 320 -> s.execute(() -> Talk.pick(p, 3));
+            case 460 -> type(mc, "hold me");
+            case 680 -> type(mc, "i want too much");
+            case 820 -> type(mc, "i have the wrong key");
+            case 960 -> s.execute(() -> Talk.pick(p, 3));
+            case 1060 -> {
+                s.execute(() -> LOG.info("SBCHECK asked {} times, facts {}", this.asks, Hearts.of(p).with(Who.MIRA).facts));
+                s.execute(() -> Talk.leave(p));
+            }
+            default -> {
+            }
+        }
     }
 
     private void shot(String n) {
@@ -80,8 +150,14 @@ public class Check {
             } else if (this.since > 0) {
                 this.since++;
                 if (town.built && this.since > 200) {
-                    LOG.info("SBCHECK town built at {} after {} ticks", town.middle, this.since);
-                    next(s, p);
+                    if (this.talk < 0) {
+                        this.talk = 0;
+                        LOG.info("SBCHECK town built at {} after {} ticks", town.middle, this.since);
+                    }
+                    talking(mc, s, p);
+                    if (this.talk > 1100) {
+                        next(s, p);
+                    }
                 } else if (this.since > 6000) {
                     LOG.error("SBCHECK the town was never built");
                     stop(mc);
@@ -95,8 +171,11 @@ public class Check {
             tour(mc, s, p);
             return;
         }
-        if (this.since % 55 == 20) {
+        if (this.since % 34 == 20) {
             shot(k.name);
+        }
+        if (k.name.equals("dance") && (this.since == 260 || this.since == 420)) {
+            net.minecraft.client.KeyMapping.click(mc.options.keyTogglePerspective.getKey());
         }
         if (this.since % 45 == 0) {
             int n = k.pick;
@@ -191,8 +270,12 @@ public class Check {
             shot("wardrobe");
             int w = Math.min(360, mc.screen.width - 16), h = Math.min(216, mc.screen.height - 16);
             mc.screen.mouseClicked((mc.screen.width - w) / 2.0 + 40, (mc.screen.height - h) / 2.0 + 12, 0);
-        } else if (j == 60) {
+        } else if (j == 54) {
             shot("people");
+            int w = Math.min(360, mc.screen.width - 16), h = Math.min(216, mc.screen.height - 16);
+            mc.screen.mouseClicked((mc.screen.width - w) / 2.0 + 230, (mc.screen.height - h) / 2.0 + 12, 0);
+        } else if (j == 60) {
+            shot("ai-page");
             mc.setScreen(null);
         } else if (j == 62) {
             s.execute(() -> Hearts.of(p).dress(p, Wear.GOLD));

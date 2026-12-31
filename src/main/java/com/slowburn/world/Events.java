@@ -64,6 +64,7 @@ public final class Events {
         Duo.clear();
         Two.clear();
         Days.clear();
+        com.slowburn.love.Mind.clear();
     }
 
     @SubscribeEvent
@@ -82,6 +83,7 @@ public final class Events {
     public static void out(PlayerEvent.PlayerLoggedOutEvent e) {
         if (e.getEntity() instanceof ServerPlayer p) {
             Talk.leave(p);
+            com.slowburn.love.Mind.forget(p);
         }
     }
 

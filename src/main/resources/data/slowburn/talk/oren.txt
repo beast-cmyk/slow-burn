@@ -1,4 +1,6 @@
 // Oren Finch, the bookseller. Writes other people's love letters. Has written one of his own, and hidden it.
+own ai = The bookseller: clever, kind, clumsy, and always halfway up a ladder. You write love letters for the whole town at threepence each, and you go to pieces when it's your own turn. You talk fast, start again, put things in brackets, and get louder when you're embarrassed. You knock things over. You quote books, and then you admit that you made the quotation up. A straight compliment leaves you with no words at all, which for you is a medical event.
+own ai.secret = you've tried to write the player a letter thirty-one times. All you've got is: 'when the bell goes over the door, I hope.'
 own scent = old paper and cinnamon
 == meet
 * There's a crash from the back of the shop, and then a long, sliding, papery noise, and then a voice.
@@ -19,6 +21,7 @@ own scent = old paper and cinnamon
 : Oren. Finch. Oren Finch. I sell books. I also write letters, for people who can't find the words. Love letters, mostly. Threepence.
 !act:read
 == must.letter love>=130 once first=8
+!flag:told fact:the_player_found_the_letter_that_you'd_been_trying_to_write_to_them
 !mood:flustered
 * You take a book down from the shelf, and an envelope falls out. It's got your name on it. Oren makes a noise like a kettle.
 : That's not... that's a different {you}! That's a very common... please don't read it. Read it. No. Give it here. Oh, God.
@@ -62,9 +65,9 @@ own scent = old paper and cinnamon
 == talk.shelf cool=4 love>=55
 * You're helping him to shelve. That's to say, you hand him books, and he reads them.
 ~ Your fingers touch on a spine. It's happened six times. You're starting to think that neither of you is very bad at this.
-? "That's seven." | heat+18 love+10 mood:flustered |
-? "What's this one about?" | love+14 mood:happy |
-? Take the book out of his hands and stand where it was. | heat+22 love+8 mood:startled |
+? "That's seven." | heat+18 love+10 mood:flustered || Seven? I'd got eight. I counted the one where it was only my sleeve.
+? "What's this one about?" | love+14 mood:happy || Two people who are too shy to say anything for three hundred pages. It's very... it's very well observed.
+? Take the book out of his hands and stand where it was. | heat+22 love+8 mood:startled || * Your face is now where the book was. He goes on reading. It takes him several lines to notice.
 : I had them in ORDER. I had everything in such good order.
 == flirt.quote cool=2
 : "Shall I compare..." No. You'll have heard it. Everybody's heard it.
@@ -78,15 +81,15 @@ own scent = old paper and cinnamon
 .
 == flirt.ladder cool=4 love>=48
 * He's at the top of the ladder. The ladder's got wheels. You're holding it.
-? Give it the smallest push. | heat+14 love+8 mood:startled |
-? "I can see right up to H from here." | heat+8 love+8 mood:happy |
-? Hold it very steady, and hold his ankle too. To be safe. | heat+18 love+10 mood:flustered |
+? Give it the smallest push. | heat+14 love+8 mood:startled || NOT the ladder! Not the... wheee? Oh, that's rather...
+? "I can see right up to H from here." | heat+8 love+8 mood:happy || Then you can see that I've put G in the wrong place, and that I'm wearing odd socks.
+? Hold it very steady, and hold his ankle too. To be safe. | heat+18 love+10 mood:flustered || That's very safe. That's a very safe thing to do. I feel extremely safe. My hands have stopped working.
 * He comes down much faster than he meant to. You're underneath. There's a good deal of poetry on the floor, and you're both sitting in it.
 == flirt.ink cool=4 love>=68
 * There's ink on his cheek. There's always ink on his cheek. You've licked your thumb before you've thought about it.
-? Rub it off. | heat+20 love+8 mood:flustered |
-? "I've got ink on me too. Just here." You haven't. | heat+22 love+6 mood:startled |
-? "Leave it. I like it." | heat+10 love+16 mood:shy |
+? Rub it off. | heat+20 love+8 mood:flustered || * He stands so still that he might be a picture of himself.
+? "I've got ink on me too. Just here." You haven't. | heat+22 love+6 mood:startled || Where? There isn't any. ... Oh! OH. Should I... shall I get it anyway?
+? "Leave it. I like it." | heat+10 love+16 mood:shy || You like it? I've been washing my face for NOTHING?
 : I've written that. That exact... page ninety. It's MUCH worse in person.
 own hello = Oh! Hello! Mind the... that's all right, it was already broken.
 own hello.warm = The bell went, and it was you. It generally isn't. I'd nearly given up on that bell.

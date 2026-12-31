@@ -7,6 +7,8 @@ import com.slowburn.person.Wear;
 import com.slowburn.person.Who;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -14,6 +16,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Style;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
@@ -22,6 +25,8 @@ import net.minecraft.util.Mth;
 public class DiaryScreen extends Screen {
     private final CompoundTag t;
     private int tab, who = -1, age;
+    private EditBox key;
+    private final java.util.List<Button> buttons = new java.util.ArrayList<>();
     private final Doll doll = new Doll();
     private final Pose pose = new Pose();
 
@@ -33,6 +38,7 @@ public class DiaryScreen extends Screen {
     static void open(CompoundTag t) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.screen == null || mc.screen instanceof DiaryScreen) {
+            Ai.load();
             DiaryScreen d = new DiaryScreen(t);
             if (mc.screen instanceof DiaryScreen o) {
                 d.tab = o.tab;
@@ -42,6 +48,72 @@ public class DiaryScreen extends Screen {
                 mc.getSoundManager().play(SimpleSoundInstance.forUI(Reg.PAGE.get(), 1));
             }
             mc.setScreen(d);
+        }
+    }
+
+    @Override
+    protected void init() {
+        this.buttons.clear();
+        int x = left() + 14, y = top() + 86, w = w() - 28;
+        this.key = new EditBox(this.font, x, y, w - 62, 16, Component.translatable("slowburn.ai.key"));
+        this.key.setMaxLength(240);
+        this.key.setHint(Component.translatable(Ai.key.isEmpty() ? "slowburn.ai.key" : "slowburn.ai.kept"));
+        // nobody looking over your shoulder needs to see it
+        this.key.setFormatter((s, i) -> FormattedCharSequence.forward("*".repeat(s.length()), Style.EMPTY));
+        addRenderableWidget(this.key);
+        button(x + w - 58, y - 2, 58, "slowburn.ai.paste", b -> this.key.setValue(this.minecraft.keyboardHandler.getClipboard().trim()));
+        button(x, y + 22, 112, "slowburn.ai.save", b -> {
+            if (!this.key.getValue().isBlank()) {
+                Ai.key = this.key.getValue().trim();
+                this.key.setValue("");
+                this.key.setHint(Component.translatable("slowburn.ai.kept"));
+            }
+            Ai.on = true;
+            Ai.save();
+            Ai.test(ok -> {
+            });
+        });
+        button(x + 116, y + 22, 96, "slowburn.ai.page", b -> net.minecraft.Util.getPlatform().openUri("https://console.groq.com/keys"));
+        button(x + 216, y + 22, w - 216, Ai.on ? "slowburn.ai.off" : "slowburn.ai.on", b -> {
+            Ai.on = !Ai.on;
+            Ai.save();
+            Ai.last = Component.translatable(Ai.on ? "slowburn.ai.ison" : "slowburn.ai.isoff").getString();
+            b.setMessage(Component.translatable(Ai.on ? "slowburn.ai.off" : "slowburn.ai.on"));
+        });
+        page();
+    }
+
+    private void button(int x, int y, int w, String text, Button.OnPress does) {
+        Button b = Button.builder(Component.translatable(text), does).bounds(x, y, w, 20).build();
+        this.buttons.add(addRenderableWidget(b));
+    }
+
+    /** Only what belongs to this page can be seen. */
+    private void page() {
+        this.key.visible = this.tab == 2;
+        this.key.setFocused(false);
+        this.buttons.forEach(b -> b.visible = this.tab == 2);
+    }
+
+    private void ai(GuiGraphics g, int x, int y, int w) {
+        int yy = y + 28;
+        for (int i = 1; i <= 2; i++) {
+            for (FormattedCharSequence l : this.font.split(Component.translatable("slowburn.ai." + i), w - 28)) {
+                g.drawString(this.font, l, x + 14, yy, i == 1 ? 0xFF5A2A3A : 0xFF7A5A5A, false);
+                yy += 10;
+            }
+            yy += 3;
+        }
+        String s = Ai.last.isEmpty() ? Component.translatable(Ai.ready() ? "slowburn.ai.ison" : "slowburn.ai.none").getString() : Ai.last;
+        yy = y + 136;
+        for (FormattedCharSequence l : this.font.split(Component.literal(s), w - 28)) {
+            g.drawString(this.font, l, x + 14, yy, Ai.fine ? 0xFF2F7A4A : 0xFF9A2F4A, false);
+            yy += 10;
+        }
+        yy += 4;
+        for (FormattedCharSequence l : this.font.split(Component.translatable("slowburn.ai.4"), w - 28)) {
+            g.drawString(this.font, l, x + 14, yy, 0xFF9A8A88, false);
+            yy += 10;
         }
     }
 
@@ -83,7 +155,7 @@ public class DiaryScreen extends Screen {
         g.fill(x - 3, y - 3, x + w + 3, y + h + 3, 0xFF3A1E2A);
         g.fill(x, y, x + w, y + h, 0xFFF6E9D8);
         g.fill(x, y, x + w, y + 20, 0xFFE9CFC0);
-        for (int i = 0; i < 2; i++) {
+        for (int i = 0; i < 3; i++) {
             boolean on = this.tab == i;
             int tx = x + 8 + i * 92;
             g.fill(tx, y + 3, tx + 86, y + 20, on ? 0xFFF6E9D8 : 0xFFD9B8AC);
@@ -95,8 +167,10 @@ public class DiaryScreen extends Screen {
             } else {
                 everyone(g, mx, my, pt);
             }
-        } else {
+        } else if (this.tab == 1) {
             wardrobe(g, mx, my, pt);
+        } else {
+            ai(g, x, y, w);
         }
         super.render(g, mx, my, pt);
     }
@@ -204,7 +278,7 @@ public class DiaryScreen extends Screen {
         int id = this.minecraft.player.getId();
         Wear had = You.of(id);
         You.wears(id, k);
-        You.draw(this.minecraft.player, this.doll, this.pose, g.pose(), g.bufferSource(), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 0, 0, 0, false);
+        You.draw(this.minecraft.player, this.doll, this.pose, g.pose(), g.bufferSource(), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 0, 0, 0, false, true);
         You.wears(id, had);
         finish(g);
     }
@@ -230,10 +304,11 @@ public class DiaryScreen extends Screen {
 
     @Override
     public boolean mouseClicked(double mx, double my, int b) {
-        for (int i = 0; i < 2; i++) {
+        for (int i = 0; i < 3; i++) {
             if (in(new int[] { left() + 8 + i * 92, top() + 3, 86, 17 }, mx, my)) {
                 this.tab = i;
                 this.who = -1;
+                page();
                 click();
                 return true;
             }
@@ -251,7 +326,7 @@ public class DiaryScreen extends Screen {
                     return true;
                 }
             }
-        } else {
+        } else if (this.tab == 1) {
             for (int i = 0; i <= Wear.FOR_YOU.length; i++) {
                 if (in(card(i, 7, 2), mx, my)) {
                     int w = i == 0 ? -1 : Wear.FOR_YOU[i - 1].ordinal();
@@ -271,7 +346,7 @@ public class DiaryScreen extends Screen {
 
     @Override
     public boolean keyPressed(int k, int scan, int mods) {
-        if (Keys.DIARY.matches(k, scan)) {
+        if (Keys.DIARY.matches(k, scan) && !this.key.isFocused()) {
             onClose();
             return true;
         }
