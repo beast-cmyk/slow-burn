@@ -331,6 +331,7 @@ String does = now.contains("says to you: \"hold me") ? "hug" : now.contains("say
                 b.love = 500;
                 b.state = Bond.State.CRUSH;
                 net.minecraft.world.phys.Vec3 v = town.at("square", null);
+                com.slowburn.Conf.EVERY.set(0.5);
                 if (far) {
                     for (Who o : Who.values()) {
                         Hearts.of(p).with(o).talkDay = o == Who.ISLA ? 45 : -1;
@@ -338,7 +339,7 @@ String does = now.contains("says to you: \"hold me") ? "hug" : now.contains("say
                     v = town.at("plaza", null);
                     p.teleportTo(s.overworld(), v.x, v.y, v.z + 3, 180, 0);
                 } else {
-                    p.teleportTo(s.overworld(), v.x, v.y, v.z + 4, 0, 0);
+                    p.teleportTo(s.overworld(), v.x, v.y, v.z + 4, 180, 0);
                     f.moveTo(v.x - 9, v.y, v.z - 6, 0, 0);
                     f.visit(p);
                 }
@@ -346,15 +347,17 @@ String does = now.contains("says to you: \"hold me") ? "hug" : now.contains("say
             });
         } else if (j > 170 && j < 9000 && j % 20 == 0) {
             s.execute(() -> {
-                if (Talk.of(p) != null && !this.visited) {
+                if (Talk.of(p) != null && !this.visited && (j < 1100 || j > 1200)) {
                     this.visited = true;
-                    LOG.info("SBCHECK somebody has come after {} ticks", j - (j > 1170 ? 1170 : 170));
+                    LOG.info("SBCHECK {} has come after {} ticks", s.overworld().getEntitiesOfClass(Person.class, p.getBoundingBox().inflate(4)).stream().map(o -> o.who().first()).toList(), j - (j > 1170 ? 1170 : 170));
                 }
             });
             if (j == 1160 || this.visited && j % 100 == 0) {
                 shot("visit");
             }
             if (j == 1160) {
+                s.execute(() -> Talk.leave(p));
+            } else if (j == 1180) {
                 this.visited = false;
             } else if (j > 1300 && this.visited && ++this.after > 25 || j > 8900) {
                 LOG.info("SBCHECK finished");

@@ -153,7 +153,7 @@ public final class Days {
         for (int i = 0; i < 24; i++) {
             double a = p.getRandom().nextDouble() * Math.PI * 2, d = 14 + p.getRandom().nextInt(12);
             int x = (int) Math.floor(p.getX() + Math.cos(a) * d), z = (int) Math.floor(p.getZ() + Math.sin(a) * d);
-            net.minecraft.core.BlockPos g = level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new net.minecraft.core.BlockPos(x, 0, z));
+            net.minecraft.core.BlockPos g = new net.minecraft.core.BlockPos(x, level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
             net.minecraft.world.phys.Vec3 at = net.minecraft.world.phys.Vec3.atBottomCenterOf(g);
             if (Math.abs(at.y - p.getY()) > 4 || !level.getFluidState(g.below()).isEmpty() || !level.getBlockState(g).getCollisionShape(level, g).isEmpty()) {
                 continue;

@@ -285,21 +285,31 @@ public class Person extends PathfinderMob {
             }
         } else if (this.visits && d < 9) {
             // not while they're running, or fighting for their life
-            face(p.position());
             if (p.position().distanceToSqr(this.stood) > 0.6 || p.hurtTime > 0 || p.isUsingItem() || p.containerMenu != p.inventoryMenu) {
                 this.stood = p.position();
                 this.calm = 0;
             }
-            if (++this.calm > 22) {
+            // and where they can be seen, if there's a way round
+            boolean seen = this.position().subtract(p.position()).multiply(1, 0, 1).normalize().dot(p.getLookAngle().multiply(1, 0, 1).normalize()) > 0.45;
+            if (++this.calm > (seen ? 22 : 110)) {
                 this.seeks = null;
                 this.getNavigation().stop();
                 Talk.comes(p, this);
                 return;
             }
-            if (d < 5) {
+            if (d < 6 && (seen || this.calm > 90)) {
                 this.getNavigation().stop();
+                face(p.position());
                 return;
             }
+            if (this.tickCount % 8 == 0) {
+                Vec3 front = p.position().add(p.getLookAngle().multiply(1, 0, 1).normalize().scale(2.1));
+                boolean room = level.noCollision(null, new net.minecraft.world.phys.AABB(front.x - 0.3, front.y + 0.1, front.z - 0.3, front.x + 0.3, front.y + 1.7, front.z + 0.3));
+                if (!room || !this.getNavigation().moveTo(front.x, front.y, front.z, 0.8)) {
+                    this.getNavigation().moveTo(p, 0.8);
+                }
+            }
+            return;
         } else if (d < 7) {
             this.seeks = null;
             this.getNavigation().stop();
