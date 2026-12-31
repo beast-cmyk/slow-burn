@@ -317,7 +317,7 @@ public final class Stage {
             double w = Mth.clamp((0.30 - my_.distanceTo(your_)) / 0.24, 0, 1);
             w = w * w * (3 - 2 * w);
             Vec3 on = ahead.subtract(turn(you.head.transformDirection(new Vector3f(0, 0, 1)).normalize(), your)).normalize(), over = up.subtract(on.scale(up.dot(on))).normalize();
-            Vec3 near_ = my_.add(your_).scale(0.5).subtract(on.scale(0.108 + 0.009 * Mth.sin(s.age * 0.17f))).add(over.scale(0.058)), eyes = world(s, you.point(you.head, 0, 2.8f, 3.6f), theirs, your);
+            Vec3 near_ = my_.add(your_).scale(0.5).subtract(on.scale(0.108 + 0.009 * Mth.sin(s.age * 0.17f))).add(over.scale(0.058)), eyes = world(s, you.point(you.head, 0, 2.5f, 3.6f), theirs, your);
             at = at.add(near_.subtract(at).scale(w));
             to = face.add(eyes.subtract(face).scale(w)).subtract(at).normalize();
             return new Sight(at, to, up);
@@ -394,7 +394,7 @@ public final class Stage {
         closed = lid > 0.72f ? closed + 1 : 0;
         if (closed > 4) {
             int n = closed % 120;
-            want = kiss ? closed < 18 || n > 104 ? 1 : 0.28f : n > 100 ? 0.9f : 0.2f;
+            want = kiss ? closed < 11 || n > 111 ? 1 : 0.04f : n > 100 ? 0.9f : 0.2f;
         } else if (lid > 0.28f && lid <= 0.72f) {
             want = 0.1f;
         }
