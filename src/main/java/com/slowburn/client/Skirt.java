@@ -74,6 +74,8 @@ public final class Skirt {
                 nor[0] = uy * vz - uz * vy;
                 nor[1] = uz * vx - ux * vz;
                 nor[2] = ux * vy - uy * vx;
+                // so that it's no brighter than what it's sewn to
+                nor[1] *= 0.3f;
                 float l = Mth.sqrt(nor[0] * nor[0] + nor[1] * nor[1] + nor[2] * nor[2]) + 1.0E-6f;
                 nor[0] /= l;
                 nor[1] /= l;

@@ -21,7 +21,7 @@ own needs = free
 ~ There's a thin gold ring on hers. You noticed it. You wish you hadn't.
 : First one's free. After that you've got to talk to me.
 !give:minecraft:bread
-== must.ring love>=230 once first=8
+== must.ring love>=90 once first=8
 !mood:sad
 * The shop's shut. She's sitting on the counter with her shoes off, turning the ring round and round.
 : His name's Edmund. He's in the city. He writes to me about curtains.
@@ -46,7 +46,7 @@ own needs = free
 # show
 : You'd have to be here at four in the morning. ... I heard it as I said it.
 .
-== talk.oven love>=60 once first=3
+== talk.oven love>=30 once first=3
 * She hands you a tray without asking. You seem to work here now.
 : My mother ran this place with one eye. The other one she kept on me.
 ? "What would she have thought of me?" | heat+5 love+10 | me
@@ -57,7 +57,7 @@ own needs = free
 # me
 : She'd have fed you until you couldn't stand and then asked what you were for.
 .
-== talk.cake cool=5 love>=120
+== talk.cake cool=5 love>=60
 : Taste this. No, shut your eyes. Honestly, just trust me for once.
 ~ A spoon. Honey, and something sharp, and her hand under your chin so that you don't spill.
 ? "Again." | heat+14 love+8 mood:flustered |
@@ -75,13 +75,13 @@ own needs = free
 ? "It suited you." | heat+8 love+6 mood:shy |
 ? Blow it off your thumb at her. | heat+6 love+8 mood:happy |
 : I've got hot trays in here and you're being distracting on purpose.
-== flirt.buns cool=3 love>=100
+== flirt.buns cool=3 love>=40
 : You've come in here four times {day} and you've bought one bun.
 ? "It's a very good bun." | love+6 mood:smirk |
 ? "I didn't come for the bun." | heat+14 love+8 mood:flustered |
 ? "Five. You missed one." | heat+10 love+8 mood:shy |
 * A tray of something is quietly starting to smoke behind her. Neither of you goes.
-== flirt.apron cool=4 love>=200 heat>=15
+== flirt.apron cool=4 love>=80 heat>=15
 * She turns her back to you and holds out the strings of her apron.
 : Be useful.
 ~ It's a simple bow. Your fingers have forgotten how bows go.
@@ -124,3 +124,13 @@ own letter.morning.1 = Gone to the ovens. It was blue again this morning. I near
 own letter.ex = {you},\n\nI made the lemon one this morning, and I'd put it on the counter before I remembered.\n\nNobody bought it.||I'm not angry any more. I just thought you'd want to know that it still comes out right.
 own letter.crush = Dear {you},\n\nI've got a lot of bread here and nobody to talk to about it.||That's a lie. I've got plenty of people. They aren't you.\n\nM.
 own note.0 = Mira runs the bakery. Loud, warm, floury. She wears a ring, and nobody seems to want to talk about it.
+own fl.compliment = Oh, get on with you. No, don't. Say it again, and I'll pretend I'm not listening.
+own fl.stare = If you're looking for flour, it's on all of me.
+own fl.whisper = That's gone right down to my toes, that has.
+own fl.dare = I dare you to carry this tray through the square and shout 'hot buns'.
+own fl.miss = I made too much. I always make too much on the days you don't come in.
+own fl.lean = My knees have gone. I need my knees, {you}.
+own food = The end of the loaf, still warm, with too much butter. I've hit people for it.
+own fear = That one day I'll get up at four and there'll be nobody left who wants any.
+own laugh = Dev trying to hold a teacup.
+own today = I dropped nine eggs. In a row. I was thinking.

@@ -26,10 +26,10 @@ public class Bond {
 
     public void love(int by) {
         this.love = Mth.clamp(this.love + by, 0, 1000);
-        if (this.state == State.STRANGER && this.love >= 90) {
+        if (this.state == State.STRANGER && this.love >= 60) {
             this.state = State.FRIEND;
         }
-        if (this.state == State.FRIEND && this.love >= 300) {
+        if (this.state == State.FRIEND && this.love >= 180) {
             this.state = State.CRUSH;
         }
     }

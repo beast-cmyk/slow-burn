@@ -19,7 +19,7 @@ own scent = leather and somebody else's cologne
 : Oh, I like you. That's going to be inconvenient.
 # on
 : Rafael. If anybody asks, I'm in... imports.
-== must.brooch love>=230 once first=8
+== must.brooch love>=130 once first=8
 !mood:shy
 * No leaning, this time. He's standing up straight, and he looks as if he were wearing another man's shoes.
 : Your great-aunt had a brooch. Blue stones. It went missing eleven years ago.
@@ -50,7 +50,7 @@ own scent = leather and somebody else's cologne
 # quiet
 : No. // * He has to clear his throat. // Usually there's a dog.
 .
-== talk.name love>=90 once first=3
+== talk.name love>=45 once first=3
 : Do you want to know something? I've had nine names. Rafael's the only one I didn't choose.
 ? "I like that one." | love+14 heat+4 mood:shy | like
 ? "What were the others?" | love+10 mood:happy | others
@@ -60,7 +60,7 @@ own scent = leather and somebody else's cologne
 # others
 : I was a bishop once, for an afternoon. I was extremely good. I'd have had to stay on for the wedding.
 .
-== talk.card cool=4 love>=100
+== talk.card cool=4 love>=50
 : Pick a card. Don't show me.
 ? The queen of hearts. | heat+8 love+8 mood:smirk | q
 ? The two of clubs. | love+8 mood:happy | q
@@ -78,13 +78,13 @@ own scent = leather and somebody else's cologne
 ? "You carried Mrs Pell's shopping up the hill. I saw you." | heat+8 love+14 mood:startled |
 ? "What would you steal from me?" | heat+18 love+6 mood:flustered |
 * The smile's still there, but he's forgotten what he was using it for.
-== flirt.ring cool=3 love>=100
+== flirt.ring cool=3 love>=40
 * Your ring's gone. It's on his little finger. You didn't feel a thing.
 ? "Give that back." Hold out your hand, palm up. | heat+14 love+6 mood:smirk |
 ? Take his hand, and slide it off yourself, slowly. | heat+20 love+6 mood:flustered |
 ? "Check your pockets." You've got his watch. | heat+16 love+16 mood:startled |
 : I'd like it on record that nobody's ever done that to me before.
-== flirt.window cool=5 love>=200
+== flirt.window cool=5 love>=80
 * A tap at the glass. He's on your roof. It's a perfectly ordinary Tuesday.
 : Your front door was right there, but I've got a reputation.
 ? "Come in before you break your neck." | heat+12 love+10 mood:warm |
@@ -140,3 +140,13 @@ own letter.ex = {you},\n\nI came by last night. I didn't come in. Your window wa
 own letter.crush = {you},\n\nI have something of yours. I won't say what. You'll have to come and look for it.||It's a button. I've had it for weeks.\n\nR.
 own note.0 = Rafael gave you back a purse you hadn't dropped. Count your spoons. He's got a very nice smile. Count them twice.
 own note.1 = You've caught Rafael doing three good deeds. He's begged you not to tell anyone.
+own fl.compliment = Stop it. I'm the one who says those. I don't know what to do on this side of it.
+own fl.stare = You're either going to rob me or kiss me. I've got good instincts. They're no help at all.
+own fl.whisper = I've had a knife at my throat that did less to me than that.
+own fl.dare = I dare you to steal that hat. I'll give it back. I always give it back, now.
+own fl.miss = I came past your window. Twice. By the street! Like a respectable man!
+own fl.lean = There are three ways out of this corner, and I've just forgotten all of them.
+own food = Stew. From a windowsill. You wouldn't understand. Perhaps you would.
+own fear = That one day somebody will look at me and see just what I was.
+own laugh = Guard dogs. They always end up on my lap.
+own today = I helped a woman find her ring. I hadn't even taken it. I'm losing my edge.

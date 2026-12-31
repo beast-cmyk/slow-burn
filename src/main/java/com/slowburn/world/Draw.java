@@ -773,7 +773,6 @@ final class Draw {
         box(-3, 1, -3, 3, 1, 3, Blocks.AIR);
         tree(-3, -2, 6, Blocks.CHERRY_LOG, Blocks.CHERRY_LEAVES, 4);
         bench(-1, 1, -1, Direction.NORTH, 3);
-        put(3, 1, -1, Blocks.LANTERN);
         for (int i = 0; i < 26; i++) {
             int x = this.r.nextInt(9) - 4, z = this.r.nextInt(9) - 4;
             if (x * x + z * z < 9 && !(x >= -1 && x <= 1 && z <= 1)) {
@@ -819,7 +818,7 @@ final class Draw {
         spot("garden", 35, 1, 6, -90);
         spot("altar", 40, 1, 6, -90);
         for (int i = 0; i < 9; i++) {
-            spot("guest." + i, 31 + i / 2 * 2, 1, i % 2 == 0 ? 4 : 8, -90);
+            spot("guest." + i, 30 + i / 2 * 2, 1, i % 2 == 0 ? 4 : 8, -90);
         }
         spot("umbrella", 26, 1, 10, 0);
     }

@@ -18,7 +18,7 @@ own scent = clean linen and rosemary
 # on
 : Dr Winter. Isla, if you must. Most people mustn't.
 !act:write
-== must.night love>=230 once first=8
+== must.night love>=130 once first=8
 !mood:sleepy
 * It's past midnight, and the clinic lamp is still lit. She's sitting on the floor with her back against the cupboard and her hair coming down.
 : Dev's little nephew. A fever. He's all right. He'll be all right. I held his hand for nine hours, and now I can't seem to get up.
@@ -46,7 +46,7 @@ own scent = clean linen and rosemary
 # nothing
 : Thank you. I know where you live, naturally, if it ever gets about.
 .
-== talk.city love>=90 once first=3
+== talk.city love>=45 once first=3
 : I ran a ward with sixty beds. I knew everyone's chart, and I didn't know anybody's name.
 ? "And here?" | trust+8 love+10 | here
 ? "What's my name?" | heat+10 love+12 mood:shy | name
@@ -56,7 +56,7 @@ own scent = clean linen and rosemary
 # name
 * She says it. Just that, just once, as if she'd been keeping it somewhere clean.
 .
-== talk.tea cool=5 love>=120
+== talk.tea cool=5 love>=60
 * She makes tea the way other people defuse bombs.
 : You're not sleeping. You've rubbed your left eye twice. Drink that.
 ? "Is that your professional opinion?" | love+8 mood:warm | pro
@@ -74,12 +74,12 @@ own scent = clean linen and rosemary
 ? "You're the doctor." | heat+8 love+6 mood:smirk |
 ? Turn your hand over and take hers. "What's yours?" | heat+18 love+8 mood:startled |
 : That's... it isn't... one can't count one's own. It's bad practice.
-== flirt.glasses cool=3 love>=90
+== flirt.glasses cool=3 love>=36
 ? "You don't need those spectacles, do you?" | heat+8 love+10 mood:startled |
 ? Take them off her, carefully. | heat+18 love+6 mood:flustered |
 * She blinks at you. Without them she looks as if somebody had left a door open.
 : They make people listen. And they give me something to look over. I find that I'm... less good at looking straight at you.
-== flirt.bandage cool=4 love>=170
+== flirt.bandage cool=4 love>=68
 * You've cut your finger. It's a very small cut. She's been bandaging it for a quarter of an hour.
 ? "Will I live?" | heat+8 love+8 mood:smirk |
 ? "You could have finished that ages ago." | heat+16 love+8 mood:flustered |
@@ -138,3 +138,13 @@ own letter.ex = {you},\n\nI've reviewed the case. I made errors. So did you. I'd
 own letter.crush = Dear {you},\n\nYour check-up is overdue.||You've not got one. I invented it. Please come anyway.\n\nI. Winter
 own note.0 = Dr Winter took your pulse and called it interesting. She doesn't need those spectacles.
 own note.2 = Isla overfilled a teacup today because of something you said. She'd like it kept off the record.
+own fl.compliment = I'm told that one says 'thank you'. I've no idea what one says after that.
+own fl.stare = If that's a rash, I'd prefer to know.
+own fl.whisper = That's a perfectly ordinary neck. It's never done THAT before.
+own fl.dare = I dare you to sit completely still for a minute while I look at you. Medically.
+own fl.miss = I made two cups. I live alone. I drank both of them, so as not to have to think about it.
+own fl.lean = I find I've lost count of something. I wasn't aware that I was counting.
+own food = A boiled egg, in total silence.
+own fear = The knock at three in the morning. And the night when there isn't one, and there should have been.
+own laugh = Page forty-one. He fights a crocodile with a hat.
+own today = Eleven patients. Ten were perfectly well. They only wanted somebody to ask.

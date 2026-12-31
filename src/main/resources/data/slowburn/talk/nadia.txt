@@ -18,7 +18,7 @@ own scent = steel polish and jasmine
 # on
 : Captain Rahimi. If you're robbed, shout. If you're lonely, there's a tavern.
 ~ She's halfway down the pier before you remember that you're allowed to breathe.
-== must.storm love>=220 once first=8
+== must.storm love>=130 once first=8
 !mood:startled
 * Thunder, a long way out. She's standing with her back against the watch-house wall. She's got no colour in her face at all.
 : It's nothing. Go home. That's an order.
@@ -50,7 +50,7 @@ own scent = steel polish and jasmine
 * You're on your back in the sand. So's she. You're fairly sure that was luck. She's looking at you as if it wasn't.
 : Again.
 .
-== talk.night love>=80 once first=3
+== talk.night love>=40 once first=3
 : I know this town by its lamps. Mira's is on at four. Isla's never goes out. Yours goes off at eleven, and then it comes on again at one.
 ? "I don't sleep well." | trust+10 love+12 mood:warm | sleep
 ? "You've been watching my window, Captain?" | heat+16 love+10 mood:flustered | watch
@@ -60,7 +60,7 @@ own scent = steel polish and jasmine
 # watch
 : It's on my ROUTE. // * She thinks about it. // It's on my route now.
 .
-== talk.win cool=4 love>=120
+== talk.win cool=4 love>=60
 : Race you to the pier.
 ? Run. | love+14 heat+8 mood:happy | run
 ? "What do I get if I win?" | heat+18 love+8 mood:smirk | what
@@ -83,14 +83,14 @@ own scent = steel polish and jasmine
 # hair
 * You've seen her face down six smugglers. It takes her two tries to swallow.
 .
-== flirt.stand cool=4 love>=150
+== flirt.stand cool=4 love>=60
 * It's a narrow wall, and she's walking along it with her arms out, and she's talking about shift patterns, and then her boot slips.
 ~ You've caught her. By the waist. She's looking down at you, with her hands on your shoulders, and nobody's ever caught Nadia Rahimi before.
 ? "Got you." | heat+20 love+12 mood:flustered |
 ? Don't put her down yet. | heat+22 love+8 mood:startled |
 ? "Permission to let go, Captain?" | heat+18 love+10 mood:smirk |
 : ... Denied.
-== flirt.letters cool=5 love>=200
+== flirt.letters cool=5 love>=80
 * There's a report on her desk. It's four lines about a stolen boat, and then it's your name, eleven times, in different handwriting.
 ? Put it back. Say nothing. Smile all day. | love+18 heat+12 mood:calm |
 ? "Is this evidence?" | heat+20 love+10 mood:startled |
@@ -153,3 +153,13 @@ own pass.crush = * Nadia salutes you. She looks at her own hand, appalled. // Yo
 own pass.love = * Nadia doesn't break step. She does, however, wink. // Eyes front. That's an order to me.
 own note.0 = Captain Rahimi held a sword to your throat before you'd been introduced. You've had worse mornings.
 own note.4 = You kissed Captain Rahimi. The night watch has been told that if anybody whistles, they'll be painting the lighthouse.
+own fl.compliment = Is that a bribe? It's a very good bribe.
+own fl.stare = State your business. With my face.
+own fl.whisper = I've been trained for ambushes. That wasn't covered.
+own fl.dare = I dare you to get past me. ... You didn't even try. You just stood there. That's cheating.
+own fl.miss = I went round by your street four times. It isn't on the way to anything.
+own fl.lean = Six exits. I counted when I came in. I'm not using any of them.
+own food = Standing up. Whatever it is. With one hand on my sword.
+own fear = Next question. // * There's a rumble, somewhere far out at sea. She takes one step nearer to you.
+own laugh = Recruits, on the first day, trying to salute with the hand that's holding the bucket.
+own today = Two fights, one goat, and Rafael being helpful. I trust the goat.
