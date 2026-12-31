@@ -166,3 +166,10 @@ own needle.1 = Do you know how many of those lights are people who ought to be a
 own wheel.1 = Your pulse is a hundred and ten. I'm not showing off, I've just got hold of your wrist. Mine's worse.
 own aquarium.1 = It's supposed to lower the blood pressure, watching fish. I'll let you know. So far it isn't working at all.
 own cafe.1 = It's my first day off since March. I didn't know what people did. Is it this? Is this what people do? I've been a FOOL.
+
+// when it's them who come to you
+own come = You've got all your weight on your left foot. Have you hurt yourself? No? You just stand like that? It's very... No, it's fine. It's a good way to stand.
+own come.news = Nobody's ill! Not one! I looked at an empty waiting room for an hour, and then I thought: who can I tell?
+own come.warm = I've diagnosed it. The thing where I walk into doors. It only happens when you've just gone by. I thought you ought to be informed.
+own come.love = I had ten minutes between patients. It took me six to find you. That leaves four. Don't say anything, just stand there and be lovely.
+own invite = Doctor's orders: {plan}. To be taken with me. I've written you a prescription. Look, it's even legible.

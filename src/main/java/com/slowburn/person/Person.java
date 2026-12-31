@@ -165,6 +165,24 @@ public class Person extends PathfinderMob {
         this.seeks = p;
         this.seeking = 700;
         this.leaving = 0;
+        this.visits = false;
+    }
+
+    private boolean visits;
+    private Vec3 stood = Vec3.ZERO;
+    private int calm;
+
+    /** Go up to them, only because they'd like to. */
+    public void visit(ServerPlayer p) {
+        after(p);
+        this.seeking = 900;
+        this.visits = true;
+        this.calm = 0;
+        act("", 0);
+    }
+
+    public boolean seeking() {
+        return this.seeks != null;
     }
 
     /** Get away from here, quickly. */
@@ -265,6 +283,33 @@ public class Person extends PathfinderMob {
                 face(p.position());
                 return;
             }
+        } else if (this.visits && d < 9) {
+            // not while they're running, or fighting for their life
+            if (p.position().distanceToSqr(this.stood) > 0.6 || p.hurtTime > 0 || p.isUsingItem() || p.containerMenu != p.inventoryMenu) {
+                this.stood = p.position();
+                this.calm = 0;
+            }
+            // and where they can be seen, if there's a way round
+            boolean seen = this.position().subtract(p.position()).multiply(1, 0, 1).normalize().dot(p.getLookAngle().multiply(1, 0, 1).normalize()) > 0.72;
+            if (++this.calm > (seen ? 22 : 110)) {
+                this.seeks = null;
+                this.getNavigation().stop();
+                Talk.comes(p, this);
+                return;
+            }
+            if (d < 6 && (seen || this.calm > 90)) {
+                this.getNavigation().stop();
+                face(p.position());
+                return;
+            }
+            if (this.tickCount % 8 == 0) {
+                Vec3 front = p.position().add(p.getLookAngle().multiply(1, 0, 1).normalize().scale(2.1));
+                boolean room = level.noCollision(null, new net.minecraft.world.phys.AABB(front.x - 0.3, front.y + 0.1, front.z - 0.3, front.x + 0.3, front.y + 1.7, front.z + 0.3));
+                if (!room || !this.getNavigation().moveTo(front.x, front.y, front.z, 0.8)) {
+                    this.getNavigation().moveTo(p, 0.8);
+                }
+            }
+            return;
         } else if (d < 7) {
             this.seeks = null;
             this.getNavigation().stop();
@@ -272,7 +317,7 @@ public class Person extends PathfinderMob {
             return;
         }
         if (this.tickCount % 8 == 0) {
-            this.getNavigation().moveTo(p, 1.2);
+            this.getNavigation().moveTo(p, this.visits && d < 200 ? 0.85 : 1.2);
         }
     }
 

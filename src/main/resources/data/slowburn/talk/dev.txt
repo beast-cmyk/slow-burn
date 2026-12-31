@@ -171,3 +171,10 @@ own needle.1 = Somebody bent all that steel. Every bit. I keep on wanting to fin
 own wheel.1 = I counted the bolts, on the way up. There's one missing. I wasn't going to say. Hold on to me.
 own aquarium.1 = I'm frightened of tapping on it. I haven't touched anything since we came in. Can I hold on to you? You're not glass.
 own cafe.1 = I've broken the handle. I've broken the handle off the cup. Put your napkin over it. Act as if we're in love.
+
+// when it's them who come to you
+own come = Hello. Sorry. I was being careful not to make you jump. Did I make you jump?
+own come.news = I made a hinge. That's not the news. It doesn't squeak. THAT's the news. I went straight past everybody else to tell you.
+own come.warm = I've dropped a hammer on my foot twice since this morning. Both times I was thinking about you. I thought you should know, in case there's a third.
+own come.love = I've only come for a minute. I've left the forge on. I'll hold your hand for a minute, and then I'll go and see if it's all burnt down.
+own invite = Mira says to just ask. So I'm just asking. Would you like {plan}? With me? You don't have to. I've ironed a shirt.

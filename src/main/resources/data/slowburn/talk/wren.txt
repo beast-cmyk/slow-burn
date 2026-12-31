@@ -174,3 +174,10 @@ own needle.1 = We used to look at this from the other side. All these lights. We
 own wheel.1 = We're nearly level! Hello! She says hello back. She says, who's THAT? I said that you're mine.
 own aquarium.1 = It's just like up there. Except wet. And they've got opinions.
 own cafe.1 = It's hot, and it's got a cloud on it! You drink the cloud FIRST?
+
+// when it's them who come to you
+own come = Hello! I've been practising walking up to people. How was it? Was it too fast?
+own come.news = I found a thing that's called a puddle, and it's got the whole sky in it, and I wanted you to come and check.
+own come.warm = Everybody glows a bit, you know. You do it more when I come closer. I came closer to see. You're doing it.
+own come.love = I could feel where you were. I just walked towards the warm part until it was you.
+own invite = I've heard that when you like somebody you take them somewhere, and then you both look at it. Could we do that? I've chosen {plan}.

@@ -26,6 +26,7 @@ It needs only Forge. Put the jar in your `mods` folder.
 
 * Talk, flirt, bring flowers, and learn what each of them likes. The hearts at the top of the screen show how it's going.
 * Ask them out. Where you can go depends on the hour and the weather: a picnic, the stars, a dance in the square, one umbrella in the rain, a candle on the terrace, the watchtower until sunrise. In the city there's the cinema, the top of the Needle at night, the big wheel, the aquarium, and coffee on the corner.
+* They come to you as well. Once you've met, somebody who likes you may walk up to you with news, a flower or a question, or ask you out themselves. The more they like you, the likelier it is. They wait until you're standing still. Walk away if you're busy; nobody minds.
 * When you step closer, wait until their eyes drop to your mouth, and then press Space. Too soon, and they'll turn their head.
 * After a kiss, you can say that you don't want to do this with anybody else. Later there's a ring (two gold, one diamond on top), a wedding with the whole town, and a home.
 * You can also be jealous, fight, make up, break up, and find a letter under your door.
@@ -79,6 +80,6 @@ Sneak and right-click them with an empty hand. You can hold hands, dance, hug, s
 * `/slowburn find mira` tells you where somebody is.
 * `/slowburn love mira 500` (cheats on) sets how somebody feels, from 0 to 1000.
 
-Settings are in `config/slowburn-common.toml`: how fast people fall for you, how fast they talk, the letter, the city and how busy it is, and whether players can romance each other.
+Settings are in `config/slowburn-common.toml`: how fast people fall for you, how fast they talk, the letter, the city and how busy it is, how often people come up to you (`visits`, `visitsEvery`), and whether players can romance each other.
 
 Everything in it (skins, hair, clothes, movements, writing and music) was made for this mod. Everybody in it is an adult.

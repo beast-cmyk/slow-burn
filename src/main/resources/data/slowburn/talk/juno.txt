@@ -145,3 +145,10 @@ own needle.1 = I sing up here, some nights. To a room full of backs. Tonight I'm
 own wheel.1 = If it never moves again, that's fine. I'll write us a song about it. It'll be short. It'll go: good.
 own aquarium.1 = Listen. No, listen. It hums. The whole place is one long note. Can you feel it? Give me your hand, you can feel it in the glass.
 own cafe.1 = I'm hiding from a man who wants me to sing at a bank. Lean in. Look as if you're saying something terribly private.
+
+// when it's them who come to you
+own come = You. Good. Stand there and look as if we're talking. There's a man over there with a poem.
+own come.news = I've got a new verse, and nobody to try it on. Don't worry, I'm not going to sing it. I only wanted to see if you'd ask.
+own come.warm = I was singing to an empty chair, and I caught myself wondering what it'd look like with you in it. So here I am. Come and ruin a chair.
+own come.love = Honey, I had a whole line ready for when I found you. It's gone. It was something about your eyes. They've gone and eaten it.
+own invite = Nobody's ever taken me anywhere that hadn't got a stage in it. So I'm taking you. I want {plan}, and I want it with you. Say yes before I get shy. I do get shy.

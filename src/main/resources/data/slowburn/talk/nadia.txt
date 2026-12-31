@@ -181,3 +181,10 @@ own needle.1 = Good sight lines. You could hold this with six men. // Or you cou
 own wheel.1 = I could climb down. I've looked. I could carry you. I'd rather that we didn't, though. I'd rather it took them all night.
 own aquarium.1 = It's quiet. I don't trust quiet. I trust you, though. So I'm going to put my back to that door, and look at the fish.
 own cafe.1 = I'm sitting with my back to the window. I never do that. I did it so that I could look at you. Don't make a thing of it.
+
+// when it's them who come to you
+own come = You. Halt. // * She thinks about it. // That came out wrong. I meant hello.
+own come.news = Nothing to report. I've come to report it.
+own come.warm = My patrol goes past here. It didn't use to. I've changed the patrol.
+own come.love = I've handed over the watch for a quarter of an hour. First time in nine years. Don't waste it by looking at me like that. No. Do waste it.
+own invite = I've got somewhere in mind: {plan}. Good light, two ways out, no smugglers. I'm asking. That's me, asking.
