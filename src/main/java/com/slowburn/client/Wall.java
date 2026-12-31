@@ -35,15 +35,25 @@ public final class Wall {
 
     // ------------------------------------------------------------------ a kiss that you can feel
 
-    /** In a slow one: when it first lands, how long it is from one time to the next, and when your eyes are shut. */
-    static final int FIRST = 130, EACH = 72, DARK = 338, OPEN = 556;
+    /**
+     * A slow one goes at the speed of somebody who's breathing quietly: anybody who's near enough falls in with that after a while, without
+     * thinking about it. It lands as they breathe out, so that it's your own warm breath that goes over your own lips just then.
+     * When it first lands, how long a breath is, when they breathe in again, and when your eyes are shut.
+     */
+    static final int FIRST = 170, EACH = 80, AGAIN = 50, DARK = 396, OPEN = 640;
+
+    /** How far up a chest is, from 0 to 1. */
+    static float chest(float t) {
+        float u = ((t - FIRST) % EACH + EACH) % EACH;
+        return u < AGAIN ? 0.5f + 0.5f * Mth.cos(Mth.PI * u / AGAIN) : 0.5f - 0.5f * Mth.cos(Mth.PI * (u - AGAIN) / (EACH - AGAIN));
+    }
 
     /** How much their lips press on yours: it comes up in half a second, stays for a second and a half, and goes away as slowly as it came. */
     static float press(float t) {
         if (t < FIRST || t > OPEN) {
             return 0;
         }
-        float u = (t - FIRST) % EACH, k = Mth.clamp(Math.min(u / 12, (56 - u) / 20), 0, 1);
+        float u = (t - FIRST) % EACH, k = Mth.clamp(Math.min(u / 11, (58 - u) / 18), 0, 1);
         return k * k * (3 - 2 * k);
     }
 
@@ -78,11 +88,11 @@ public final class Wall {
         } else if (k > 0.6f && s.age % 24 == 0) {
             beat(0.3f + 0.3f * k, 0.2f + 0.45f * k);
         }
-        if (k < 0.4f && pressed >= 0.4f && breathed > 34) {
+        if (!slow && k < 0.4f && pressed >= 0.4f && breathed > 34) {
             breathed = 0;
             // they've only gone as far as a breath
             side = !side;
-            sound(side ? Reg.NEAR_LEFT.get() : Reg.NEAR_RIGHT.get(), 1, slow ? 0.8f : 0.55f);
+            sound(side ? Reg.NEAR_LEFT.get() : Reg.NEAR_RIGHT.get(), 1, 0.55f);
         }
         pressed = k;
     }
@@ -117,9 +127,14 @@ public final class Wall {
         }
         int t = s.age;
         if (Stage.kiss(s) && !s.name.equals("kiss.forehead")) {
-            if (s.name.equals("kiss.slow") && (t == 36 || t == 92)) {
-                // so near that you can feel it before anything's touched
-                sound(t < 60 ? Reg.NEAR_RIGHT.get() : Reg.NEAR_LEFT.get(), 0.96f, 0.9f);
+            if (s.name.equals("kiss.slow") && t > 4) {
+                int u = ((t - FIRST) % EACH + EACH) % EACH;
+                if (u == 0) {
+                    // on one of your cheeks, and after they've turned their head, on the other
+                    sound(t < FIRST + 2 * EACH ? Reg.NEAR_RIGHT.get() : Reg.NEAR_LEFT.get(), 0.94f, 0.95f);
+                } else if (u == AGAIN && t < OPEN) {
+                    sound(Reg.NEAR_IN.get(), 1, 0.8f);
+                }
             }
             kissed(s);
         } else if (s.name.equals("hug.held")) {

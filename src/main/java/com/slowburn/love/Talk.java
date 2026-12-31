@@ -1162,7 +1162,7 @@ public final class Talk {
         ask(l);
     }
 
-    private static final String[] GAZE = { "You don't look away. Neither does {who}, and the colour climbs slowly up {their} neck.", "Your pulse is in your ears, your wrists, your mouth.", "It's unbearable, and you'd give anything for it not to stop." };
+    private static final String[] GAZE = { "You don't look away. Neither does {who}, and the colour climbs slowly up {their} neck.", "You can hear your own pulse. Your mouth's gone dry.", "You can feel {their} breath on your lips. Neither of you looks away." };
 
     /** Lips have met. */
     private void begun() {
@@ -1218,7 +1218,7 @@ public final class Talk {
             case "fight" -> 275;
             case "dip" -> 274;
             case "goodnight" -> 170;
-            case "slow" -> 644;
+            case "slow" -> 724;
             default -> 110;
         };
     }

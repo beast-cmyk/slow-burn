@@ -113,7 +113,7 @@
 ? "What almost happened?" | heat+4 love-4 mood:smirk || * {They} looks at you for a long second. // You know perfectly well what almost happened. You were there. You were very there.
 ~ The air between you has a shape now. It's about the size of one step.
 !unflag:almost
-== must.wall wall kisses>=1 love>=60 !flag:wall !state=ex hurt<40 often first=8
+== must.wall wall kisses>=1 love>=60 !flag:wall !state=ex hurt<40 often first=3
 !clip:look mood:shy tune:tender wait:30
 * {who} stops in the middle of a breath and looks at you. Not at your face. A little further in, as if there were somebody standing behind your eyes.
 : @wall.1
@@ -363,7 +363,7 @@
 : @close.first
 !near:
 # kissed
-~ So that's what all the fuss is about.
+~ Your mouth's still warm. Neither of you has stepped back.
 : @after.first
 !mood:love hearts wait:20
 * It takes both of you a while to remember where you were.
@@ -375,7 +375,7 @@
 !tune:off
 .
 == close
-* You close the distance. It isn't far. It never feels as if it's far enough.
+* You take a step, and {who} doesn't step back. Your sleeves are touching.
 !tune:tender
 : @close
 !near:
@@ -393,12 +393,12 @@
 : @after.rain
 !love+10
 == after.fight often
-* You're both breathing as if you'd run here.
+* You're both breathing hard.
 : @after.fight
 !love+15 sorry
 == after.deep often
 !clip:forehead wait:50
-~ Your forehead against {theirs}. Your heart is going like something let out of a cage, and so is the other one.
+~ Your forehead's against {theirs}. You can feel {their} breath on your face, and your own heart, going hard.
 : @after.deep
 !love+10
 == after.goodnight often

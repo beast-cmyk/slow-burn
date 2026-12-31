@@ -102,5 +102,13 @@
     "stream": false
    }
   ]
+ },
+ "near_in": {
+  "sounds": [
+   {
+    "name": "slowburn:near_in",
+    "stream": false
+   }
+  ]
  }
 }

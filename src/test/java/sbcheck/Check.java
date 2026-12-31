@@ -174,9 +174,9 @@ public class Check {
         if (this.scene.equals("kiss.slow")) {
             // somebody's hand on a touchpad
             int a = this.aged;
-            float up = a >= 150 && a < 158 ? 3 : a >= 232 && a < 240 ? -3.5f : a >= 256 && a < 264 ? 3 : a >= 372 && a < 382 ? 3 : a >= 440 && a < 450 ? 4 : 0;
+            float up = a >= 190 && a < 198 ? 3 : a >= 268 && a < 276 ? -3.5f : a >= 294 && a < 302 ? 3 : a >= 420 && a < 430 ? 3 : a >= 500 && a < 510 ? 4 : 0;
             mc.player.setXRot(mc.player.getXRot() - up);
-            mc.player.setYRot(mc.player.getYRot() + (a >= 290 && a < 300 ? 4 : 0));
+            mc.player.setYRot(mc.player.getYRot() + (a >= 345 && a < 355 ? 4 : 0));
         }
         if (this.since % 60 == 10) {
             shot(k.name);
