@@ -113,7 +113,7 @@ public final class Gossip {
                 }
             }
         }
-        if (kiss && r == null && Town.of(level).near(p.position(), "square", 90) && !Town.of(level).near(p.position(), "cottage", 9) && p.getRandom().nextInt(100) < 45) {
+        if (kiss && r == null && Town.of(level).near(p.position(), "square", 90) && level.canSeeSky(p.blockPosition()) && !Town.of(level).near(p.position(), "cottage", 9) && p.getRandom().nextInt(100) < 45) {
             // there's always a window
             h.rumours.add(new Rumour(with.who(), today, how, 0));
             Talk.say(p, Component.translatable("slowburn.window").withStyle(Talk.style(Talk.GREY, true)));

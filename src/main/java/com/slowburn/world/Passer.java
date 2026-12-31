@@ -92,6 +92,13 @@ public class Passer extends Mob {
             this.discard();
             return;
         }
+        Vec3 m = Vec3.atLowerCornerOf(Town.of(level).middle);
+        // not in anybody's lap
+        Player by = level.getNearestPlayer(this, 0.85);
+        if (by != null && !by.isSpectator() && !Duo.busy(by)) {
+            double ax = getX() - by.getX(), az = getZ() - by.getZ(), l = Math.sqrt(ax * ax + az * az);
+            setPos(getX() + (l < 0.01 ? 0.1 : ax / l * 0.1), m.y + 1, getZ() + (l < 0.01 ? 0 : az / l * 0.1));
+        }
         if (this.stareFor > 0) {
             if (--this.stareFor == 0) {
                 this.entityData.set(ACT, "");
@@ -103,7 +110,6 @@ public class Passer extends Mob {
             this.still--;
             return;
         }
-        Vec3 m = Vec3.atLowerCornerOf(Town.of(level).middle);
         double ax = this.to.x - this.from.x, az = this.to.z - this.from.z, l = Math.max(0.01, Math.sqrt(ax * ax + az * az));
         // everybody keeps a little to one side
         double gx = m.x + this.to.x - az / l * this.side, gz = m.z + this.to.z + ax / l * this.side, dx = gx - getX(), dz = gz - getZ(), d = Math.sqrt(dx * dx + dz * dz);

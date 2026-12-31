@@ -5,8 +5,10 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChainBlock;
+import net.minecraft.world.level.block.CandleBlock;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.LightBlock;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -289,7 +291,10 @@ final class City {
                 for (int z = z0; z <= z1; z++) {
                     boolean ex = x == x0 || x == x1, ez = z == z0 || z == z1;
                     if (!ex && !ez) {
-                        if (plate) {
+                        Block window = f == k.floor - 1 && y < y0 + h ? window(x, z, x0, z0, x1, z1, y / k.floor, k.every) : null;
+                        if (window != null) {
+                            this.d.put(x, y, z, window);
+                        } else if (plate) {
                             this.d.put(x, y, z, y == y0 + h ? Blocks.SMOOTH_STONE : Blocks.LIGHT_GRAY_CONCRETE);
                         } else if (f == k.floor - 1 && lit && (x - x0) % 5 == 2 && (z - z0) % 5 == 2) {
                             this.d.put(x, y, z, this.r.nextInt(4) == 0 ? Blocks.OCHRE_FROGLIGHT : Blocks.SEA_LANTERN);
@@ -303,6 +308,32 @@ final class City {
                 }
             }
         }
+    }
+
+    /** Somebody's in, and their lamp's on: what hangs just inside this window, or null. */
+    private static Block window(int x, int z, int x0, int z0, int x1, int z1, int floor, int every) {
+        int side = z == z1 - 1 ? 0 : z == z0 + 1 ? 1 : x == x1 - 1 ? 2 : x == x0 + 1 ? 3 : -1;
+        if (side < 0) {
+            return null;
+        }
+        int along = side < 2 ? x - x0 : z - z0, in = along % every;
+        if (in == 0 || every > 4 && (in == 1 || in == every - 1)) {
+            return null;
+        }
+        int h = (x0 * 31 + z0 * 17 + side * 7919 + floor * 104729 + along / every * 1299709) * 0x5DEECE6D;
+        h ^= h >>> 15;
+        return switch (Math.floorMod(h, 20)) {
+            case 0, 1, 2, 3, 4 -> Blocks.OCHRE_FROGLIGHT;
+            case 5, 6, 7 -> Blocks.SHROOMLIGHT;
+            case 8, 9 -> Blocks.SEA_LANTERN;
+            case 10 -> Blocks.PEARLESCENT_FROGLIGHT;
+            default -> null;
+        };
+    }
+
+    /** Light that comes from nowhere, for rooms that ought to be dim and not black. */
+    private void glow(int x, int y, int z, int much) {
+        this.d.put(x, y, z, Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, much));
     }
 
     /** What's on a roof. */
@@ -482,7 +513,12 @@ final class City {
                 this.d.put(a, y, z0 + 1, e ? Blocks.BLACK_CONCRETE : k);
             }
         }
-        this.d.spot("cinema", x + 9, 4.5f, z - 9, 180);
+        // they never turn all of the lights down
+        for (int a = x + 5; a <= x1 - 5; a += 6) {
+            glow(a, 7, z - 9, 8);
+            glow(a, 5, z - 14, 8);
+        }
+        this.d.spot("cinema", x + 9, 4.5f, z - 9, -90);
     }
 
     private void shops(int x, int z) {
@@ -525,8 +561,8 @@ final class City {
             }
         }
         this.d.spot("arcade", x + 24, 1, z0 + 3, 180);
-        text("PLAY", x1 - 15, 9, z0 + 8, Direction.SOUTH, Blocks.VERDANT_FROGLIGHT, 0);
-        text("SHOP", x + 1, 9, z0 + 8, Direction.SOUTH, Blocks.PEARLESCENT_FROGLIGHT, 0);
+        text("WIN", x1 - 10, 9, z0 + 8, Direction.SOUTH, Blocks.VERDANT_FROGLIGHT, 0);
+        text("SHOP", x, 9, z0 + 8, Direction.SOUTH, Blocks.PEARLESCENT_FROGLIGHT, 0);
         // the café: all windows
         int cz = z - 9;
         for (int y = 1; y <= 5; y++) {
@@ -711,7 +747,7 @@ final class City {
                         continue;
                     }
                     boolean e = q > rad - 1.05;
-                    Block k = !e ? plate ? Blocks.LIGHT_GRAY_CONCRETE : y % 5 == 4 && (a + 10) % 4 == 0 && (b + 10) % 4 == 0 ? Blocks.SEA_LANTERN : Blocks.AIR : Math.abs(Math.abs(u) - Math.abs(v)) < 1.3 ? Blocks.QUARTZ_BLOCK : plate ? Blocks.QUARTZ_BLOCK : Blocks.LIGHT_BLUE_STAINED_GLASS;
+                    Block k = !e ? plate ? Blocks.LIGHT_GRAY_CONCRETE : y % 5 == 4 && q > rad - 2.1 && Math.floorMod((a * 31 + b * 17) / 40 + y * 7 + (a > 0 ? 3 : 0) + (b > 0 ? 5 : 0), 9) < 5 ? y % 3 == 0 ? Blocks.SEA_LANTERN : Blocks.OCHRE_FROGLIGHT : y % 5 == 4 && (a + 10) % 4 == 0 && (b + 10) % 4 == 0 ? Blocks.SEA_LANTERN : Blocks.AIR : Math.abs(Math.abs(u) - Math.abs(v)) < 1.3 ? Blocks.QUARTZ_BLOCK : plate ? Blocks.QUARTZ_BLOCK : Blocks.LIGHT_BLUE_STAINED_GLASS;
                     this.d.put(cx + a, y, cz + b, k);
                 }
             }
@@ -750,10 +786,19 @@ final class City {
         this.d.spot("lift.needle.1.out", cx, TOP + 1, cz + 3, 0);
         for (int[] t : new int[][] { { -6, 2 }, { 6, 2 }, { -4, -5 }, { 4, -5 } }) {
             this.d.table(cx + t[0], TOP + 1, cz + t[1]);
-            this.d.put(cx + t[0], TOP + 3, cz + t[1], Blocks.CANDLE);
-            this.d.put(cx + t[0], TOP + 3, cz + t[1], Blocks.AIR);
             this.d.put(cx + t[0] - 1, TOP + 1, cz + t[1], Draw.stair(Blocks.CRIMSON_STAIRS, Direction.WEST, false));
             this.d.put(cx + t[0] + 1, TOP + 1, cz + t[1], Draw.stair(Blocks.CRIMSON_STAIRS, Direction.EAST, false));
+        }
+        // candles all along the glass, except where somebody will want to stand
+        for (int i = 0; i < 20; i++) {
+            double t = i * Math.PI / 10;
+            int a = (int) Math.round(Math.sin(t) * 8.3), b = (int) Math.round(Math.cos(t) * 8.3);
+            if (b < 5) {
+                this.d.put(cx + a, TOP + 1, cz + b, Blocks.CANDLE.defaultBlockState().setValue(CandleBlock.LIT, true));
+            }
+        }
+        for (int[] l : new int[][] { { 4, 3 }, { -4, 3 }, { 0, 6 }, { 5, -3 }, { -5, -3 }, { 0, -6 } }) {
+            glow(cx + l[0], TOP + 3, cz + l[1], 10);
         }
         for (int[] l : new int[][] { { 5, 5 }, { -5, 5 }, { 5, -5 }, { -5, -5 }, { 0, 7 }, { 0, -7 } }) {
             this.d.put(cx + l[0], TOP + 4, cz + l[1], Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
@@ -851,7 +896,7 @@ final class City {
                 this.d.put(px, py + 5, cz, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
                 this.d.box(px - 2, py + 6, cz - 2, px + 2, py + 6, cz + 2, b);
                 this.d.put(px + 1, py, cz + 1, Blocks.OCHRE_FROGLIGHT);
-                this.d.spot("wheel", px, py + 1, cz, 0);
+                this.d.spot("wheel", px, py + 1, cz, 40);
                 this.d.spot("lift.wheel.1", px + 1, py + 1, cz + 1, 0);
                 this.d.spot("lift.wheel.1.out", px - 0.6f, py + 1, cz - 0.6f, 0);
             }
@@ -964,6 +1009,9 @@ final class City {
         }
         text("SEALIFE", x + 1, TANK + 1, z - 3, Direction.SOUTH, Blocks.SEA_LANTERN, 0);
         this.d.box(x, 1, z - 2, x1, 1, z - 2, Blocks.AIR);
+        for (int a = x + 2; a < x1; a += 6) {
+            glow(a, 3, t, 9);
+        }
         this.d.spot("aquarium", x + 14, 1, t, 180);
         this.d.spot("tank", x + 14, 6, z0 + 5, 0);
     }

@@ -34,6 +34,12 @@ final class Live {
         l.began = -2;
     }
 
+    /** Whether they're in the middle of a sentence. */
+    static boolean talks(int id) {
+        Live l = ALL.get(id);
+        return l != null && !l.says.isEmpty();
+    }
+
     /** Letters for every twentieth of a second. */
     private static final float PACE = 0.82f;
 

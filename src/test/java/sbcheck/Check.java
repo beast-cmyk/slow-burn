@@ -34,8 +34,8 @@ public class Check {
     private record Step(String name, String who, String scene, int love, int time, boolean rain, Wear wear, int pick) {
     }
 
-    private static final Step[] STEPS = { new Step("kiss2", "cass", "close", 700, 11800, false, Wear.RED, 1), new Step("needle", "juno", "date.needle", 700, 14200, false, Wear.TUX, 1), new Step("cinema", "mira", "date.cinema", 700, 9000, false, null, 1),
-            new Step("wheel", "theo", "date.wheel", 700, 12300, false, null, 1), new Step("aquarium", "isla", "date.aquarium", 700, 6000, false, null, 1), new Step("cafe", "raf", "date.cafe", 700, 4000, false, null, 1) };
+    private static final Step[] STEPS = { new Step("kiss2", "cass", "close", 700, 6000, false, Wear.RED, 1), new Step("needle", "juno", "date.needle", 700, 14200, false, Wear.TUX, 1), new Step("cinema", "mira", "date.cinema", 700, 9000, false, null, 1),
+            new Step("wheel", "theo", "date.wheel", 700, 12900, false, null, 1) };
 
     private int t, step = -1, since, shots, lines;
     private boolean asked, over;
@@ -246,11 +246,14 @@ String does = now.contains("says to you: \"hold me") ? "hug" : now.contains("say
             p.teleportTo(s.overworld(), f.getX() + 1.3, f.getY(), f.getZ(), 90, 0);
             if (k.name.equals("kiss2")) {
                 // two people who'd better not see this
-                Person o = Town.find(s.overworld(), Who.JUNO), n = Town.find(s.overworld(), Who.DEV);
-                Hearts.of(p).with(Who.JUNO).state = Bond.State.DATING;
-                Hearts.of(p).with(Who.JUNO).love = 700;
-                o.moveTo(f.getX() + 4, f.getY(), f.getZ() - 1, 90, 0);
-                n.moveTo(f.getX() + 5, f.getY(), f.getZ() + 1, 90, 0);
+                Person o = Town.find(s.overworld(), Who.NADIA), n = Town.find(s.overworld(), Who.DEV);
+                Hearts.of(p).with(Who.NADIA).state = Bond.State.DATING;
+                Hearts.of(p).with(Who.NADIA).love = 700;
+                net.minecraft.world.phys.Vec3 v = Town.of(s.overworld()).at("square", null);
+                f.moveTo(v.x, v.y, v.z + 4, 0, 0);
+                p.teleportTo(s.overworld(), v.x + 1.3, v.y, v.z + 4, 90, 0);
+                o.moveTo(v.x + 4, v.y, v.z + 3, 90, 0);
+                n.moveTo(v.x + 4, v.y, v.z + 5, 90, 0);
             }
             Talk.run(p, f, k.scene);
         });

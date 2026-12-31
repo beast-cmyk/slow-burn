@@ -150,7 +150,8 @@ public final class Street {
             boolean old = pz > City.SOUTH;
             int people = Math.round(Conf.CROWD.get() * busy * (old ? 0.34f : 1));
             AABB round = new AABB(p.blockPosition()).inflate(64, 40, 64);
-            if (level.getEntitiesOfClass(Passer.class, round).size() < people) {
+            int short_ = people - level.getEntitiesOfClass(Passer.class, round).size();
+            for (int i = 0; i < Math.min(short_, short_ > people / 2 ? 5 : 1); i++) {
                 walker(level, t, px, pz, p, r);
             }
             if (t.city && Conf.CARS.get() > 0) {
