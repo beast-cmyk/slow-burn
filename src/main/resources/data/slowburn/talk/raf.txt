@@ -168,3 +168,10 @@ own needle.1 = Every one of those windows, I used to look at and think: how do I
 own wheel.1 = Could pick that lock. Could have us down in two minutes. // * He puts his hands in his pockets. // Not going to, though.
 own aquarium.1 = All that glass, and not one of them's trying to get out. I always thought that they were stupid. I'm starting to see it.
 own cafe.1 = I paid. With money. That was mine. Look at me. I'm practically a dentist.
+
+// when it's them who come to you
+own come = Don't turn round. No, do. I only wanted to see if I could still walk up to somebody from the front.
+own come.news = I've given something back. An actual thing, to its actual owner. I feel dreadful. Tell me that it wears off.
+own come.warm = Check your pockets. Go on. // * There's a small round stone in one of them, and a note that says HELLO. // Took me three goes. I kept on wanting to stay.
+own come.love = I went past nine open windows to get here, and I didn't look into one of them. That's love, that is. Or it's my knees.
+own invite = I'm asking you something out loud, in daylight or whatever this is, like an honest man. I'd like {plan}. With you. And I'm paying. With money.

@@ -153,3 +153,10 @@ own needle.1 = You can see my chimney! There! No. That's a factory. But mine's j
 own wheel.1 = I've got a bun in my pocket. In case it's a long time. I always have a bun in my pocket. Come here.
 own aquarium.1 = I can't ever make fish pie again. Look at his little face. LOOK at him.
 own cafe.1 = It's a very good lemon cake. I hate it. Give me your fork, I've got to find out how they did it.
+
+// when it's them who come to you
+own come = You've got the face of somebody who hasn't had breakfast. Have you? Don't lie to me, I can tell by the ears.
+own come.news = The oven's mended! I haven't told a soul. I came to tell you first. I don't know why I came to tell you first.
+own come.warm = I made too many. I didn't make too many. I made exactly one too many, and it's got your name on it. In icing.
+own come.love = I've shut the shop. There's a queue. They can look at the window for five minutes. I wanted to see your face.
+own invite = I've been talking to the dough about this, and the dough says to just ask. So. I'd like {plan}. With you. The dough's not invited.

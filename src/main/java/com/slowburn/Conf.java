@@ -4,15 +4,17 @@ import net.minecraftforge.common.ForgeConfigSpec;
 
 public final class Conf {
     public static final ForgeConfigSpec SPEC;
-    public static final ForgeConfigSpec.BooleanValue LETTER, PLAYERS, CITY;
+    public static final ForgeConfigSpec.BooleanValue LETTER, PLAYERS, CITY, VISITS;
     public static final ForgeConfigSpec.IntValue CROWD, CARS;
-    public static final ForgeConfigSpec.DoubleValue PACE, TALK;
+    public static final ForgeConfigSpec.DoubleValue PACE, TALK, EVERY;
 
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
         LETTER = b.comment("Everybody new is given the letter that leads to the town").define("letter", true);
         PLAYERS = b.comment("Players can dance with, hug, kiss and marry each other, if both of them say yes").define("betweenPlayers", true);
         CITY = b.comment("A new town grows into a city by itself. For a town that's already there: /slowburn city").define("city", true);
+        VISITS = b.comment("People come up to you by themselves, to talk, or to ask you out").define("visits", true);
+        EVERY = b.comment("About how many minutes there are between one of them and the next").defineInRange("visitsEvery", 4.0, 0.5, 120.0);
         CROWD = b.comment("How many people walk about near a player in the city").defineInRange("crowd", 44, 0, 120);
         CARS = b.comment("How many cars drive about near a player in the city").defineInRange("cars", 14, 0, 40);
         PACE = b.comment("How fast people fall for you (2 is twice as fast)").defineInRange("pace", 1.6, 0.1, 10.0);

@@ -181,3 +181,10 @@ own needle.1 = That's my boat. That speck. No, left. // * He sounds as if he's s
 own wheel.1 = I've been up a mast in a storm. This is worse. Come a bit closer. For ballast.
 own aquarium.1 = I know most of them. Not by name. // * He nods at a turtle. The turtle, you'd swear, nods back.
 own cafe.1 = It's a small cup. // * He holds it in both hands as if it might fly off.
+
+// when it's them who come to you
+own come = Hello. // * He seems to think that this covers it. After a while he adds to it. // You well?
+own come.news = There's a seal in the harbour. Thought you'd want to know. // * He has walked all this way to say so.
+own come.warm = Had a thing to say to you. Practised it on the boat. // * A gull goes over. // It's gone.
+own come.love = Couldn't keep my mind on the nets. Kept tying you into them.
+own invite = I'm not much for talking. Thought we could go and not talk somewhere nice. Maybe {plan}.

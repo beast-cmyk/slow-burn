@@ -124,22 +124,10 @@ public final class Talk {
             say(p, Component.literal("* " + w.who().first() + " is talking to somebody else.").withStyle(style(GREY, true)));
             return;
         }
-        Talk t = new Talk(p, w);
-        ALL.put(p.getUUID(), t);
-        Net.to(p, "talking");
-        w.hear(p);
-        Bond b = t.bond;
+        Bond b = Hearts.of(p).with(w.who());
         int today = day(p);
-        boolean fresh = b.talkDay != today;
-        if (fresh) {
-            // what was a fire yesterday is warm today
-            if (b.talkDay >= 0) {
-                b.heat(-Math.min(b.heat, 6 * (today - b.talkDay)));
-            }
-            b.talks = 0;
-        }
-        boolean never = b.talkDay < 0;
-        b.talkDay = today;
+        boolean fresh = b.talkDay != today, never = b.talkDay < 0;
+        Talk t = open(p, w);
         if (never) {
             b.fact(today, "you met for the first time");
         }
@@ -160,6 +148,98 @@ public final class Talk {
         } else {
             t.menu();
         }
+    }
+
+    private static Talk open(ServerPlayer p, Person w) {
+        Talk t = new Talk(p, w);
+        ALL.put(p.getUUID(), t);
+        Net.to(p, "talking");
+        w.hear(p);
+        Bond b = t.bond;
+        int today = day(p);
+        if (b.talkDay != today) {
+            // what was a fire yesterday is warm today
+            if (b.talkDay >= 0) {
+                b.heat(-Math.min(b.heat, 6 * (today - b.talkDay)));
+            }
+            b.talks = 0;
+        }
+        b.talkDay = today;
+        return t;
+    }
+
+    /** This time it's them who walked up to you: with something on their mind, or somewhere to go. */
+    public static void comes(ServerPlayer p, Person w) {
+        if (of(p) != null || busy(w) || Duo.busy(p) || Duo.busy(w)) {
+            return;
+        }
+        Bond b = Hearts.of(p).with(w.who());
+        if (b.talkDay < 0) {
+            begin(p, w);
+            return;
+        }
+        Talk t = open(p, w);
+        boolean young = Hearts.of(p).young;
+        List<Script.Scene> where = t.dates();
+        if (!young && (b.love >= 45 || b.heat >= 25) && b.state != Bond.State.EX && b.dateDay != day(p) && !where.isEmpty() && p.getRandom().nextInt(100) < 55) {
+            // somewhere you haven't been for longest, as a rule
+            where = t.few(where, 3);
+            t.plan = where.get(p.getRandom().nextInt(where.size()));
+            String plan = Script.own(t.who, "plan." + t.plan.id.substring(5));
+            b.mem.put("plan", plan == null ? "an evening out" : plan);
+        }
+        if (Mind.on(p)) {
+            t.coming = true;
+            t.think("(You've seen the player, and walked up to them by yourself. They haven't said anything yet. " + (t.plan == null ? "Say why you've come: something that's on your mind, something you'd like to know about them, or only that you wanted to see them." : "You've come to ask them out. What you have in mind is " + b.mem.get("plan") + ". Ask them, in your own way, and wait for their answer.") + " Use nothing for do.)");
+            return;
+        }
+        t.fallback();
+    }
+
+    /** Where they'd like to take you, if that's what they've come for. */
+    private Script.Scene plan;
+    private boolean coming;
+
+    /** What they say when they've come by themselves, as it's written down. */
+    private void fallback() {
+        this.after = this::menu;
+        Script.Scene s = find(this.plan != null ? "invite" : "visit");
+        if (s == null || Hearts.of(this.you).young) {
+            s = Script.get(this.who, "visit.hello");
+        }
+        go(s);
+    }
+
+    /** You've said yes: then they take you there. */
+    private void invited() {
+        Script.Scene s = this.plan;
+        this.plan = null;
+        if (s == null) {
+            menu();
+            return;
+        }
+        leave(s);
+        if (!s.lines.isEmpty() && s.lines.get(0).text().equals("@yes")) {
+            this.line = 1;
+        }
+    }
+
+    /** No more of them than this, and those that there haven't been for longest. */
+    private List<Script.Scene> few(List<Script.Scene> all, int most) {
+        if (all.size() <= most) {
+            return all;
+        }
+        List<Script.Scene> l = new ArrayList<>(all);
+        java.util.Collections.shuffle(l, new java.util.Random(day(this.you) * 31L + this.who.ordinal()));
+        l.sort(java.util.Comparator.comparingInt(s -> this.bond.said.getOrDefault(s.id, -1)));
+        l = l.subList(0, most);
+        List<Script.Scene> out = new ArrayList<>();
+        for (Script.Scene s : all) {
+            if (l.contains(s)) {
+                out.add(s);
+            }
+        }
+        return out;
     }
 
     /** Straight into one scene, and then it's over. */
@@ -904,6 +984,7 @@ public final class Talk {
             case "sorry" -> this.bond.hurt = Math.max(0, this.bond.hurt - 40);
             case "forget" -> this.bond.mem.remove(v);
             case "end" -> this.after = this::finish;
+            case "invited" -> this.after = this::invited;
             case "leaves" -> {
                 // this time it's them
                 state(Bond.State.EX);
@@ -1456,7 +1537,7 @@ public final class Talk {
     private List<Script.Scene> dates() {
         List<Script.Scene> l = new ArrayList<>();
         for (Script.Scene s : Script.all()) {
-            if (s.pool().equals("date") && s.who == null && fits(s, day(this.you)) && l.size() < 7) {
+            if (s.pool().equals("date") && s.who == null && fits(s, day(this.you))) {
                 l.add(s);
             }
         }
@@ -1476,7 +1557,8 @@ public final class Talk {
 
     private void out() {
         List<Choice> l = new ArrayList<>();
-        for (Script.Scene s : dates()) {
+        // the number keys go up to nine
+        for (Script.Scene s : few(dates(), 8)) {
             l.add(new Choice(title(s), () -> leave(s)));
         }
         if (l.isEmpty()) {
@@ -1706,6 +1788,11 @@ public final class Talk {
             return;
         }
         this.after = this::menu;
+        if (this.coming) {
+            this.coming = false;
+            fallback();
+            return;
+        }
         if (free()) {
             // it's only the one answer that went wrong
             speak(this.bond.hurt >= 40 ? "@hurt" : this.bond.together() ? "@hello.love" : "@hello");
@@ -1776,7 +1863,9 @@ public final class Talk {
             }
             return;
         }
-        String what = can.containsKey(r.does()) ? r.does() : "";
+        // whoever has only just come up to you waits for an answer first
+        String what = can.containsKey(r.does()) && !this.coming ? r.does() : "";
+        this.coming = false;
         this.next = () -> happens(what);
     }
 

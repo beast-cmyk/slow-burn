@@ -165,6 +165,24 @@ public class Person extends PathfinderMob {
         this.seeks = p;
         this.seeking = 700;
         this.leaving = 0;
+        this.visits = false;
+    }
+
+    private boolean visits;
+    private Vec3 stood = Vec3.ZERO;
+    private int calm;
+
+    /** Go up to them, only because they'd like to. */
+    public void visit(ServerPlayer p) {
+        after(p);
+        this.seeking = 900;
+        this.visits = true;
+        this.calm = 0;
+        act("", 0);
+    }
+
+    public boolean seeking() {
+        return this.seeks != null;
     }
 
     /** Get away from here, quickly. */
@@ -265,6 +283,23 @@ public class Person extends PathfinderMob {
                 face(p.position());
                 return;
             }
+        } else if (this.visits && d < 9) {
+            // not while they're running, or fighting for their life
+            face(p.position());
+            if (p.position().distanceToSqr(this.stood) > 0.6 || p.hurtTime > 0 || p.isUsingItem() || p.containerMenu != p.inventoryMenu) {
+                this.stood = p.position();
+                this.calm = 0;
+            }
+            if (++this.calm > 22) {
+                this.seeks = null;
+                this.getNavigation().stop();
+                Talk.comes(p, this);
+                return;
+            }
+            if (d < 5) {
+                this.getNavigation().stop();
+                return;
+            }
         } else if (d < 7) {
             this.seeks = null;
             this.getNavigation().stop();
@@ -272,7 +307,7 @@ public class Person extends PathfinderMob {
             return;
         }
         if (this.tickCount % 8 == 0) {
-            this.getNavigation().moveTo(p, 1.2);
+            this.getNavigation().moveTo(p, this.visits && d < 200 ? 0.85 : 1.2);
         }
     }
 

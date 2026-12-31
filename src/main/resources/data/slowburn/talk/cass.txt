@@ -206,3 +206,10 @@ own needle.1 = I own a piece of this building. I've never once come up here. It 
 own wheel.1 = I'm perfectly calm. This is my calm face. I'd be obliged if you'd go on holding my hand, so that it can be calm as well.
 own aquarium.1 = My mother used to say that I was a cold fish. I'd like it noted that they all look very happy.
 own cafe.1 = I've got eleven appointments this afternoon. I had eleven appointments this afternoon.
+
+// when it's them who come to you
+own come = I was passing. I don't pass. I've had to walk some distance in order to be passing.
+own come.news = I've lowered the rents on Harbour Street. I found that I wanted somebody to know. I found that it was you.
+own come.warm = I wrote you a letter, and it was four pages long, so I've burnt it, and come in person. Hello.
+own come.love = I've walked out of a meeting. They were still talking. I believe that they may still be talking.
+own invite = I've been through my diary, and crossed everything out. I should like {plan}. With you. If you'd... if you'd care to.

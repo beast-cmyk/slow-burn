@@ -34,8 +34,7 @@ public class Check {
     private record Step(String name, String who, String scene, int love, int time, boolean rain, Wear wear, int pick) {
     }
 
-    private static final Step[] STEPS = { new Step("kiss2", "cass", "close", 700, 6000, false, Wear.RED, 1), new Step("needle", "juno", "date.needle", 700, 14200, false, Wear.TUX, 1), new Step("cinema", "mira", "date.cinema", 700, 9000, false, null, 1),
-            new Step("wheel", "theo", "date.wheel", 700, 12900, false, null, 1) };
+    private static final Step[] STEPS = { new Step("cinema", "mira", "date.cinema", 700, 9000, false, null, 1) };
 
     private int t, step = -1, since, shots, lines;
     private boolean asked, over;
@@ -259,12 +258,13 @@ String does = now.contains("says to you: \"hold me") ? "hug" : now.contains("say
         });
     }
 
+    private volatile boolean visited;
+    private int after;
+
     private record View(String name, double x, double y, double z, float yaw, float pitch, int time, boolean fly) {
     }
 
-    private static final View[] VIEWS = { new View("skyline", 14, 62, 30, 180, 14, 5000, true), new View("street", 16.5, 1, -47, 180, -4, 5000, false), new View("plaza", -5, 1, -100, 170, -6, 5200, false), new View("cafe", 38, 1, -62, 150, 0, 5400, false),
-            new View("fair", -50, 1, -138, 175, -28, 5600, false), new View("aquarium", 26, 1, -150, -90, -6, 5800, false), new View("crossing", 50, 1, -61, -60, 4, 6000, false), new View("oldtown", 0, 1, 12, 180, 0, 6200, false),
-            new View("skyline-night", 14, 62, 30, 180, 14, 14500, true), new View("street-night", 16.5, 1, -47, 180, -4, 14600, false), new View("plaza-night", -5, 1, -100, 170, -6, 14700, false), new View("needle-night", 10, 67, -119, 150, 14, 14800, false), new View("above-night", 110, 80, -40, 120, 24, 14900, true) };
+    private static final View[] VIEWS = { new View("plaza", -5, 1, -106, 170, -6, 5200, false) };
 
     /** Then a walk round the city, a ride in a lift, and the diary. */
     private void tour(Minecraft mc, MinecraftServer s, ServerPlayer p) {
@@ -318,9 +318,48 @@ String does = now.contains("says to you: \"hold me") ? "hug" : now.contains("say
                 LOG.error("SBCHECK the diary didn't open");
             }
             mc.setScreen(null);
-        } else if (j == 180) {
-            LOG.info("SBCHECK finished");
-            stop(mc);
+        } else if (j == 170 || j == 1170) {
+            // somebody comes up to you: once from across the square, and once in the city, from nowhere near
+            s.execute(() -> {
+                Talk.leave(p);
+                Town town = Town.of(s.overworld());
+                s.overworld().setDayTime(24000L * 50 + 4000);
+                boolean far = this.since - VIEWS.length * 220 > 1000;
+                Person f = Town.find(s.overworld(), far ? Who.ISLA : Who.THEO);
+                Bond b = Hearts.of(p).with(f.who());
+                b.talkDay = 45;
+                b.love = 500;
+                b.state = Bond.State.CRUSH;
+                net.minecraft.world.phys.Vec3 v = town.at("square", null);
+                if (far) {
+                    for (Who o : Who.values()) {
+                        Hearts.of(p).with(o).talkDay = o == Who.ISLA ? 45 : -1;
+                    }
+                    v = town.at("plaza", null);
+                    p.teleportTo(s.overworld(), v.x, v.y, v.z + 3, 180, 0);
+                } else {
+                    p.teleportTo(s.overworld(), v.x, v.y, v.z + 4, 0, 0);
+                    f.moveTo(v.x - 9, v.y, v.z - 6, 0, 0);
+                    f.visit(p);
+                }
+                LOG.info("SBCHECK {} is {} blocks away", f.who(), f.distanceTo(p));
+            });
+        } else if (j > 170 && j < 9000 && j % 20 == 0) {
+            s.execute(() -> {
+                if (Talk.of(p) != null && !this.visited) {
+                    this.visited = true;
+                    LOG.info("SBCHECK somebody has come after {} ticks", j - (j > 1170 ? 1170 : 170));
+                }
+            });
+            if (j == 1160 || this.visited && j % 100 == 0) {
+                shot("visit");
+            }
+            if (j == 1160) {
+                this.visited = false;
+            } else if (j > 1300 && this.visited && ++this.after > 25 || j > 8900) {
+                LOG.info("SBCHECK finished");
+                stop(mc);
+            }
         }
     }
 

@@ -1012,6 +1012,109 @@ own title.wheel = Ride the big wheel.
 own title.aquarium = Walk through the aquarium.
 own title.cafe = Coffee and lemon cake, on the corner.
 
+// ------------------------------------------------------------ when it's them who come to you
+== visit.hello often love<150
+* {who} was going the other way. Then {they} saw you, and wasn't.
+: @come
+.
+
+== visit.tap cool=1 love<220
+* There's a tap on your shoulder. It's {who}, looking as if somebody else had done it.
+: @come
+? "Were you looking for me?" | love+8 heat+6 mood:shy | | * {They} looks behind {them}, in case you mean somebody else. // Me? No. Yes.
+? "You made me jump!" | love+6 mood:startled | | Sorry! Sorry. I'll wear a bell.
+? "I was hoping that somebody would." | love+10 heat+4 mood:warm | | * That goes in, somewhere. You can see it go in.
+.
+
+== visit.news cool=2
+* {who} comes straight across to you, a bit out of breath.
+: @come.news
+? "And you came to tell me?" | love+10 heat+8 mood:flustered |
+? "Tell me everything." | love+12 mood:happy |
+? "That's the best thing I've heard all day." | love+10 mood:happy |
+: @come.news.2
+.
+
+== visit.thought cool=2 love>=60 first=1
+* {who} has gone past you twice. The third time, {they} stops.
+: @come.warm
+? "I was hoping you'd stop." | heat+12 love+8 mood:flustered |
+? "You've gone red." | heat+14 love+6 mood:flustered |
+? "Say that again. Slowly." | heat+14 love+8 mood:smirk |
+~ {They} looks at you for a second longer than anybody looks at anybody.
+: @come.warm.2
+.
+
+== visit.flower cool=5 love>=90 !state=dating,engaged,married first=1
+* {who} walks up to you, says nothing at all, and holds out a flower at the full length of {their} arm.
+!give:minecraft:poppy mood:shy wait:20
+? "Is that for me?" | love+10 heat+8 mood:flustered |
+? Take it, and {their} fingers with it. | heat+16 love+8 mood:flustered |
+? "Did you steal that from the rose garden?" | love+10 heat+4 mood:happy |
+: @come.flower
+.
+
+== visit.guess cool=4 state=dating,engaged,married first=2
+* Two hands come round from behind you, and cover your eyes. They smell of {scent}.
+: Guess who.
+? "I'd know those hands anywhere." | heat+14 love+10 mood:love |
+? "The postman?" | love+10 heat+6 mood:happy | | * The hands don't move. // ...The postman wouldn't stand this close.
+? Turn round, without letting them go. | heat+18 love+8 mood:flustered |
+!clip:hug wait:84 stop
+: @come.love
+.
+
+== visit.love cool=1 state=crush,dating,engaged,married first=1
+* {who} sees you across the street, and stops pretending to be doing anything else.
+: @come.love
+? "Come here." | heat+14 love+10 mood:love |
+? "I missed you as well." | love+14 heat+8 mood:love |
+? "You've got something on your face. Oh. It's a smile." | love+12 mood:happy |
+.
+
+== visit.again often love>=150
+* {who} falls into step beside you, as if {they}'d been there all along.
+: @come.warm
+.
+
+== invite.1 often
+* {who} stops in front of you with both hands behind {their} back, like somebody who's about to recite something.
+: @invite
+? "I thought you'd never ask." | love+10 heat+6 mood:happy | go
+? Hold out your hand. "Show me." | heat+12 love+8 mood:flustered | go
+? "Not today. Ask me again, though." | mood:warm | no
+# go
+!invited wait:10
+.
+# no
+: @invite.no
+.
+own come = Oh, good, it's you. I was hoping that it'd be you.
+own come.news = I haven't got anything to tell you, actually. I'd just got used to the idea of telling you something.
+own come.news.2 = There. That's all it was. You've got a very good face for telling things to.
+own come.warm = I've been all the way round the square, working out what to say to you. This was it.
+own come.warm.2 = Right. Well. Now I've forgotten what I was going to do with my hands.
+own come.flower = It was by itself. It looked as if it wanted to belong to somebody. // Don't read anything into it. // Read a little into it.
+own come.love = I missed you. I know that it's been no time at all. I've never been any good at arithmetic.
+own invite = I've been practising this on a lamp post. Would you come out with me? I thought of {plan}.
+own invite.no = Ah. No, that's all right. I'll ask you again. I'm very good at asking again.
+own plan.picnic = a picnic in the meadow
+own plan.stars = the stars, from the top of the hill
+own plan.dance = a dance in the square, under the lanterns
+own plan.fishing = an hour at the end of the pier, with our feet over the water
+own plan.rain = a walk in the rain, under one umbrella
+own plan.dinner = dinner by candlelight
+own plan.rooftop = the top of the watchtower, until the sun comes up
+own plan.kitchen = supper at your place, cooked badly, by us
+own plan.fire = an evening by your fire
+own plan.newyear = midnight, down by the water, with the fireworks
+own plan.doorway = the long way home
+own plan.cinema = the pictures, in the city
+own plan.needle = the top of the Needle, with all the lights on
+own plan.wheel = the big wheel
+own plan.aquarium = the aquarium, and that tunnel with the fish all round
+own plan.cafe = coffee on the corner, and the lemon cake
+
 // ------------------------------------------------------------ what anybody would say
 own hello = Oh. Hello.
 own hello.warm = There you are. I wasn't waiting. I was standing here for other reasons.
