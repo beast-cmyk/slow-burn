@@ -29,6 +29,8 @@ public final class Hud {
     static boolean dancing;
     /** Whether you're in the middle of a conversation. */
     static boolean talking;
+    /** Whether they're waiting for you to say something. */
+    static boolean turn;
     private static String thinker;
     private static int thinkFor;
 
@@ -103,7 +105,7 @@ public final class Hud {
 
     static void forget() {
         met();
-        talking = false;
+        talking = turn = false;
         thinker = null;
         answers = 0;
         dark = -1;

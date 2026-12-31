@@ -1328,6 +1328,13 @@ public final class Talk {
         this.idle = 0;
         CompoundTag t = new CompoundTag();
         t.putBoolean("pass", !this.open.isEmpty());
+        t.putString("who", this.who.first());
+        t.putInt("colour", this.who.colour);
+        String last = "";
+        for (String h : this.heard) {
+            last = h.startsWith(this.who.first() + ": ") ? h.substring(this.who.first().length() + 2) : last;
+        }
+        t.putString("last", last);
         Net.to(this.you, "turn", t);
     }
 

@@ -51,7 +51,7 @@ public class Check {
                 String now = o.getAsJsonArray("messages").get(1).getAsJsonObject().get("content").getAsString();
                 int n = ++this.asks;
                 LOG.info("SBCHECK the AI is asked, {} letters, model {}, key {}: {}", q.length(), o.get("model"), x.getRequestHeaders().getFirst("Authorization"), now.replace("\n", " / "));
-                int code = now.contains("too much") ? 429 : now.contains("wrong key") ? 401 : 200;
+                int code = now.contains("says to you: \"i want too much") ? 429 : now.contains("says to you: \"i have the wrong key") ? 401 : 200;
                 var m = new com.google.gson.JsonObject();
 String does = now.contains("says to you: \"hold me") ? "hug" : now.contains("says to you: \"kiss me") ? "kiss" : "nothing";
                 m.addProperty("content", "{\"act\":\"She wipes her hands on her apron.\",\"say\":\"Answer number " + n + ". Lemon, always lemon. What's yours?\",\"mood\":\"shy\",\"love\":6,\"heat\":7,\"remember\":\"the player asked about buns\",\"do\":\"" + does + "\",\"pick\":1,\"young\":false,\"care\":false}");
@@ -78,7 +78,13 @@ String does = now.contains("says to you: \"hold me") ? "hug" : now.contains("say
 
     /** Type into the chat, as a person would. */
     private static void type(Minecraft mc, String s) {
-        mc.setScreen(new net.minecraft.client.gui.screens.ChatScreen(s));
+        if (mc.screen == null) {
+            LOG.info("SBCHECK nothing was open to type into: {}", s);
+            mc.setScreen(new net.minecraft.client.gui.screens.ChatScreen(""));
+        }
+        for (char c : s.toCharArray()) {
+            mc.screen.charTyped(c, 0);
+        }
         mc.screen.keyPressed(257, 0, 0);
     }
 
@@ -98,14 +104,14 @@ String does = now.contains("says to you: \"hold me") ? "hug" : now.contains("say
             });
         }
         switch (t) {
-            case 150, 250, 400, 470, 540, 610, 700, 790, 900, 1000, 1050 -> shot("ai");
-            case 160 -> type(mc, "What do you want, then?");
-            case 420 -> type(mc, "hold me");
-            case 640 -> type(mc, "What's your favourite bun?");
-            case 740 -> type(mc, "i want too much");
-            case 800 -> type(mc, "are you there");
-            case 960 -> type(mc, "i have the wrong key");
-            case 1060 -> {
+            case 155, 300, 470, 640, 860, 900, 940, 980, 1110, 1290, 1420, 1540, 1590 -> shot("ai");
+            case 310 -> type(mc, "What do you want, then?");
+            case 650 -> type(mc, "What's your favourite bun?");
+            case 870 -> type(mc, "hold me");
+            case 1120 -> type(mc, "i want too much");
+            case 1300 -> type(mc, "are you there");
+            case 1430 -> type(mc, "i have the wrong key");
+            case 1600 -> {
                 s.execute(() -> LOG.info("SBCHECK asked {} times, facts {}", this.asks, Hearts.of(p).with(Who.MIRA).facts));
                 s.execute(() -> Talk.leave(p));
             }
@@ -156,7 +162,7 @@ String does = now.contains("says to you: \"hold me") ? "hug" : now.contains("say
                         LOG.info("SBCHECK town built at {} after {} ticks", town.middle, this.since);
                     }
                     talking(mc, s, p);
-                    if (this.talk > 1100) {
+                    if (this.talk > 1640) {
                         next(s, p);
                     }
                 } else if (this.since > 6000) {

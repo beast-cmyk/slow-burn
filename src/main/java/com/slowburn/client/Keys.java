@@ -46,6 +46,10 @@ public final class Keys {
                 view(true);
                 Hud.note(Component.translatable(Stage.inside ? "slowburn.view.in" : "slowburn.view.out"));
             }
+            // and the key for the chat is for talking to whoever's in front of you
+            while (Hud.turn && Hud.talking && mc.screen == null && mc.options.keyChat.consumeClick()) {
+                say();
+            }
             // while there's something to answer, the number keys are for that
             if (Hud.answers > 0 && mc.screen == null) {
                 for (int i = 0; i < mc.options.keyHotbarSlots.length; i++) {
@@ -109,17 +113,25 @@ public final class Keys {
         }
     }
 
-    private static int turns;
-
     /** It's your turn to say something, and you can start typing straight away. */
-    static void turn(boolean pass) {
+    static void turn(net.minecraft.nbt.CompoundTag t) {
         Minecraft mc = Minecraft.getInstance();
         Hud.answers = 0;
-        if (Ai.open && mc.screen == null) {
-            mc.setScreen(new net.minecraft.client.gui.screens.ChatScreen(""));
+        Hud.turn = true;
+        turn = t;
+        if (Ai.open) {
+            say();
+        } else {
+            Hud.note(Component.translatable("slowburn.turn", mc.options.keyChat.getTranslatedKeyMessage()));
         }
-        if (pass || turns++ < 4) {
-            Hud.note(Component.translatable(pass ? "slowburn.turn.pass" : "slowburn.turn", mc.options.keyChat.getTranslatedKeyMessage()));
+    }
+
+    private static net.minecraft.nbt.CompoundTag turn;
+
+    private static void say() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.screen == null && turn != null) {
+            mc.setScreen(new SayScreen(turn.getString("who"), turn.getInt("colour"), turn.getString("last"), turn.getBoolean("pass")));
         }
     }
 

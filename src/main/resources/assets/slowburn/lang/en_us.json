@@ -59,8 +59,9 @@
  "slowburn.busy": "(Wait a moment. %s can't answer you just now.)",
  "slowburn.trouble": "(AI: %s Until then, people say what's written for them.)",
  "slowburn.resting": "(The AI is having a rest. Pick an answer for now.)",
- "slowburn.turn": "%s: say anything. Walk away to leave",
- "slowburn.turn.pass": "%s: say or do anything. SPACE: say nothing",
+ "slowburn.turn": "%s: say something",
+ "slowburn.say": "Say anything to %s",
+ "slowburn.say.pass": "Say or do anything. SPACE: say nothing",
  "slowburn.view": "Press %s to see it from outside",
  "slowburn.view.in": "Through your own eyes",
  "slowburn.view.out": "From outside"
