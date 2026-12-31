@@ -38,9 +38,10 @@ Kisses, hugs, dances and dates are in first person: you see their face come clos
 
 ## A kiss that answers
 
-* **It moves with your hand.** Slide a finger gently up the touchpad (or push the mouse forward) and you lean in: their lips give a little, and then they press back. Draw away and yours cling for a moment, and then they come after you. Put your head to one side and so do they. It shows on their face.
-* **You can feel the heartbeat.** It's tuned to the kind of low knock that a laptop's case can pass on to your hands. Use the laptop's own speakers, turned up to what's comfortable, with your hands resting on either side of the touchpad. (With headphones you hear their breath beside one cheek and then the other instead. Both are nice.)
-* **It works with your eyes shut.** In a slow kiss they'll ask you to close them. The dark goes warm whenever their lips are on yours.
+* **It breathes with you.** In a slow kiss they breathe quietly beside your cheek, and the view rises and falls with it. Many people fall in with that after a breath or two, without trying. Each kiss lands on the breath out, so it's your own warm breath that goes over your own lips just then. There's nothing that you have to do.
+* **It moves with your hand.** If you like, slide a finger gently up the touchpad (or push the mouse forward), and you lean in: their lips give a little, and then they press back. Draw away and yours cling for a moment, and then they come after you. Put your head to one side and so do they. It shows on their face.
+* **You can feel the heartbeat.** It's tuned to the kind of low knock that a laptop's case can pass on to your hands. Use the laptop's own speakers, turned up to what's comfortable, with your hands resting on either side of the touchpad. (With headphones you hear their breath beside one cheek and then the other instead.)
+* **It works with your eyes shut.** In a slow kiss they'll ask you to close them. The screen glows warm whenever their lips are on yours.
 * Ask for one: pick "Kiss me. Slowly.", or type *kiss me slowly*.
 
 Nothing in a computer can touch you, so what you feel is up to you and your imagination. This does its best to help.

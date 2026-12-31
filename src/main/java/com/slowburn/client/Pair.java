@@ -113,6 +113,11 @@ public final class Pair {
                     p = you.point(you.chest, theirs * 1.4f, 0.8f, you.real ? -2.8f : -2.9f);
                     pole.set(mine, -0.35f, 0);
                 }
+                case "round" -> {
+                    // all the way: one hand high up on their back, and the other low down
+                    p = you.point(you.chest, theirs * -0.5f, h == 0 ? 3.0f : 0.4f, you.real ? -2.05f : -2.6f);
+                    pole.set(mine, -0.25f, -0.2f);
+                }
                 case "shoulder" -> {
                     p = you.real ? you.point(you.chest, theirs * 3.5f, 5.3f, 0.2f) : you.point(you.chest, theirs * 5.0f, 6.4f, 0.3f);
                     pole.set(mine, -0.8f, 0);

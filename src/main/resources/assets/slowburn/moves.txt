@@ -51,15 +51,15 @@ ab 60 z=-4.5 ts=0
 ab 90 z=-4.2 ts=-2
 ab 120 z=-4.5 ts=0
 clip hug.held 180 loop
-ab 0 z=-4.5 tb=6 rh.back=1 lh.back=1 x=1.6 lid=1 smile=0.6 blush=0.6 hb=10
-a 0 hs=-14 ht=-26 brow=0.1 frown=-0.3
-b 0 hs=-10 ht=18
-ab 80 z=-4.25 tb=3.4 hb=8
-ab 180 z=-4.5 tb=6 hb=10
-a 90 hs=-15.5 ts=1.2
-b 90 ts=-1.2
-ab 180 ts=0
-a 180 hs=-14
+ab 0 z=-3.0 x=1.9 tb=4 rh.round=1 lh.round=1 lid=1 smile=0.55 blush=0.6
+a 0 hs=-8 ht=-34 hb=12 brow=0.1 frown=-0.3 ts=-3
+b 0 hs=-6 ht=8 hb=8 ts=-3
+ab 80 z=-2.85 tb=2
+ab 180 z=-3.0 tb=4
+a 90 hs=-9.5 ts=-2
+b 90 ts=-4
+ab 180 ts=-3
+a 180 hs=-8
 clip look 100 loop
 a 0 z=-7.6 raf=4 laf=4 re=10 le=10 rao=3 lao=3 tb=1 hb=3 lid=0.12 smile=0.22 blush=0.45 brow=0.15 hs=2
 b 0 z=-7.8 raf=4 laf=4 re=10 le=10 rao=3 lao=3 tb=1 hb=2 lid=0.1 smile=0.2 blush=0.3

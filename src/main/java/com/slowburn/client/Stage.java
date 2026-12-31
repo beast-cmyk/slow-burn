@@ -357,8 +357,9 @@ public final class Stage {
             // over their shoulder, with their hair at the edge of it
             Vec3 on = turn(new Vector3f(0, 0, 1), my), right = on.cross(new Vec3(0, 1, 0));
             if (s.name.equals("hug.held")) {
-                // when they breathe in, so do you
-                at = at.add(0, 0.022 * Wall.breath(s.age), 0).subtract(on.scale(0.012 * Wall.breath(s.age)));
+                // your cheek against their hair, and your eyes down over their shoulder, to where your own arms are. When they breathe in, so do you
+                Vec3 beside = head.add(right.scale(0.21)).add(on.scale(0.03)).add(0, 0.10 + 0.022 * Wall.breath(s.age), 0);
+                return new Sight(beside, on.add(right.scale(-0.55)).add(0, -0.95, 0).normalize(), up);
             }
             return new Sight(at, on.add(right.scale(head.subtract(at).dot(right) > 0 ? -0.3 : 0.3)).add(0, -0.1, 0).normalize(), up);
         }
@@ -449,7 +450,7 @@ public final class Stage {
         closed = lid > 0.72f ? closed + 1 : 0;
         if (closed > 4) {
             int n = closed % 120;
-            want = s.name.equals("kiss.slow") ? s.age > Wall.DARK && s.age < Wall.OPEN ? 1 : 0.24f * Wall.press(s.age) : s.name.equals("hug.held") ? 0.25f + 0.45f * Wall.breath(s.age) : kiss ? closed < 11 || n > 111 ? 1 : 0.04f + 0.16f * Wall.press(s, s.age) : n > 100 ? 0.9f : 0.2f;
+            want = s.name.equals("kiss.slow") ? s.age > Wall.DARK && s.age < Wall.OPEN ? 1 : 0.24f * Wall.press(s.age) : s.name.equals("hug.held") ? 0.10f + 0.24f * Wall.breath(s.age) : kiss ? closed < 11 || n > 111 ? 1 : 0.04f + 0.16f * Wall.press(s, s.age) : n > 100 ? 0.9f : 0.2f;
         } else if (lid > 0.28f && lid <= 0.72f) {
             want = 0.1f;
         }
