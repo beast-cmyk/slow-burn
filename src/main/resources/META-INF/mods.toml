@@ -1,0 +1,30 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="All rights reserved"
+
+[[mods]]
+modId="slowburn"
+version="${version}"
+displayName="Slow Burn"
+authors="beast-cmyk"
+description='''
+A small town by the sea, and ten people in it who are worth getting to know. Talk, flirt, give them flowers, take them
+dancing, get caught in the rain with them, and wait for the right moment. Then go on from there: together, engaged,
+married, and somebody waiting up for you with the lamp lit.
+
+Everything is said in the chat. Everybody in Lantern Bay is grown up, and so are you.
+'''
+
+[[dependencies.slowburn]]
+    modId="forge"
+    mandatory=true
+    versionRange="[47,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.slowburn]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="[1.20.1,1.21)"
+    ordering="NONE"
+    side="BOTH"

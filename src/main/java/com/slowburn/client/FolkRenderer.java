@@ -1,0 +1,72 @@
+package com.slowburn.client;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+import com.slowburn.person.Person;
+import com.slowburn.person.Who;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
+
+/** The people of the town. */
+final class FolkRenderer extends EntityRenderer<Person> {
+    private final Doll doll = new Doll();
+    private final Pose pose = new Pose();
+    static final float SIZE = 0.9375f / 16;
+
+    FolkRenderer(EntityRendererProvider.Context c) {
+        super(c);
+        this.shadowRadius = 0.42f;
+    }
+
+    @Override
+    public ResourceLocation getTextureLocation(Person p) {
+        return Painter.folk("skin_" + p.who().id());
+    }
+
+    @Override
+    public void render(Person p, float yaw, float pt, PoseStack s, MultiBufferSource to, int light) {
+        if (Stage.has(p.getId())) {
+            return;
+        }
+        Who w = p.who();
+        pose(p, pt, this.pose);
+        s.pushPose();
+        s.mulPose(Axis.YP.rotationDegrees(-Mth.rotLerp(pt, p.yBodyRotO, p.yBodyRot)));
+        float k = SIZE * w.tall;
+        s.scale(k, k, k);
+        this.doll.slim = w.her;
+        this.doll.solve(this.pose);
+        Painter.folk(w, p.wear(), this.doll, this.pose, s, to, light, LivingEntityRenderer.getOverlayCoords(p, 0), p.swayX, p.swayZ, p.spin);
+        s.popPose();
+        super.render(p, yaw, pt, s, to, light);
+    }
+
+    static void pose(Person p, float pt, Pose q) {
+        float age = p.tickCount + pt, much = Math.min(1, p.walkAnimation.speed(pt)), swing = p.walkAnimation.position(pt);
+        int seed = p.who().ordinal() * 13;
+        q.clear();
+        Body.stand(q, swing, much, age, seed, p.who().her);
+        Body.look(q, Mth.wrapDegrees(Mth.rotLerp(pt, p.yHeadRotO, p.yHeadRot) - Mth.rotLerp(pt, p.yBodyRotO, p.yBodyRot)), Mth.lerp(pt, p.xRotO, p.getXRot()));
+        Body.face(q, p.mood(), age, seed, p.speaking());
+        Clip c = p.doing.isEmpty() ? null : Clip.get(p.doing);
+        if (c != null) {
+            float t = p.tickCount - p.doingSince + pt;
+            c.over(0, t, Mth.clamp(t / 8, 0, 1) * (1 - Math.min(1, much * 2)), q);
+        }
+        float hit = p.getAttackAnim(pt);
+        if (hit > 0) {
+            q.v[Pose.RAF] = 130 - 100 * hit;
+            q.v[Pose.TB] += 10 * Mth.sin(hit * Mth.PI);
+        }
+    }
+
+    @Override
+    protected boolean shouldShowName(Person p) {
+        net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+        return !Stage.on() && (mc.crosshairPickEntity == p || mc.player != null && p.distanceToSqr(mc.player) < 9);
+    }
+}

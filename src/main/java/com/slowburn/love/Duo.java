@@ -1,0 +1,181 @@
+package com.slowburn.love;
+
+import com.slowburn.net.Net;
+import com.slowburn.person.Person;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** Two who are close enough that their bodies have to be moved together. */
+public final class Duo {
+    private static final List<Duo> ALL = new ArrayList<>();
+    public final ServerPlayer you;
+    public final LivingEntity them;
+    public Vec3 at;
+    public float yaw, spin;
+    public String clip;
+    public int age;
+    private boolean over;
+
+    private Duo(ServerPlayer you, LivingEntity them) {
+        this.you = you;
+        this.them = them;
+    }
+
+    public static Duo of(ServerPlayer p) {
+        for (Duo d : ALL) {
+            if (d.you == p || d.them == p) {
+                return d;
+            }
+        }
+        return null;
+    }
+
+    public static boolean busy(LivingEntity e) {
+        for (Duo d : ALL) {
+            if (d.you == e || d.them == e) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Begin, or go on to something else. */
+    public static Duo play(ServerPlayer you, LivingEntity them, String clip, float spin) {
+        Duo d = of(you);
+        if (d == null || d.them != them) {
+            if (d != null) {
+                d.end();
+            }
+            d = new Duo(you, them);
+            d.place(you.position().add(them.position()).scale(0.5));
+            ALL.add(d);
+        }
+        d.clip = clip;
+        d.spin = spin;
+        d.age = 0;
+        d.tell();
+        return d;
+    }
+
+    /** Stand somewhere, turned so that there's room to look at them from the side. */
+    public void place(Vec3 mid) {
+        ServerLevel level = (ServerLevel) this.you.level();
+        Vec3 d = this.you.position().subtract(this.them.position());
+        float to = d.horizontalDistanceSqr() < 0.01 ? this.you.getYRot() + 180 : (float) (Mth.atan2(d.z, d.x) * Mth.RAD_TO_DEG) - 90;
+        this.at = new Vec3(mid.x, floor(level, mid), mid.z);
+        double best = -1;
+        for (int i = 0; i < 12; i++) {
+            float turn = to + (i % 2 == 0 ? 1 : -1) * ((i + 1) / 2) * 30;
+            double room = room(level, turn) - ((i + 1) / 2) * 0.12;
+            if (room > best) {
+                best = room;
+                this.yaw = turn;
+            }
+        }
+    }
+
+    private static double floor(ServerLevel level, Vec3 v) {
+        HitResult r = level.clip(new ClipContext(v.add(0, 1.0, 0), v.add(0, -3, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, null));
+        return r.getType() == HitResult.Type.MISS ? v.y : r.getLocation().y;
+    }
+
+    /** How far away a camera could stand on the side that their faces are turned to. */
+    private double room(ServerLevel level, float yaw) {
+        Vec3 from = this.at.add(0, 1.45, 0), side = side(yaw).scale(3.6);
+        HitResult r = level.clip(new ClipContext(from, from.add(side), ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, null));
+        return Math.min(3.6, r.getLocation().distanceTo(from));
+    }
+
+    /** Their left, for somebody who looks this way. */
+    static Vec3 side(float yaw) {
+        float a = yaw * Mth.DEG_TO_RAD;
+        return new Vec3(Mth.cos(a), 0, Mth.sin(a));
+    }
+
+    static Vec3 ahead(float yaw) {
+        float a = yaw * Mth.DEG_TO_RAD;
+        return new Vec3(-Mth.sin(a), 0, Mth.cos(a));
+    }
+
+    private CompoundTag tag() {
+        CompoundTag t = new CompoundTag();
+        t.putInt("a", this.them.getId());
+        t.putInt("b", this.you.getId());
+        t.putString("clip", this.clip);
+        t.putDouble("x", this.at.x);
+        t.putDouble("y", this.at.y);
+        t.putDouble("z", this.at.z);
+        t.putFloat("yaw", this.yaw);
+        t.putFloat("spin", this.spin);
+        return t;
+    }
+
+    public void tell() {
+        Net.around(this.you, "duo", tag());
+    }
+
+    public void end() {
+        if (!this.over) {
+            this.over = true;
+            ALL.remove(this);
+            CompoundTag t = new CompoundTag();
+            t.putInt("a", this.them.getId());
+            t.putInt("b", this.you.getId());
+            Net.around(this.you, "duo.end", t);
+            if (this.them instanceof Person p) {
+                p.held = false;
+            }
+        }
+    }
+
+    public static void tick() {
+        for (Duo d : new ArrayList<>(ALL)) {
+            d.age++;
+            if (d.you.isRemoved() || d.them.isRemoved() || !d.them.isAlive() || !d.you.isAlive() || d.you.level() != d.them.level() || d.you.hurtTime > 0 && d.age > 2) {
+                d.end();
+                continue;
+            }
+            d.yaw += d.spin;
+            Vec3 f = ahead(d.yaw).scale(0.42);
+            hold(d.them, d.at.subtract(f), d.yaw);
+            hold(d.you, d.at.add(f), d.yaw + 180);
+            if (d.them instanceof Person p) {
+                p.held = true;
+            }
+            if (d.age % 60 == 0) {
+                // for whoever has only just come close enough to see
+                Net.around(d.you, "duo.on", d.tag());
+            }
+        }
+    }
+
+    private static void hold(LivingEntity e, Vec3 at, float yaw) {
+        e.setDeltaMovement(Vec3.ZERO);
+        e.fallDistance = 0;
+        if (e.position().distanceToSqr(at) > 0.02) {
+            if (e instanceof ServerPlayer p) {
+                p.connection.teleport(at.x, at.y, at.z, yaw, 0);
+            } else {
+                e.moveTo(at.x, at.y, at.z, yaw, 0);
+            }
+        }
+        if (!(e instanceof ServerPlayer)) {
+            e.setYRot(yaw);
+            e.yBodyRot = yaw;
+            e.yHeadRot = yaw;
+        }
+    }
+
+    public static void clear() {
+        ALL.clear();
+    }
+}

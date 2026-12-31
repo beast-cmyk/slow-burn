@@ -1,0 +1,140 @@
+// Dr Isla Winter. Calm, exact, tired, and secretly halfway through a very silly romance novel.
+own scent = clean linen and rosemary
+== meet
+* A woman in a white coat looks at you over a pair of spectacles that she then takes off, because she doesn't need them.
+: Name, age, and what you've done to yourself.
+? "{you}. Nothing yet. I've only just got here." | love+8 | name
+? "I think I've just lost my balance." | heat+12 love+4 mood:smirk | flirt
+? "What if there's nothing wrong with me?" | love+8 mood:warm | wrong
+# flirt
+* She takes your pulse, looks at her watch, and raises one eyebrow by about a millimetre.
+: It's rather fast. I shall put it down to the stairs. There aren't any stairs.
+-> on
+# wrong
+: Then you'd be the first. Everybody who moves to a place like this is mending something.
+-> on
+# name
+: Then you're the only person in Lantern Bay who's come to see me when they were well. How novel. Do sit down.
+# on
+: Dr Winter. Isla, if you must. Most people mustn't.
+!act:write
+== must.night love>=230 once first=8
+!mood:sleepy
+* It's past midnight, and the clinic lamp is still lit. She's sitting on the floor with her back against the cupboard and her hair coming down.
+: Dev's little nephew. A fever. He's all right. He'll be all right. I held his hand for nine hours, and now I can't seem to get up.
+? Sit down on the floor too. | love+25 trust+15 | floor
+? "Who holds yours?" | heat+15 love+22 trust+12 mood:startled | hand
+# hand
+* She thinks about it as if it were a question in an examination that she hadn't studied for.
+# floor
+~ After a while, very slowly, as though she were falling asleep on a train, her head comes down on your shoulder.
+: I don't do this.
+: I'm aware that I'm doing it.
+!heat+16 love+15 mood:shy
+== talk.book love<320 once first=3
+* There's a paperback under the medical journals. It has a pirate on the cover. She sees you see it.
+: That's evidence.
+? "Of what?" | love+10 mood:flustered | what
+? "Does he get the girl?" | heat+6 love+16 mood:shy | girl
+? Say nothing, and put it back exactly where it was. | trust+12 love+12 mood:shy | nothing
+# what
+: Of... tropical illness. He has scurvy. In chapter nine. It's very well researched.
+.
+# girl
+: SHE gets HIM. In a storm. I've read that page rather a lot. For the weather.
+.
+# nothing
+: Thank you. I know where you live, naturally, if it ever gets about.
+.
+== talk.city love>=90 once first=3
+: I ran a ward with sixty beds. I knew everyone's chart, and I didn't know anybody's name.
+? "And here?" | trust+8 love+10 | here
+? "What's my name?" | heat+10 love+12 mood:shy | name
+# here
+: Here I know what they have for breakfast. It's extremely inefficient. I've never been so good at my job.
+.
+# name
+* She says it. Just that, just once, as if she'd been keeping it somewhere clean.
+.
+== talk.tea cool=5 love>=120
+* She makes tea the way other people defuse bombs.
+: You're not sleeping. You've rubbed your left eye twice. Drink that.
+? "Is that your professional opinion?" | love+8 mood:warm | pro
+? "I've been thinking about somebody." | heat+14 love+8 mood:startled | who
+# pro
+: No. My professional opinion is that you're perfectly well. That was the other sort.
+.
+# who
+: Ah. // * She pours tea into a cup that's already full. It goes everywhere. She doesn't notice.
+.
+== flirt.pulse cool=2
+* She has two fingers on the inside of your wrist.
+: Ninety-four. You've been sitting down for ten minutes. Explain.
+? "It was sixty until you touched me." | heat+18 love+8 mood:flustered |
+? "You're the doctor." | heat+8 love+6 mood:smirk |
+? Turn your hand over and take hers. "What's yours?" | heat+18 love+8 mood:startled |
+: That's... it isn't... one can't count one's own. It's bad practice.
+== flirt.glasses cool=3 love>=90
+? "You don't need those spectacles, do you?" | heat+8 love+10 mood:startled |
+? Take them off her, carefully. | heat+18 love+6 mood:flustered |
+* She blinks at you. Without them she looks as if somebody had left a door open.
+: They make people listen. And they give me something to look over. I find that I'm... less good at looking straight at you.
+== flirt.bandage cool=4 love>=170
+* You've cut your finger. It's a very small cut. She's been bandaging it for a quarter of an hour.
+? "Will I live?" | heat+8 love+8 mood:smirk |
+? "You could have finished that ages ago." | heat+16 love+8 mood:flustered |
+? "Kiss it better." | heat+20 love+8 mood:startled |
+* There's a pause in which you can hear the clock.
+: There's no evidence at all that that works. // * She does it anyway, quickly, and then goes and washes her hands for no reason.
+own hello = You look well. How disappointing.
+own hello.warm = I'd a feeling you'd come in. I've no clinical basis for it.
+own hello.love = Come here. Let me look at you. That isn't medical.
+own hello.rain = You'll catch cold. I'd have to look after you. ... Don't look so hopeful.
+own again = Symptoms? No? You simply came back. I see.
+own dressed = I'm going to need you to stand over there. Further. I've got a needle in my hand.
+own hurt = The clinic's closed.
+own jealous = I'm told you've been seeing somebody else. I've diagnosed myself with it. It's jealousy. There's no treatment.
+own jealous.soft = I'm a grown woman and I snapped a pencil. I liked that pencil.
+own jealous.hard = My hands never shake. Look. LOOK at that. That's you. That's your doing.
+own almost = I've reread the page with the storm. I'm afraid you were in it.
+own weather = Good weather for broken ankles.
+own dream = I dreamt that everybody was well, and I'd nothing to do. I walked about in a garden. I was furious.
+own dream.2 = Then somebody asked me to sit down. It wasn't such a bad dream, after that.
+own hands = You've a small scar on that thumb. I noticed it the first day. I notice things. It's a condition.
+own close.first = I ought to tell you that my heart rate is quite absurd. I ought to tell you to sit down. I'm not going to.
+own close = Is that a request for a second opinion?
+own after.first = Chapter eleven. // * She sounds quite faint. // It said there'd be bells. I thought that was only style.
+own after = Doctor's orders. Three times a day. With food. Or without.
+own after.deep = I've forgotten the names of all the bones. I knew two hundred and six of them a minute ago.
+own after.rain = We're both going to be ill, and I'm going to enjoy every second of it.
+own turned = Don't. I'd have to feel something about it, and I've a full waiting room.
+own early = Your timing needs work. I'd suggest practice. Later.
+own broke = That'll be a patient. It's always a patient. I'm going to be extremely short with that patient.
+own steady.1 = You ought to know what you're getting. I work all night. I correct people. I've told a dying man that his grammar was wrong.
+own steady.2 = Then it's a yes. I'd like it on your chart.
+own love.2 = I love you. I've ruled out everything else.
+own propose.yes = Yes. Yes, and I'd like a second opinion, and the second opinion is also yes. // * She's laughing and crying. She's trying to take her own pulse.
+own vow.1 = I've spent my life learning how things break. You came in with nothing wrong with you, and mended me.
+own vow.2 = In sickness, I'll be very good at. In health, I'll need some help. I promise to come home. I promise to sit down.
+own yes = I've somebody covering for me. I arranged it on Tuesday. In case you asked.
+own picnic.1 = I've brought a first-aid kit. I've also brought cake. I contain multitudes.
+own berry = That's entirely unhygienic. Do it again.
+own cloud = That's a lung. That one's a lung as well. I may need more holidays.
+own stars.1 = The light's thousands of years old. It's come all that way to land on your face. I call that good judgement.
+own dance.1 = I read about this. There's an entire chapter on where one puts one's hands.
+own dance.good = Nobody told me that you're allowed to just... close your eyes.
+own dinner.1 = I took the white coat off. I feel as if I'd come out without my skin.
+own nobody = I've written one. A novel. There's a doctor in it. She gets rescued. She's furious about it for four chapters. You may never read it. ... You may read it.
+own rain.1 = It's a well-known fact that sharing warmth is a sound medical practice. It's page one.
+own shut = That's TWO coats, a pneumonia, and possibly a... // * And she's laughing, with her hair in her eyes, and she looks about nineteen seconds old.
+own roof.3 = I fell asleep. I haven't slept for a whole night in eleven years. What did you DO?
+own kitchen.1 = I can take out an appendix. I can't boil an egg. Please don't tell the others.
+own fire.2 = Nobody has knocked at that door for two hours. I keep listening for it. I keep hoping they won't.
+own year.1 = Every year I spend this in the clinic, waiting for the first idiot with a firework. Nadia's got a bucket. I've got you.
+own wait = I've counted every minute since ten. One hundred and forty. That's not love, that's only arithmetic. It's also love.
+own morning = I've been up for an hour, watching you breathe. You do it very well.
+own letter.morning.1 = Called out at five. Mrs Pell's hip.||Breakfast is under the lid. There's a vegetable in it. That's a threat and a kiss.\n\nI.
+own letter.ex = {you},\n\nI've reviewed the case. I made errors. So did you. I'd call it fifty-fifty.||I find that I'm no longer interested in who was right.\n\nI.W.
+own letter.crush = Dear {you},\n\nYour check-up is overdue.||You've not got one. I invented it. Please come anyway.\n\nI. Winter
+own note.0 = Dr Winter took your pulse and called it interesting. She doesn't need those spectacles.
+own note.2 = Isla overfilled a teacup today because of something you said. She'd like it kept off the record.

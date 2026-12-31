@@ -1,0 +1,155 @@
+// Theo Marsh, who fishes. Doesn't say much. Means all of it.
+own scent = salt and pine tar
+== meet
+* A man at the end of the pier is mending a net. He doesn't look up.
+: Mind the third plank.
+* You step on the third plank.
+~ An arm round your middle, quick as anything, and then you're standing on wood again and he's back at his net, as if it hadn't happened.
+? "Thank you." | love+10 | thanks
+? "You could mend the plank." | love+12 mood:smirk | plank
+? "Do that again." | heat+14 love+6 mood:startled | again
+# thanks
+: Mm.
+-> on
+# plank
+: Then how would I meet anybody?
+-> on
+# again
+* He does look up, then. It takes him some time to look down again.
+# on
+: Theo. You're Odile's. She used to bring me soup and tell me I was too thin. I wasn't. It was good soup.
+!act:fish
+== must.brother love>=230 once first=8
+!mood:sad
+* The boat's pulled up on the sand. There's a name on it under the paint, an old one, that he's never quite painted over.
+: Sam. My brother. Six years this week.
+: He was better at it than me. He'd look at the water and he'd just know. I looked at the water and I saw water.
+? Sit down next to him. | love+25 trust+15 | sit
+? "Tell me about him." | love+20 trust+20 | tell
+# tell
+: Laughed at his own jokes. Before he got to the end of them. You'd never hear the end. I'd give a good deal to know how some of them went.
+# sit
+* Nothing gets said for a long time. The tide comes in as far as your boots.
+: I don't take people out. In the boat. I've not wanted to have somebody to lose.
+* He looks at you, and then very quickly at a gull.
+: I've been thinking I might.
+!heat+18 love+18 mood:shy
+== talk.knot love<300 once first=3
+: Give me your hand. This is a bowline.
+~ Rope round your wrist, and his hands, brown and careful. He ties it, and unties it, and ties it again.
+? "Show me once more." You've got it perfectly well. | heat+12 love+12 mood:smirk | more
+? Do it yourself, first time. | love+16 mood:warm | good
+# more
+: You had it the first time. // * He shows you again anyway.
+.
+# good
+: Huh. // * From Theo, that's a parade.
+.
+== talk.sea love>=80 once first=3
+: People ask if I get lonely out there. I don't. It's coming back in that's lonely. You see all the windows.
+? "Which one do you look for?" | heat+10 love+12 mood:shy | which
+? "I'll put a lamp in mine." | love+20 trust+6 mood:flustered | lamp
+# which
+: Didn't use to be one.
+.
+# lamp
+* He mends the same bit of net three times.
+: That'd be good. That'd be all right.
+.
+== talk.joke cool=5 love>=140
+: What did the fish say when it swam into a wall?
+? "What?" | love+10 | end
+? "Dam." | love+16 mood:happy | dam
+# end
+: Dam. // * He's been saving that. He's so pleased that you can't help it, you laugh till your ribs hurt.
+.
+# dam
+* He puts the net right down.
+: ...Sam's only one I ever heard the end of. Nobody's ever got it.
+.
+== flirt.quiet cool=2
+: You're staring.
+? "You're worth it." | heat+14 love+8 mood:flustered |
+? "There's a fish on your hat." | love+8 mood:happy |
+? "So are you." | heat+12 love+8 mood:shy |
+* He goes slowly, thoroughly red, from the collar up.
+== flirt.sweater cool=4 love>=100
+* You're shivering. Without a word he pulls his jersey off over his head and puts it on you.
+~ It comes down past your hands. It's still warm. It smells of {scent}, and you're never giving it back.
+? "How do I look?" | heat+12 love+8 mood:flustered |
+? "Now you'll be cold." | love+12 mood:warm |
+? Put your nose in the collar. He sees you do it. | heat+18 love+8 mood:startled |
+: Keep it. Suits you. // * He clears his throat. // Everything does.
+== flirt.arms cool=4 love>=180
+* The rope's jammed. He reaches round you from behind to show you, one arm on each side.
+: Pull. No. Like this.
+~ You both seem to have lost interest in the rope.
+? Lean back, an inch. | heat+20 love+8 mood:flustered |
+? "Like this?" You're doing it wrong on purpose. | heat+14 love+8 mood:smirk |
+? Turn your head. He's right there. | heat+18 love+6 mood:startled |
+* A gull screams. He lets go of the rope, of you, and of a perfectly good bucket, which goes in the sea.
+own hello = Morning. It's gone noon, I suppose.
+own hello.warm = Saw you coming. Saw you from the end of the pier.
+own hello.love = Come here. // * He doesn't say anything else. He puts his chin on the top of your head and stays there.
+own hello.rain = Good rain, this. You're... aye. Good rain.
+own again = Third plank.
+own dressed = * Theo looks at you. Theo looks at the sea. Theo walks into a post. // Aye. You look... aye.
+own hurt = Tide's going.
+own jealous = Heard you were out with somebody. That's all right. You can be out with who you like. // * He's tied the same knot nine times.
+own jealous.soft = It's not my way to say. But I didn't like it. I didn't like it one bit.
+own jealous.hard = Don't make me say it, {you}. I'm no good at saying it. I'd have to show you.
+own almost = I've not slept. Since the other day. Went out at three and caught nothing. Didn't even put a line in.
+own weather = Wind'll turn.
+own weather.2 = Told you.
+own dream = Dreamt the boat could talk.
+own dream.2 = Said I should ask you something. Didn't say what. Useless boat.
+own name = Theo. S'only four letters. You make it sound like more.
+own collar = Hold still. // * He could tie up a ship in a gale with those hands. He can't do your button.
+own flirt.love = I'm not a man for words. So. // * He puts your hand flat on his chest. It's going like an engine. // That.
+own close.first = I'll not say anything. If I say something I'll get it wrong.
+own close = Aye. Come here, then.
+own after.first = ... // * It takes him a full minute. // Well, that's me done for.
+own after = Mm. // * He's smiling. You've seen him do it perhaps twice. He doesn't seem to be able to put it away.
+own after.deep = I've been out in storms that didn't do that to me.
+own after.rain = Sky's coming down. Let it.
+own after.fight = I don't shout. I've not shouted at anybody in ten years. What've you done to me?
+own turned = Not yet. I don't do things by halves, {you}. If I start I'll not be able to stop minding.
+own early = Easy. Easy. Let the line run a bit.
+own broke = Best see to the... boat. It's sinking, or something.
+own gift.loved = * He turns it over and over. // It's just right, this. It's just exactly right.
+own steady.1 = Say it once more. I'd like to have it right. For after.
+own steady.2 = Then that's that. I don't change my mind. I never have.
+own love.1 = Aye.
+own love.2 = I love you. I'll not say it often. So you'll need to remember it. I'll mean it every day in between.
+own propose.yes = Aye. // * He nods. He keeps nodding. He sits down on the ground next to you. // Aye. Yes. God, yes.
+own vow.1 = I'm to say something. I've written it down. // * He looks at the paper, folds it up, and puts it away. // I look for your window. Coming in. That's all it says.
+own vow.2 = I'll always look for your window. And I'll always come in.
+own married = Come on. I've painted the boat. I've put a new name on it. It's yours.
+own yes = Aye. I've got my good boots on. I put them on in case.
+own picnic.1 = Brought fish.
+own picnic.2 = It's good, this. Being on something that keeps still.
+own small = A fisherman. Not everybody gets to be disappointed.
+own fishing.1 = Sit. Don't talk. You can talk. I don't mind it when it's you.
+own stars.1 = You steer by that one. That's the only one I trust. Until lately.
+own stars.2 = I used to think it was big, all this. It's not so big. There's somebody in it.
+own dance.1 = I can't dance. I practised. With an oar. Don't laugh.
+own dance.good = Better than the oar.
+own dance.poor = Oar never complained.
+own dinner.1 = There's a lot of forks.
+own nobody = I sing. When I'm out past the point and nobody's there. I'm not good. I'd do it for you. In the dark.
+own rain.1 = I don't own an umbrella. I bought this one. For {day}.
+own roof.2 = I'm thinking this is the first time I've been up high and looked at the houses. And not the water.
+own kitchen.1 = I'll do the fish. You do the standing there. You're good at it.
+own fire.2 = Quiet's better with you in it.
+own hide.1 = Don't breathe. You can breathe. Just not so nicely.
+own year.1 = Sam always said the bells came over the water a second late. Listen for it. You get midnight twice.
+own wait = Saw your lamp was out. So I lit ours.
+own morning = Tide's at eight. I've let it go without me.
+own letter.morning.1 = Out with the boat. Back by noon. Will look for the window.
+own letter.morning.2 = Caught nothing yesterday. Kept thinking.||Fish on the side. Don't let the cat.
+own letter.ex = {you}.\n\nPut a lamp out on the end of the pier. For anybody who's coming in.\n\nThought I'd say.
+own letter.crush = {you}.\n\nBoat's mended. Seats two.\n\nTheo
+own pass = Third plank. // * Theo lifts one finger off the rope. It's a wave. // Wind's turning.
+own pass.crush = * Theo sees you and drops a bucket. // Was just thinking... no. Nothing. Hello. // * Theo smiles at the sea. It's meant for you.
+own note.0 = Theo fishes off the end of the pier. He's said about eleven words to you. Four of them were "mind the third plank".
+own note.3 = You put a lamp in your window. Theo's boat has started coming in the long way round, past it.

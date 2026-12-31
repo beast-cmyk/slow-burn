@@ -1,0 +1,148 @@
+// Wren, from the lighthouse. Not quite human, very polite about it, and curious.
+own scent = snow, and the inside of a shell
+== meet
+* A girl? No. A woman, with hair the colour of the moon, sitting where the rocks run out. The spray doesn't seem to land on her.
+!mood:dreamy
+: You're warm. I could tell from up there.
+* "Up there" was the top of the lighthouse.
+? "Hello. I'm {you}." | love+12 mood:warm | name
+? "What are you doing out here?" | love+8 | out
+? "You've got the strangest eyes. I like them." | heat+12 love+10 mood:startled | eyes
+# out
+: Practising. Sitting. People do it so well.
+-> on
+# eyes
+: Thank you. I wasn't sure about the colour. I could change it, but I think that's considered rude.
+-> on
+# name
+: {you}. // * She says it carefully, as if it were made of glass. // You just gave it to me. You really ought to be careful who you give that to. I'll look after it.
+# on
+: I'm Wren. It's a small brown bird. I'm not. But I like how it's so loud for something that size.
+== must.light love>=230 once first=8
+* The lamp in the lighthouse isn't lit. She is. Very faintly, at the edges, like a window with somebody at home behind it.
+!mood:shy
+: You ought to see. Before you decide on anything.
+: I was the light. There was one here long before there was a tower. People looked at me from ships and they thought, "home". For four hundred years. So in the end I wanted to see one.
+: It's why I haven't got a heartbeat. I didn't know that people had them. I got everything else from looking.
+? Put your hand where it would be. | heat+20 love+25 trust+10 mood:startled | hand
+? "You're still the same Wren." | love+28 trust+15 | same
+? "Does it hurt? Being so far down?" | trust+18 love+22 | hurt
+# hurt
+: It's very loud. It's very cold. There's soup, though.
+# same
+* She puts out one finger and touches the wet on your cheek, and then looks at the finger.
+: That's salt. You're partly sea. Nobody ever told me that.
+.
+# hand
+~ Nothing. Nothing. And then, against your palm: once.
+* You both look down at it.
+: Oh. // : That's new. That was you, I think.
+!love+15 heat+15 hearts
+== talk.words love<300 once first=3
+: I'm collecting words. Yesterday I got "ajar". It's when a door can't make up its mind.
+? "Mizzle. It's when rain can't make up its mind." | love+18 mood:happy | word
+? "What's your favourite?" | love+12 mood:shy | fav
+# word
+* She claps her hands together. A gull falls off the rail. You think the lamp came on, just for a second, in the middle of the day.
+.
+# fav
+: "Stay." It's what you say to dogs. And to people, but then you say it much more quietly.
+.
+== talk.shop love>=80 once first=3
+: I went to Mira's. I said "one bread, please". She asked me which one. There was more than ONE. I had to go out again and walk round the square.
+? "I'll come with you, next time." | love+16 trust+6 mood:warm |
+? "What did you choose?" | love+12 mood:happy |
+: It's the choosing that's so hard. When you're a light you only ever do the one thing.
+== talk.sleep cool=5 love>=120
+: What's it like? Sleeping. You all go away for hours, and you leave your faces out where anybody could see.
+? "You have to trust whoever's there." | trust+10 love+14 mood:shy |
+? "Try it. Close your eyes." | heat+8 love+12 mood:sleepy |
+? "Do you watch us?" | love+8 heat+6 mood:startled |
+: I tried it once. I dreamt. I thought I'd broken something.
+== flirt.odd cool=2
+: Why do you go red when I look at you? Is it a signal?
+? "Yes." | heat+16 love+8 mood:startled |
+? "It means I'm happy." | love+14 heat+6 mood:shy |
+? "It's catching. Look at your hands." They're glowing. | heat+16 love+12 mood:flustered |
+* She hides them behind her back. It shines through a little at the edges.
+== flirt.touch cool=3 love>=80
+: May I? I've been wondering about that.
+~ One cool finger, down the side of your face, from the temple to the corner of your mouth. She does it as if she were reading.
+? Hold very still. | heat+20 love+8 mood:shy |
+? "My turn." | heat+20 love+10 mood:startled |
+? "What does it say?" | heat+14 love+14 mood:dreamy |
+: It says so much. You all walk about with it just written there.
+== flirt.name cool=4 love>=140
+: I've noticed that everybody has a word that they say differently from all their other words. Mira's is "hot". Theo's is "Sam".
+? "What's mine?" | heat+16 love+12 mood:shy | mine
+? "What's yours?" | heat+20 love+14 mood:flustered | yours
+# mine
+: Mine. I mean my name. You go down at the end of it, like somebody putting down something heavy.
+.
+# yours
+* She says your name. All down the shore, one after another, the lanterns come on.
+: Oh dear.
+.
+own hello = Good... // * She looks at the sky to check. // ...afternoon!
+own hello.warm = I saw you from the top. I came down all of the stairs. There are a hundred and nine. I only counted because you weren't there yet.
+own hello.love = Listen. // * She puts your hand on her ribs. // It does that whenever you come round the corner.
+own hello.rain = It's falling ON you. Does it know that it's allowed?
+own again = You came back! People do that. It's my favourite thing they do.
+own dressed = You're wearing the evening. // * She walks right round you, and she's leaving a faint light on the ground. // I didn't know that people could do that.
+own hurt = It went quiet. In here. I don't think I like having one after all.
+own jealous = There was somebody else's laughing, in your garden. And it was as if I'd swallowed a stone. Is that ordinary?
+own jealous.soft = Then it IS ordinary. That's worse. You all have this, and you still go to the SHOPS?
+own jealous.hard = Every lamp in the harbour went out last night. That was me. I'm sorry. No. I'm not, I'm furious. I've never been furious before. How do you put it down?
+own almost = I went up and shone for six hours. I didn't know what else to do with it.
+own weather = It's a Tuesday. I like them, they aren't trying to be anything.
+own dream = I dreamt I was a small brown bird.
+own dream.2 = I was so loud.
+own hands = You've left your hand there. I'm not going to tell you, in case you take it back.
+own flirt.look = You're doing the thing with your eyes. I've read about the thing with the eyes.
+own collar = I've seen people do that. It never says in the books that it makes your fingers feel like bells.
+own flirt.love = Four hundred years of ships, and I never once wanted to go home with any of them.
+own close.first = I ought to tell you that I might light up. I don't know. Nobody's ever stood here.
+own close = Is it the kissing again? I've been hoping that it was the kissing again.
+own after.first = * Out at the end of the rocks the great lamp has come on by itself, and it's going round and round and round. // Was that right? It FELT right.
+own after = It went four times. It's never gone four times.
+own after.rain = It's raining UP. Look. That's me, I'm afraid. I'll put it back in a moment.
+own after.deep = I know what it's for, now. The other word. "Stay."
+own after.goodnight = Goodnight. That's a wonderful word. You take a whole night, and you just tell it to be good.
+own turned = I'd do it wrong. I want to have understood it first. I'm nearly there. Would you wait for me? People wait, don't they?
+own early = Oh! Was that it? Did I miss it?
+own broke = There's a ship. I still can't not look, when there's a ship.
+own gift.loved = * She holds it up to the light, and the light comes to have a look at it too. // This is the best thing that has ever happened.
+own gift.fine = You've given me an object! I'll put it with the others. I've seven.
+own steady.1 = You'd get old. I don't know if I do. I might have to learn it. Would you show me?
+own steady.2 = Then I choose this one. This door. It isn't ajar any more.
+own love.1 = Say it once more? I want to see what it does. // * The lamp blows a fuse.
+own love.2 = I love you. It's a small word. I thought that it would be longer, it's so big on the inside.
+own propose.1 = Is that a ring? They go round. They don't have an end. Did you KNOW that when you chose it?
+own propose.yes = Yes. // * For just one second it's broad daylight, all along the coast, at whatever hour this is. // Sorry. Yes. Yes!
+own vow.1 = Ships looked at me and thought "home". I never knew what they meant. Then I saw your lamp in your window, from the sea side.
+own vow.2 = I promise to be small, and loud, and here. I promise you every Tuesday. I promise to stay. I'll say it quietly.
+own yes = Going out! On purpose! Together!
+own picnic.1 = I've brought a candle, a shell, and one bread. I chose it by MYSELF.
+own small = I wasn't ever small. What was it like?
+own cloud = I used to be able to see the tops of them. The tops are where they keep all the good parts.
+own stars.1 = That one's rude. That one's asleep. That one says hello, she's a sort of an aunt.
+own star = You can't give me that one. We've met. She'd be so embarrassed.
+own cold = I'm always this temperature. But I should like it very much if you thought that I was cold.
+own dance.1 = I've watched it through the windows for years. I know every step. I didn't know there'd be somebody IN it.
+own dinner.1 = I've been told I'm not to put the candle in my mouth.
+own nobody = I miss it. Being so big. I miss it for about a minute every day. Then somebody says my name.
+own roof.1 = Oh, we're nearly high enough. Hello! Hello, I'm down here now! I've got KNEES!
+own kitchen.1 = We're making the inside of a pot hot, on purpose, so that it turns into dinner. And you all just DO this. Every day!
+own fire.1 = That's a cousin. We don't get on. He's never known when to stop.
+own hide.1 = I'm trying not to shine. It's very hard. Stop being so close. Don't stop.
+own year.1 = You all count backwards, and then you begin again. I think that it's the bravest thing I've ever seen.
+own wait = I left the lamp on. The big one. I'm afraid some ships have come.
+own morning = I did it! I slept! I was gone for HOURS, and when I came back you were still here!
+own letter.morning.1 = Gone to look at the bread.||There's a word on the mirror. I made it with my finger. You have to breathe on it.
+own letter.ex = {you}\n\nIt still does it. When there's a step on the stairs.\n\nThere are a hundred and nine stairs.||It's all right. I only wanted to tell you that it still works. You didn't break it.
+own letter.crush = Dear {you},\n\nThis is a letter. I've never sent one. I believe that you say how you are.\n\nI am bright.||How are you?\n\nYours (I looked it up, it's allowed),\n\nWren
+own pass = Hello! Hello. Hello. // * Wren is standing very close to a wall, learning how it's done. // I've got a hat. Look.
+own pass.crush = * Every lantern on the street gets a little brighter as you go by. // I wasn't following you. I was behind you, going the same way, on purpose. // It went twice. Just now.
+own pass.love = Four times! // * Wren waves with both arms. // I was just telling the sea about you.
+own note.0 = There's somebody at the lighthouse called Wren. She doesn't get wet. You've decided not to ask yet.
+own note.3 = The lamp turns when you walk past. There's nobody up there. Wren says that it's a coincidence, and glows.

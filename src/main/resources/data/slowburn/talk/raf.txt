@@ -1,0 +1,142 @@
+// Rafael Cruz. Nobody can say what he does. Things go missing, and then better things turn up.
+own scent = leather and somebody else's cologne
+== meet
+* Somebody is leaning in the alley by the tavern, in the only patch of shade in the whole street.
+!mood:smirk act:lean
+: You dropped this.
+* He's holding out your purse. You hadn't dropped it.
+? "I didn't drop it." | heat+12 love+8 mood:smirk | didnt
+? "Thank you. That's very honest of you." | love+6 mood:startled | honest
+? "And the watch?" | heat+14 love+14 mood:startled | watch
+# didnt
+: No. But it's a much nicer story, isn't it?
+-> on
+# honest
+* Honest. He says the word over to himself as if he were trying on a hat.
+-> on
+# watch
+* You aren't wearing a watch. He checks his sleeve all the same. Then he starts to laugh.
+: Oh, I like you. That's going to be inconvenient.
+# on
+: Rafael. If anybody asks, I'm in... imports.
+== must.brooch love>=230 once first=8
+!mood:shy
+* No leaning, this time. He's standing up straight, and he looks as if he were wearing another man's shoes.
+: Your great-aunt had a brooch. Blue stones. It went missing eleven years ago.
+* He opens his hand.
+: I was hungry, and I was nineteen, and her window was open. I never sold it. I couldn't. The next day she left the window open again, with a plate of stew on the sill.
+: She did it every night until she died. She never said one word about it.
+? "She knew exactly what she was doing." | love+22 trust+18 | knew
+? Close his fingers over it again. "Then she'd want you to have it." | heat+15 love+28 trust+15 mood:startled | close
+? "Why are you telling me?" | trust+20 love+18 mood:shy | why
+# why
+: Because you look at me as if I were somebody. I thought you ought to know who.
+.
+# knew
+: Most of what I took in this town, I've put back. It took longer than the stealing. It's far harder to break into a house and leave something.
+.
+# close
+~ He can open any lock in the province. He can't seem to open his hand.
+.
+== talk.lock love<300 once first=3
+* He gives you two bent wires and a padlock.
+: Shut your eyes. It isn't force. You just have to listen, and be patient, and pretend that you don't want it.
+~ His breath is by your ear. His hand's over yours. You aren't really thinking about the lock.
+? Hear the click. "Got it." | love+15 heat+8 mood:startled | got
+? "Is it always this... quiet?" | heat+18 love+8 mood:flustered | quiet
+# got
+: Four seconds. You ought to be ashamed of yourself. I'm so proud.
+.
+# quiet
+: No. // * He has to clear his throat. // Usually there's a dog.
+.
+== talk.name love>=90 once first=3
+: Do you want to know something? I've had nine names. Rafael's the only one I didn't choose.
+? "I like that one." | love+14 heat+4 mood:shy | like
+? "What were the others?" | love+10 mood:happy | others
+# like
+: So do I. I'd got out of the habit of answering to it.
+.
+# others
+: I was a bishop once, for an afternoon. I was extremely good. I'd have had to stay on for the wedding.
+.
+== talk.card cool=4 love>=100
+: Pick a card. Don't show me.
+? The queen of hearts. | heat+8 love+8 mood:smirk | q
+? The two of clubs. | love+8 mood:happy | q
+? "It's in your left sleeve." | heat+12 love+14 mood:startled | s
+# q
+* He turns over a card. It's yours. So is the next one. So's every single one in the pack.
+: I only ever cheat for the people I like.
+.
+# s
+* He looks in his left sleeve. He looks at you. He seems to be reconsidering his entire career.
+.
+== flirt.thief cool=2
+: I ought to warn you. I'm a terrible man.
+? "I'll keep an eye on you, then. Both eyes." | heat+16 love+6 mood:smirk |
+? "You carried Mrs Pell's shopping up the hill. I saw you." | heat+8 love+14 mood:startled |
+? "What would you steal from me?" | heat+18 love+6 mood:flustered |
+* The smile's still there, but he's forgotten what he was using it for.
+== flirt.ring cool=3 love>=100
+* Your ring's gone. It's on his little finger. You didn't feel a thing.
+? "Give that back." Hold out your hand, palm up. | heat+14 love+6 mood:smirk |
+? Take his hand, and slide it off yourself, slowly. | heat+20 love+6 mood:flustered |
+? "Check your pockets." You've got his watch. | heat+16 love+16 mood:startled |
+: I'd like it on record that nobody's ever done that to me before.
+== flirt.window cool=5 love>=200
+* A tap at the glass. He's on your roof. It's a perfectly ordinary Tuesday.
+: Your front door was right there, but I've got a reputation.
+? "Come in before you break your neck." | heat+12 love+10 mood:warm |
+? Lean out over the sill. You're nose to nose. | heat+20 love+8 mood:flustered |
+? "Sing something." | heat+8 love+12 mood:happy |
+~ He came all that way over the tiles for five minutes. He forgets to do anything clever with any of them.
+own hello = Well, hello. I didn't touch it. Whatever it was.
+own hello.warm = I had a line ready. I saw you come round the corner and I've lost it. That never happens.
+own hello.love = Caught me. Every time. You always do.
+own again = Forgotten something? Check my pockets.
+own dressed = Santo cielo. // * He's looking about for something to lean on, and there isn't anything. // I've robbed palaces with less in them.
+own hurt = Not today. I've run out of charming.
+own jealous = So there's another man on the job. Or woman. I don't judge. I do mind. I mind a great deal.
+own jealous.soft = I've taken a hundred things that weren't mine. It's the first time I've known how the other side feels.
+own jealous.hard = Do you know what I do when I want something that belongs to somebody else, {you}? Do you? // * He doesn't seem to know either.
+own almost = I've got the best hands on the coast, and I dropped a tray of glasses this morning. I hold you responsible.
+own weather = Good night for it. For a walk, I mean. For a walk.
+own dream = I dreamt I'd got into the biggest vault in the world, and there was one chair in it, and somebody had kept it warm.
+own hands = I should tell you that I've already got your bracelet. This is about something else.
+own close.first = I've always known how to leave a room. Three ways out, every time. // * He's very still. // I can't see any of them.
+own close = Stop, thief.
+own after.first = Give that back. // * He doesn't seem to know what he means. He's got one hand on his own chest. // No. Keep it. Keep it, it's yours.
+own after = I've taken things all my life. Nobody ever just... gave me one.
+own after.deep = Don't talk. I've got a mouth that ruins everything. Don't let me.
+own after.rain = The roof's slippery, I've got one shoe, and I'd do it all again. Now. Shall we?
+own turned = I could be anybody. You don't know who you'd be kissing. I want you to know, first.
+own early = Never rush a lock, cariño.
+own broke = That's the watch! No. No, it's a cat. I've been jumping at cats all my life.
+own steady.1 = You'd want one name out of me. One address. The truth, at breakfast.
+own steady.2 = Then you've got it. All of it. I've gone straight. God help me, I've gone completely straight.
+own love.2 = I love you. That's the truest thing I've ever said, and I was a bishop.
+own propose.1 = I've been on one knee myself. For locks. It never once made me cry.
+own propose.yes = Yes. // * He takes the ring, and looks at it. He, of all people, holds it as if it could break. // Yes. Nobody's ever going to steal this off me.
+own vow.1 = I've come in through a lot of windows. You're the only one who ever opened the door.
+own vow.2 = I promise to use the stairs. I promise you one name, one address, and the truth at breakfast. I promise I'll never look for the way out.
+own picnic.1 = I bought all of this. With money. I've got a receipt. I'm going to frame it.
+own small = Tall. Innocent. I was one of those for about a week.
+own berry = You're good. You've very good hands. I speak as a professional.
+own stars.1 = I've spent more nights out under these than under any roof. They never told on me, not once.
+own dance.1 = Watch your rings. I'm joking. Watch your heart, then. I'm not joking.
+own dinner.1 = I've been in this room four times by way of the ceiling. The chairs are much better.
+own nobody = I leave the money for Oren's rent. Every month. He thinks it's an administrative error.
+own hand = That's how I pick a pocket, you know. That's exactly how. And I couldn't tell you what I had in mine.
+own roof.1 = Now this is what I call a proper room. Mind the weathercock, he's a snitch.
+own kitchen.1 = Everything I know about cooking, I learnt from a windowsill.
+own hide.1 = I'll have you know that I'm considered very good at this.
+own hide.2 = They've gone. They went ages ago. I should have said so. I'm not a good man, {you}.
+own year.1 = Everybody's down here. Every house is empty. And I haven't even thought about it. I only thought about it just now.
+own wait = You came in by the door. So did I! We're so respectable.
+own morning = I was going to bring you breakfast in bed. Then I got distracted by the bed. By you being asleep. You frown. It's charming.
+own letter.morning.1 = Amor,\n\nGone out. LEGALLY.||Your ring's in the sugar. I was only showing off.\n\nR.
+own letter.ex = {you},\n\nI came by last night. I didn't come in. Your window was open.\n\nYou ought to lock it.||No. Don't lock it.\n\nR.
+own letter.crush = {you},\n\nI have something of yours. I won't say what. You'll have to come and look for it.||It's a button. I've had it for weeks.\n\nR.
+own note.0 = Rafael gave you back a purse you hadn't dropped. Count your spoons. He's got a very nice smile. Count them twice.
+own note.1 = You've caught Rafael doing three good deeds. He's begged you not to tell anyone.

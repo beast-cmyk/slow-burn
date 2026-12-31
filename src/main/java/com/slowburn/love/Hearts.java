@@ -1,0 +1,159 @@
+package com.slowburn.love;
+
+import com.slowburn.net.Net;
+import com.slowburn.person.Wear;
+import com.slowburn.person.Who;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.saveddata.SavedData;
+
+import java.util.EnumMap;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+
+/** Everybody's feelings about everybody, kept with the world. */
+public class Hearts extends SavedData {
+    /** One player's side of it. */
+    public static final class Heart {
+        private final EnumMap<Who, Bond> bonds = new EnumMap<>(Who.class);
+        public Wear wear;
+        /** Another player, if that's who it is. */
+        public UUID partner;
+        public boolean wed, letter;
+        public int day = -1;
+
+        public Bond with(Who w) {
+            return this.bonds.computeIfAbsent(w, k -> new Bond());
+        }
+
+        /** The one this player is with, or null. */
+        public Who own() {
+            for (Who w : Who.values()) {
+                if (with(w).together()) {
+                    return w;
+                }
+            }
+            return null;
+        }
+
+        public void dress(ServerPlayer p, Wear w) {
+            boolean yours = false;
+            for (Wear f : Wear.FOR_YOU) {
+                yours |= f == w;
+            }
+            this.wear = yours ? w : null;
+            of(p.server).setDirty();
+            shown(p, p);
+        }
+
+        /** Tell somebody what this player has on. */
+        public void shown(ServerPlayer p, ServerPlayer to) {
+            CompoundTag t = new CompoundTag();
+            t.putInt("who", p.getId());
+            t.putInt("wear", this.wear == null ? -1 : this.wear.ordinal());
+            if (to == p) {
+                Net.around(p, "wear", t);
+            } else {
+                Net.to(to, "wear", t);
+            }
+        }
+
+        public void diary(ServerPlayer p) {
+            CompoundTag t = new CompoundTag();
+            for (Who w : Who.values()) {
+                Bond b = with(w);
+                CompoundTag one = new CompoundTag();
+                one.putInt("love", b.love);
+                one.putInt("heat", b.heat);
+                one.putInt("kisses", b.kisses);
+                one.putInt("state", b.state.ordinal());
+                one.putBoolean("met", b.talkDay >= 0);
+                one.putString("note", Talk.note(w, b));
+                t.put(w.id(), one);
+            }
+            t.putInt("wear", this.wear == null ? -1 : this.wear.ordinal());
+            Net.to(p, "diary", t);
+        }
+
+        private CompoundTag save() {
+            CompoundTag t = new CompoundTag();
+            this.bonds.forEach((w, b) -> t.put(w.id(), b.save()));
+            t.putInt("wear", this.wear == null ? -1 : this.wear.ordinal());
+            t.putBoolean("wed", this.wed);
+            t.putBoolean("letter", this.letter);
+            t.putInt("day", this.day);
+            if (this.partner != null) {
+                t.putUUID("partner", this.partner);
+            }
+            return t;
+        }
+
+        private static Heart load(CompoundTag t) {
+            Heart h = new Heart();
+            for (Who w : Who.values()) {
+                if (t.contains(w.id(), Tag.TAG_COMPOUND)) {
+                    h.bonds.put(w, Bond.load(t.getCompound(w.id())));
+                }
+            }
+            h.wear = Wear.at(t.getInt("wear"));
+            h.wed = t.getBoolean("wed");
+            h.letter = t.getBoolean("letter");
+            h.day = t.getInt("day");
+            h.partner = t.hasUUID("partner") ? t.getUUID("partner") : null;
+            return h;
+        }
+    }
+
+    private final Map<UUID, Heart> all = new HashMap<>();
+
+    public static Hearts of(MinecraftServer s) {
+        return s.overworld().getDataStorage().computeIfAbsent(Hearts::load, Hearts::new, "slowburn_hearts");
+    }
+
+    public static Heart of(ServerPlayer p) {
+        Hearts h = of(p.server);
+        h.setDirty();
+        return h.all.computeIfAbsent(p.getUUID(), k -> new Heart());
+    }
+
+    /** Whether somebody else is already with this person. */
+    public UUID taken(Who w, UUID but) {
+        for (Map.Entry<UUID, Heart> e : this.all.entrySet()) {
+            if (!e.getKey().equals(but) && e.getValue().with(w).together()) {
+                return e.getKey();
+            }
+        }
+        return null;
+    }
+
+    /** Who this person is married to, or null. */
+    public UUID wedTo(Who w) {
+        for (Map.Entry<UUID, Heart> e : this.all.entrySet()) {
+            if (e.getValue().with(w).state == Bond.State.MARRIED) {
+                return e.getKey();
+            }
+        }
+        return null;
+    }
+
+    static Hearts load(CompoundTag t) {
+        Hearts h = new Hearts();
+        for (String k : t.getAllKeys()) {
+            try {
+                h.all.put(UUID.fromString(k), Heart.load(t.getCompound(k)));
+            } catch (IllegalArgumentException e) {
+                com.slowburn.SlowBurn.LOG.warn("Nobody is called {}", k);
+            }
+        }
+        return h;
+    }
+
+    @Override
+    public CompoundTag save(CompoundTag t) {
+        this.all.forEach((k, v) -> t.put(k.toString(), v.save()));
+        return t;
+    }
+}

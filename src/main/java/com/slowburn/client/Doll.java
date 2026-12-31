@@ -1,0 +1,213 @@
+package com.slowburn.client;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.util.Mth;
+import org.joml.Matrix3f;
+import org.joml.Matrix4f;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
+
+/**
+ * A Minecraft body with elbows, knees and a waist, put together from an ordinary skin. It's used for the people of the town and,
+ * while something is happening between you, for you. It stands on y = 0 and looks along +z, so its right is -x. Sixteenths of a block.
+ */
+public final class Doll {
+    /** Where its parts are, counted from the ground between its feet. */
+    public final Matrix4f root = new Matrix4f(), belly = new Matrix4f(), chest = new Matrix4f(), head = new Matrix4f();
+    /** The upper arms and thighs (right, left, right, left), and what's below the elbow or knee. */
+    public final Matrix4f[] upper = { new Matrix4f(), new Matrix4f(), new Matrix4f(), new Matrix4f() }, lower = { new Matrix4f(), new Matrix4f(), new Matrix4f(), new Matrix4f() };
+    private final Quaternionf[] arm = { new Quaternionf(), new Quaternionf() };
+    private final float[] bend = new float[4];
+    public boolean slim;
+    private float lean;
+
+    private static float rad(float d) {
+        return d * Mth.DEG_TO_RAD;
+    }
+
+    /** Work out where everything is. */
+    public Doll solve(Pose q) {
+        float[] v = q.v;
+        root.identity().translate(-v[Pose.X], v[Pose.Y], v[Pose.Z]).rotateY(rad(-v[Pose.YAW])).translate(0, 12, 0).rotateX(rad(v[Pose.PITCH])).rotateZ(rad(v[Pose.ROLL]));
+        float tb = v[Pose.TB], tt = v[Pose.TT], ts = v[Pose.TS];
+        belly.set(root).rotateY(rad(-tt * 0.5f)).rotateZ(rad(ts * 0.5f)).rotateX(rad(tb * 0.55f));
+        chest.set(belly).translate(0, 6, 0).rotateY(rad(-tt * 0.5f)).rotateZ(rad(ts * 0.5f)).rotateX(rad(tb * 0.45f));
+        head.set(chest).translate(0, 6, 0).rotateY(rad(-v[Pose.HT])).rotateX(rad(v[Pose.HB])).rotateZ(rad(v[Pose.HS]));
+        lean = Mth.clamp((float) Math.tan(rad(tb * 0.45f) / 2) * 2.2f, -1.5f, 1.5f);
+        arm[0].identity().rotateZ(rad(-v[Pose.RAO])).rotateX(rad(-v[Pose.RAF])).rotateY(rad(-v[Pose.RAT]));
+        arm[1].identity().rotateZ(rad(v[Pose.LAO])).rotateX(rad(-v[Pose.LAF])).rotateY(rad(v[Pose.LAT]));
+        bend[0] = -v[Pose.RE];
+        bend[1] = -v[Pose.LE];
+        bend[2] = v[Pose.RK];
+        bend[3] = v[Pose.LK];
+        arms();
+        upper[2].set(root).translate(-1.9f, 0, 0).rotateZ(rad(-v[Pose.RLO])).rotateX(rad(-v[Pose.RLF]));
+        upper[3].set(root).translate(1.9f, 0, 0).rotateZ(rad(v[Pose.LLO])).rotateX(rad(-v[Pose.LLF]));
+        for (int i = 2; i < 4; i++) {
+            lower[i].set(upper[i]).translate(0, -6, 0).rotateX(rad(bend[i]));
+        }
+        return this;
+    }
+
+    private float shoulder() {
+        return slim ? 5.5f : 6;
+    }
+
+    private void arms() {
+        for (int i = 0; i < 2; i++) {
+            upper[i].set(chest).translate(i == 0 ? -shoulder() : shoulder(), 4, 0).rotate(arm[i]);
+            lower[i].set(upper[i]).translate(0, -4, 0).rotateX(rad(bend[i]));
+        }
+    }
+
+    /**
+     * Put a hand somewhere: the palm goes to this place (counted from the same ground as the body), as far as the arm can reach, some
+     * of the way from where it was. The elbow goes towards the pole, which is a direction seen from the chest.
+     */
+    public void reach(int i, Vector3f to, Vector3f pole, float much) {
+        if (much <= 0.001f) {
+            return;
+        }
+        Vector3f t = chest.invertAffine(new Matrix4f()).transformPosition(new Vector3f(to)).sub(i == 0 ? -shoulder() : shoulder(), 4, 0);
+        float a = 4, b = 5.4f, d = Mth.clamp(t.length(), 2.2f, a + b - 0.05f);
+        t.normalize();
+        float at = (a * a - b * b + d * d) / (2 * d), out = (float) Math.sqrt(Math.max(0, a * a - at * at));
+        Vector3f side = new Vector3f(pole).sub(new Vector3f(t).mul(pole.dot(t)));
+        if (side.lengthSquared() < 1.0E-4f) {
+            side.set(0, -1, 0).sub(new Vector3f(t).mul(-t.y));
+        }
+        side.normalize();
+        Vector3f elbow = new Vector3f(t).mul(at).add(new Vector3f(side).mul(out)), up = new Vector3f(elbow).normalize(), fore = new Vector3f(t).mul(d).sub(elbow).normalize();
+        // the arm hangs along -y and folds forward, towards its own +z
+        Vector3f y = new Vector3f(up).negate(), z = new Vector3f(fore).sub(new Vector3f(up).mul(fore.dot(up)));
+        if (z.lengthSquared() < 1.0E-5f) {
+            z.set(side).negate();
+        }
+        z.normalize();
+        Vector3f x = new Vector3f(y).cross(z);
+        Quaternionf q = new Quaternionf().setFromNormalized(new Matrix3f(x, y, z));
+        float fold = (float) Math.toDegrees(Math.acos(Mth.clamp(fore.dot(up), -1, 1)));
+        arm[i].slerp(q, much);
+        bend[i] = Mth.lerp(much, bend[i], -fold);
+        arms();
+    }
+
+    /** Become some of the way from another body to this one: what each of its joints does, and where its arms had got to. */
+    void from(Doll o, Pose was, Pose q, float k) {
+        Quaternionf[] a = { new Quaternionf(o.arm[0]), new Quaternionf(o.arm[1]) }, b = { new Quaternionf(arm[0]), new Quaternionf(arm[1]) };
+        float[] c = { o.bend[0], o.bend[1], bend[0], bend[1] };
+        Pose m = new Pose().set(was).mix(q, k);
+        q.set(m);
+        solve(m);
+        for (int i = 0; i < 2; i++) {
+            arm[i].set(a[i]).slerp(b[i], k);
+            bend[i] = Mth.lerp(k, c[i], c[i + 2]);
+        }
+        arms();
+    }
+
+    /** Some place on the body, counted from the ground it stands on. */
+    public Vector3f point(Matrix4f part, float x, float y, float z) {
+        return part.transformPosition(new Vector3f(x, y, z));
+    }
+
+    // ------------------------------------------------------------------ drawing
+
+    private VertexConsumer to;
+    private int light, overlay;
+    private float r = 1, g = 1, b = 1, a = 1, fat;
+
+    public Doll colour(float r, float g, float b, float a) {
+        this.r = r;
+        this.g = g;
+        this.b = b;
+        this.a = a;
+        return this;
+    }
+
+    /** Which parts of the skin to draw. */
+    public static final int HEAD = 1, HAT = 2, BODY = 4, JACKET = 8;
+
+    public void draw(PoseStack p, VertexConsumer to, int light, int overlay, int what, float fat) {
+        this.to = to;
+        this.light = light;
+        this.overlay = overlay;
+        for (int layer = 0; layer < 2; layer++) {
+            if ((what & (layer == 0 ? BODY : JACKET)) != 0) {
+                this.fat = fat + layer * 0.25f;
+                int dv = layer * 16;
+                at(p, belly);
+                float c = lean, f = this.fat;
+                quads(p, -4 - f + 0.01f, 4 + f - 0.01f, -2 - f + 0.01f, 2 + f - 0.01f, 6.4f - c, 6.4f + c, -f, -f, 16, 16 + dv, 8, 4, 6, 12, false, true);
+                p.popPose();
+                at(p, chest);
+                quads(p, -4 - f, 4 + f, -2 - f, 2 + f, 6 + f, 6 + f, c, -c, 16, 16 + dv, 8, 4, 0, 6, true, false);
+                p.popPose();
+                float w = slim ? 1.5f : 2;
+                limb(p, 0, w, 40, 16 + dv);
+                limb(p, 1, w, 32 + layer * 16, 48);
+                limb(p, 2, 2, 0, 16 + dv);
+                limb(p, 3, 2, 16 - layer * 16, 48);
+            }
+            if ((what & (layer == 0 ? HEAD : HAT)) != 0) {
+                this.fat = fat + layer * 0.5f;
+                at(p, head);
+                box(p, -4, 0, -4, 4, 8, 4, layer * 32, 0, 8, 8, 0, 8, true, true);
+                p.popPose();
+            }
+        }
+    }
+
+    /** Go to a part of the body. The caller has to pop. */
+    public static void at(PoseStack p, Matrix4f m) {
+        p.pushPose();
+        p.last().pose().mul(m);
+        p.last().normal().mul(new Matrix3f(m));
+    }
+
+    /** An arm or a leg. Both halves are cut along the slant of the bend, so there's no gap in the elbow. */
+    private void limb(PoseStack p, int i, float w, int u, int v) {
+        float top = i < 2 ? 2 : 0, mid = top - 6, cut = Mth.clamp((float) Math.tan(rad(bend[i]) / 2) * (2 + fat), -2.6f, 2.6f);
+        int wide = w < 2 ? 3 : 4;
+        at(p, upper[i]);
+        quads(p, -w - fat, w + fat, -2 - fat, 2 + fat, top + fat, top + fat, mid - cut, mid + cut, u, v, wide, 4, 0, 6, true, false);
+        p.popPose();
+        at(p, lower[i]);
+        quads(p, -w - fat, w + fat, -2 - fat, 2 + fat, cut, -cut, -6 - fat, -6 - fat, u, v, wide, 4, 6, 12, false, true);
+        p.popPose();
+    }
+
+    /** A box with a slanted top or bottom: tf and tb are the heights of its top at the front and the back, bf and bb of its bottom. */
+    private void quads(PoseStack p, float x0, float x1, float z0, float z1, float tf, float tb, float bf, float bb, int u, int v, int w, int d, int r0, int r1, boolean top, boolean bottom) {
+        float vt = v + d + r0, vb = v + d + r1;
+        side(p, x0, tb, z0, x0, bb, z0, x0, bf, z1, x0, tf, z1, u, vt, u + d, vb, -1, 0, 0);
+        side(p, x0, tf, z1, x0, bf, z1, x1, bf, z1, x1, tf, z1, u + d, vt, u + d + w, vb, 0, 0, 1);
+        side(p, x1, tf, z1, x1, bf, z1, x1, bb, z0, x1, tb, z0, u + d + w, vt, u + d + w + d, vb, 1, 0, 0);
+        side(p, x1, tb, z0, x1, bb, z0, x0, bb, z0, x0, tb, z0, u + d + w + d, vt, u + d + w + d + w, vb, 0, 0, -1);
+        if (top) {
+            side(p, x0, tb, z0, x0, tf, z1, x1, tf, z1, x1, tb, z0, u + d, v, u + d + w, v + d, 0, 1, 0);
+        }
+        if (bottom) {
+            side(p, x0, bf, z1, x0, bb, z0, x1, bb, z0, x1, bf, z1, u + d + w, v, u + d + w + w, v + d, 0, -1, 0);
+        }
+    }
+
+    private void box(PoseStack p, float x0, float y0, float z0, float x1, float y1, float z1, int u, int v, int w, int d, int r0, int r1, boolean top, boolean bottom) {
+        float hi = y1 + (top ? fat : 0), lo = y0 - (bottom ? fat : 0);
+        quads(p, x0 - fat, x1 + fat, z0 - fat, z1 + fat, hi, hi, lo, lo, u, v, w, d, r0, r1, top, bottom);
+    }
+
+    private void side(PoseStack p, float ax, float ay, float az, float bx, float by, float bz, float cx, float cy, float cz, float dx, float dy, float dz, float u0, float v0, float u1, float v1, float nx, float ny, float nz) {
+        Matrix4f m = p.last().pose();
+        Matrix3f n = p.last().normal();
+        put(m, n, ax, ay, az, u0, v0, nx, ny, nz);
+        put(m, n, bx, by, bz, u0, v1, nx, ny, nz);
+        put(m, n, cx, cy, cz, u1, v1, nx, ny, nz);
+        put(m, n, dx, dy, dz, u1, v0, nx, ny, nz);
+    }
+
+    private void put(Matrix4f m, Matrix3f n, float x, float y, float z, float u, float v, float nx, float ny, float nz) {
+        to.vertex(m, x, y, z).color(r, g, b, a).uv(u / 64, v / 64).overlayCoords(overlay).uv2(light).normal(n, nx, ny, nz).endVertex();
+    }
+}

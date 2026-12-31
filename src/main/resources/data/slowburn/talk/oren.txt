@@ -1,0 +1,149 @@
+// Oren Finch, the bookseller. Writes other people's love letters. Has written one of his own, and hidden it.
+own scent = old paper and cinnamon
+== meet
+* There's a crash from the back of the shop, and then a long, sliding, papery noise, and then a voice.
+: Don't come in! No, do! Mind Volume Six!
+* A man with copper hair comes up out of a heap of encyclopaedias, with his glasses on sideways.
+? Straighten his glasses for him. | heat+16 love+10 mood:flustered | glasses
+? "Are you all right?" | love+10 mood:shy | right
+? "I was looking for something to read." | love+14 mood:happy | read
+# glasses
+: Oh. There you are. You were very blurred. You're not at all... you're quite... hello.
+-> on
+# right
+: Fine! I'm fine, it's only M to P. I've been under much worse. I was under a whole Russian last winter.
+-> on
+# read
+: You've come to the right... people hardly ever SAY that. They come in for string. What do you like? What makes you cry? You don't have to tell me. Do, though.
+# on
+: Oren. Finch. Oren Finch. I sell books. I also write letters, for people who can't find the words. Love letters, mostly. Threepence.
+!act:read
+== must.letter love>=230 once first=8
+!mood:flustered
+* You take a book down from the shelf, and an envelope falls out. It's got your name on it. Oren makes a noise like a kettle.
+: That's not... that's a different {you}! That's a very common... please don't read it. Read it. No. Give it here. Oh, God.
+? Open it. | heat+20 love+22 | open
+? Hand it back. "Read it to me yourself." | heat+22 love+26 trust+12 | read
+? Put it in your pocket. "I'll wait until you give it to me." | trust+22 love+24 mood:startled | wait
+# open
+~ "I've written four hundred of these for other people. I always knew what to put. I've started yours thirty-one times. This is what I've got: when the bell goes over the door, I hope."
+* That's all there is. It's more than enough.
+.
+# read
+* He takes off his glasses so that he can't see your face. He knows it by heart.
+: "When the bell goes over the door..." // : "I hope."
+: There ought to be more of it. I'm supposed to be good at this.
+.
+# wait
+* He looks at you as though you'd just given him the end of a book he'd lost years ago.
+: Nobody's that... people OPEN things. Who ARE you?
+.
+== talk.book love<300 once first=3
+: I've a theory that you can tell everything about somebody from which page they've turned the corner down.
+? "What do my corners say?" | heat+8 love+14 mood:shy | mine
+? "You turn down CORNERS?" | love+16 mood:startled | monster
+# mine
+: I wouldn't... I haven't... page two hundred and twelve. "Somebody had left a lamp on." You've read it four times. So have I, now.
+.
+# monster
+: I know. I know! I'm a monster. I've never told anybody. I feel so much better.
+.
+== talk.words love>=80 once first=3
+: Do you know what's the worst of it? I've married off half this town. Threepence at a time. I was at a christening on Sunday, and they thanked me in the speech.
+? "Who writes to you?" | trust+10 love+16 mood:sad | who
+? "How would you start one to me?" | heat+18 love+12 mood:flustered | me
+# who
+* He laughs. It isn't much of one.
+: The gas company.
+.
+# me
+: "Dear {you}," I'd put. And then I'd have to go and lie down.
+.
+== talk.shelf cool=4 love>=110
+* You're helping him to shelve. That's to say, you hand him books, and he reads them.
+~ Your fingers touch on a spine. It's happened six times. You're starting to think that neither of you is very bad at this.
+? "That's seven." | heat+18 love+10 mood:flustered |
+? "What's this one about?" | love+14 mood:happy |
+? Take the book out of his hands and stand where it was. | heat+22 love+8 mood:startled |
+: I had them in ORDER. I had everything in such good order.
+== flirt.quote cool=2
+: "Shall I compare..." No. You'll have heard it. Everybody's heard it.
+? "Not from you." | heat+16 love+12 mood:flustered |
+? "Compare me to something else." | love+14 heat+8 mood:happy | else
+? "I'd rather have your words." | heat+14 love+18 mood:startled |
+* He's opened his mouth, and nothing at all has come out of it. For Oren it's practically a medical event.
+.
+# else
+: You're like... the last hundred pages. When it's one in the morning, and you know that you ought to stop, and you'd sooner die.
+.
+== flirt.ladder cool=4 love>=120
+* He's at the top of the ladder. The ladder's got wheels. You're holding it.
+? Give it the smallest push. | heat+14 love+8 mood:startled |
+? "I can see right up to H from here." | heat+8 love+8 mood:happy |
+? Hold it very steady, and hold his ankle too. To be safe. | heat+18 love+10 mood:flustered |
+* He comes down much faster than he meant to. You're underneath. There's a good deal of poetry on the floor, and you're both sitting in it.
+== flirt.ink cool=4 love>=170
+* There's ink on his cheek. There's always ink on his cheek. You've licked your thumb before you've thought about it.
+? Rub it off. | heat+20 love+8 mood:flustered |
+? "I've got ink on me too. Just here." You haven't. | heat+22 love+6 mood:startled |
+? "Leave it. I like it." | heat+10 love+16 mood:shy |
+: I've written that. That exact... page ninety. It's MUCH worse in person.
+own hello = Oh! Hello! Mind the... that's all right, it was already broken.
+own hello.warm = The bell went, and it was you. It generally isn't. I'd nearly given up on that bell.
+own hello.love = "Reader, I..." no, I'm saving that. // * He gets your face between his inky hands. // Hello. Hello, hello, hello.
+own hello.rain = You're DRIPPING. Not on the Romantics! Oh, no, go on, they'd have liked it.
+own again = You've come back! For a book? For... no, don't tell me. Let me think it's the other one.
+own dressed = I. // : You. // : I own eleven dictionaries.
+own hurt = We're... I'm stock-taking.
+own jealous = I had to write one for somebody yesterday. A letter. To you. I did a good job, too. I'm a professional. I cried all over the blotter.
+own jealous.soft = I put in the bit about the lamp. That was MY bit. I'd been saving it for you, and I gave it to him for threepence.
+own jealous.hard = I'm not a jealous man, I'm a well-read one, and I know EXACTLY what happens in the third act, {you}!
+own almost = I've written it down. The other day. The almost. Eleven pages. Nothing happens in it. I think it's the best thing I've done.
+own weather = "It was a dark and stormy..." No, it's quite nice, isn't it?
+own dream = I dreamt that I was in a book, and I couldn't tell if I was the main one, or just somebody's friend who has the good lines.
+own dream.2 = Then you turned the page. I woke up. I'd really like to know which.
+own hands = This is chapter three. I just want you to know that I know this is chapter three.
+own close.first = I've written this four hundred times. I've no idea what happens now. // * He's taken his glasses off. He's put them down on nothing. They've broken.
+own close = Is this... are we at that part? I love this part.
+own after.first = The adverbs were all WRONG. I've been putting "softly". For YEARS. // * He's got a hand over his mouth, and he's laughing. // It isn't softly at all!
+own after = Again. For research. No, not for research. For no reason at all, just again.
+own after.deep = "And then." That's all I've got. "And then, and then, and then."
+own after.rain = It's PATHETIC FALLACY! It's when the weather... never mind. Never mind. Come back here.
+own after.goodnight = "Parting is such..." Oh, he was right. He was so right. It's DREADFUL.
+own turned = It's too early in the story. If we do it now there's nothing to... no. That's not it. I'm frightened. That's it.
+own early = Wait, I had a THING, I was going to SAY a thing first!
+own broke = A customer. In my SHOP. What on earth do they want?
+own gift.loved = It's... you remembered. I said that once. In March. In a subordinate CLAUSE.
+own steady.1 = You ought to have somebody dashing. I've got a cardigan with a hole in it. I know which hole. I'm fond of it.
+own steady.2 = "And they..." No. I'm not finishing that. I don't want it to be finished. I'm just going to turn over and keep reading.
+own love.1 = Could you... in writing? No! No, just once more. Out loud.
+own love.2 = I love you. Three words. Threepence. I'd have charged them a THOUSAND if I'd known.
+own propose.1 = Oh. Oh, it's the END of the... no, it's not. It's volume TWO. Is it volume two?
+own propose.yes = Yes! "Yes," he said! // * He's kissing your hands, your face, somebody else's hat. // Yes, he said, yes, I will, yes!
+own vow.1 = I had nine pages. I left them on the bus. So I'll just say it, and there won't be a single good word in it.
+own vow.2 = When the bell goes over the door, I'm still going to hope. Every day. Even when I know that it's you.
+own married = It's supposed to stop here. They always stop here. I've always wondered what they had for breakfast.
+own yes = Yes! Yes. I'll shut the shop. I've shut the shop. I may have shut somebody IN the shop.
+own picnic.1 = I've brought a book. I've brought six, in case we didn't like the first one. I forgot the food.
+own small = A lighthouse. I was four. I hadn't grasped the principle.
+own berry = I've read about this. It's in ALL of them. They never say what one's supposed to do with one's KNEES.
+own stars.1 = That's Cassiopeia. She's upside down for half the year, for boasting. I think that's about right.
+own dance.1 = I've learnt it from a diagram. I'm good on the left foot. There wasn't a page for the right one.
+own dinner.1 = "The candle..." No. No! I'm not going to narrate. I'm just going to look at you. "He looked at..." I'm STOPPING.
+own nobody = I don't like poetry. I just don't, I never have. I've got a whole wall of it. You can never, ever tell anyone.
+own rain.1 = In a book it'd be a much bigger umbrella, or else none at all. I like this. This is better.
+own roof.2 = I'm thinking that I'd like to put a finger in it. Just here. So that we could always open it at this page.
+own kitchen.1 = It says "season to taste". WHOSE? They never tell you whose!
+own fire.1 = Chapter one. "They sat down by the fire." Hm. It's not much, is it? I'd read four hundred pages of it.
+own hide.1 = Oh, I've ALWAYS wanted to hide in a doorway.
+own year.1 = I always spend this night reading, and I look up, and it's next year and I've missed it. I'd rather not miss this one.
+own wait = I read the same page all evening. Do you want to know what's on it? So do I.
+own morning = I've been awake for an hour, trying to think of a word for the colour of the light on your hair. There isn't one. I'm FURIOUS.
+own letter.morning.1 = Dear {you},\n\nGone to open the shop.||When the bell goes over the door, I hope.\n\nO.
+own letter.morning.3 = My dearest {you},\n\nI've written "I love you" on a slip of paper and put it into one of your books. I shan't say which.||You own eleven books. Start anywhere.\n\nO.
+own letter.ex = Dear {you},\n\nI never charged myself for these.\n\nI've written to you every day. This is the only one with nothing clever in it.||The bell went this morning.\n\nOren
+own letter.crush = Dear {you},\n\nYour book's come in.||You didn't order a book. I ordered it. I thought that then you'd have to come and get it.\n\nIt's a good book.\n\nO. Finch
+own pass = Good book? // * Oren walks past, reading, and says good morning to a horse. // Mind the... never mind. I've tripped on it now.
+own pass.crush = * Oren's holding his book upside down. // Oh! I was just thinking about y... yaks. // * Oren sees you, drops eleven books, and bows.
+own note.0 = Oren sells books, falls off things, and writes other people's love letters for threepence.
+own note.2 = Oren stopped in the middle of a sentence today. It was yours, and you were only asking for string.

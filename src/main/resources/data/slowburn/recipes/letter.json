@@ -1,0 +1,1 @@
+{"type": "minecraft:crafting_shaped", "category": "misc", "pattern": ["pfp"], "key": {"p": {"item": "minecraft:paper"}, "f": {"tag": "minecraft:small_flowers"}}, "result": {"item": "slowburn:letter", "count": 1}}

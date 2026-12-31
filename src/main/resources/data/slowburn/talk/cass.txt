@@ -1,0 +1,180 @@
+// Cassian Thorne. He wants your cottage, he irons his gloves, and he's never lost an argument before.
+own scent = ink and cold air
+== meet
+* A man in a very good coat is standing at your gate, measuring it.
+!mood:cold
+: You're the heir. I'd pictured somebody taller.
+? "And you're standing in my flower bed." | love+10 heat+8 mood:smirk | bite
+? "Can I help you?" | love+4 | help
+? "I'd pictured somebody with manners." | love+8 heat+12 mood:smirk | bite
+# help
+: I doubt that. I've made three offers on this house. Your great-aunt answered the last one with a bucket of water.
+-> on
+# bite
+* Something happens at the corner of his mouth. He puts a stop to it at once.
+# on
+: Cassian Thorne. I own the land on both sides of you, and I mean to have the middle. I'm told I'm impossible. I find that it saves time.
+~ You've never disliked anybody so quickly. You think about him the whole way home.
+!act:crossed
+== must.papers love>=220 once first=8
+!mood:calm
+* He puts a sheaf of papers on the wall between you, squares the edges, and then doesn't seem to know what to do with his hands.
+: The offer for your house. All four copies.
+* He tears them across. Neatly. Then across again.
+: It has come to my attention that I'd been inventing reasons to walk past your gate. There are only so many times that a man can measure a fence.
+? "Careful. That was nearly a feeling." | heat+16 love+14 mood:flustered | tease
+? "What do you want instead?" | heat+18 love+14 mood:startled | want
+? Pick up one of the pieces and keep it. | heat+12 love+20 mood:shy | keep
+# tease
+: It was nothing of the kind. ... It was in the neighbourhood of one.
+.
+# want
+* He opens his mouth. You watch a man with an answer for everything fail to find one.
+: Good day.
+* He walks straight into the gate.
+.
+# keep
+~ He sees you put it in your pocket. He doesn't say anything. His ears have gone red.
+.
+== talk.chess love<350 once first=3
+: You play chess, I suppose. Badly.
+? "Try me." | love+12 heat+6 mood:smirk | win
+? "I only know how the horses go." | love+8 | horse
+# win
+* You beat him in nineteen moves. He looks at the board, and then at you, as though somebody had moved the furniture.
+: Again.
+.
+# horse
+: Knights. They're called... no. Fine. Horses. Sit down. I'll show you what the horses do.
+.
+== talk.house love>=90 once first=3
+: That manor has forty windows. I've never known what to do with all the evenings.
+? "You could open one." | love+12 trust+5 mood:calm | open
+? "It sounds lonely, for somebody who likes being alone." | trust+12 love+10 | lonely
+# open
+: ... The windows or the evenings?
+.
+# lonely
+* He does up a button that was already done up.
+: People leave. Houses don't. I thought it was a perfectly sound investment.
+.
+== talk.brother love>=300 once first=3
+!mood:sad
+: I had a brother. He drew boats. He was going to live in your cottage, when we were small. That was the plan. I was to be next door.
+* He says it to the sea and not to you.
+: So you see, it was never about the land. I'd be obliged if you didn't make a face about it.
+? Take his hand. Say nothing. | heat+14 love+25 trust+15 mood:shy |
+? "You can come and sit in it. Whenever you like." | love+28 trust+18 |
+* It's a while before he lets go. It's a while before he remembers that he hasn't.
+== talk.rude cool=4
+: Your hat is on wrong.
+? "I'm not wearing a hat." | love+6 mood:startled |
+? "So is your personality." | heat+10 love+5 mood:smirk |
+? "Fix it, then." | heat+14 love+6 mood:flustered |
+: I don't know why I speak to you. I've been trying to stop.
+== flirt.argue cool=2
+* You disagree with him. It doesn't matter about what. You aren't sure either of you knows.
+: You are the most infuriating person I've ever had the misfortune of...
+? "Go on. Of what?" Step closer. | heat+16 love+5 mood:flustered |
+? "You're enjoying this." | heat+12 love+6 mood:smirk |
+? "Your collar's crooked." It isn't. | heat+10 love+6 mood:startled |
+* He's stopped talking. He's looking at your mouth. He notices that he is.
+: ...of knowing. Good afternoon.
+== flirt.glove cool=4 love>=140
+* He's lost a glove. It's in your hand. You've no memory of picking it up.
+? Hold it out just far enough that he has to come and get it. | heat+16 love+6 mood:flustered |
+? "Finder's fee." | heat+10 love+6 mood:smirk |
+? Give it back, warm. | heat+8 love+12 mood:shy |
+~ His fingers close on the glove and on yours. He's colder than you'd thought. He's slower to let go.
+== flirt.compliment cool=3 love>=80
+: If you've something to say to me, say it.
+? "You've got very beautiful hands, for such an unpleasant man." | heat+16 love+6 mood:startled |
+? "You looked for me at the market. I saw you." | heat+14 love+8 mood:flustered |
+? "I like you better when you lose." | heat+8 love+8 mood:smirk |
+* He takes out his watch, looks at it, and puts it away again without having read it.
+== flirt.fight cool=5 love>=250 heat>=30
+!mood:cross
+: You can't simply walk into a man's life and... and MOVE things!
+? "Then tell me to go." | heat+25 flag:fight mood:flustered |
+? "You moved first!" | heat+22 flag:fight mood:flustered |
+* You're shouting. You've both been getting nearer with every word. There's about an inch left to shout across.
+: ...
+~ Oh.
+!near:
+# kissed
+!love+20
+.
+# parted
+* He takes three steps back, says "Quite," to nobody, and leaves by the wrong door.
+own hello = You. How tiresome.
+own hello.warm = You're late. Not that there was a time. There wasn't a time. You're late.
+own hello.love = There you are. // The house is intolerable when you aren't in it. I told it so.
+own hello.rain = You're wet. You're standing in the rain and you're wet and you're smiling. It's an outrage.
+own again = Was there something else, or are you just going to go on being here?
+own dressed = That is... you are... // * He turns right round, and addresses the rest to a hedge. // That is an adequate garment.
+own hurt = I believe that we've nothing to say to one another.
+own jealous = I hear you were seen. With company. It's no concern of mine. I've thought about it for eleven hours.
+own jealous.soft = I don't share. I never learnt how. I'm not proud of it. I'm merely informing you.
+own jealous.hard = Do not. Smile. At me like that. When I'm furious.
+own almost = I should like it noted that I'm not going to mention the other day.
+own weather = It'll rain by four.
+own weather.2 = You're smiling at me. Stop it. People will think that I've said something pleasant.
+own dream = I dreamt I'd mislaid something. I woke up and counted everything I own, and it was all there.
+own dream.2 = It was only in the afternoon that I realised who'd been missing from the dream.
+own hands = Your hand's in my way. // * He doesn't move his.
+own flirt.look = Do stop that.
+own name = Nobody calls me that. They say Thorne. Or they say nothing, and cross the road.
+own flirt.close = One of us ought to be sensible. It's generally me.
+own collar = Your presentation reflects on the whole street.
+own flirt.love = I was perfectly content before you. I'd like you to know what you've cost me. I'd like you to never stop.
+own close.first = If this is a tactic, it's an exceptionally cruel one. // * He hasn't moved away. He seems to be holding his breath.
+own close = Yes? Oh. I see. Yes.
+own after.first = I... // * He looks as if somebody had taken all the words out of the dictionary. // I appear to have been wrong about everything.
+own after = You are extremely bad for my composure. Kindly continue.
+own after.fight = I still disagree with you. On principle. What was it about?
+own after.rain = This coat is ruined. It was a very good coat. I have never cared less about anything.
+own after.deep = Don't say anything clever. I couldn't bear it. Just stay there. Just exactly there.
+own turned = No. Not as a joke. I find that I couldn't survive it as a joke.
+own early = You might have given me some notice!
+own broke = Yes. Well. Good. Splendid. I was just leaving.
+own gift.loved = * He holds it as though it might go off. // Nobody has given me anything since I was nine. I shan't know where to put it. I shall put it where I can see it.
+own gift.flowers = Flowers. To me. In the open street. // * He carries them home the long way round, past everybody.
+own gift.hated = Ah. A declaration of war.
+own yes = I've an extremely full diary. // * He closes it. // It's empty. Shall we?
+own steady.1 = I should warn you that I am proud, cold, difficult, and that I alphabetise the spices.
+own steady.2 = Then you're a fool, and I'm the luckiest man alive, and I'd like both of those in writing.
+own love.1 = Say it again. I wasn't prepared.
+own love.2 = I love you. It's appalling. I've checked it twice. I love you.
+own propose.1 = Get up. Get up, people can see, I was going to... I have a ring in my DESK, {you}, I've had it since MARCH...
+own propose.yes = Yes. Obviously, yes. // * He's trying to look stern, and there are tears running down his face. // I had a speech. Mine was better. Yes.
+own vow.1 = I came to your gate to take your house from you. You let me in. I've never recovered.
+own vow.2 = I promise to lose arguments to you. Some. I promise you every one of my forty windows, open. I promise I won't ever again pretend that I was only passing by.
+own married = Mr Thorne and... no. No, I'm taking your name. I've had enough of mine.
+own break.2 = I see. Then I'll thank you for the loan of it. // * His voice is quite steady. His hands aren't.
+own picnic.1 = There's an ant on the butter. I'm told that this is part of it.
+own berry = That's... one doesn't... // * It's the first time you've ever seen him lose the end of a sentence. He doesn't go looking for it.
+own stars.1 = That's Orion. That's Cassiopeia. That one's a lamp on a boat, and I've been telling people for years that it's Venus.
+own dance.1 = I had lessons. For six years. I hated every second of them until about a minute ago.
+own dance.good = You let me lead. You'll be wanting something in return for that.
+own dinner.1 = I had them take away the other tables. I don't care to be overheard. I particularly don't care to be overheard being happy.
+own nobody = I sleep with the lamp lit. I always have. You may laugh. ... You're not laughing.
+own rain.1 = I bought one umbrella. The shop had two. I would like you to draw your own conclusions.
+own shut = Have you gone completely... // * And then, for the first time since you've known him, Cassian Thorne laughs out loud. // Again. Do it again.
+own kitchen.1 = I've never been in a kitchen for this long. What does one do with one's arms?
+own roof.1 = I'm not fond of heights. I'm only telling you so that you'll know why I'm holding your sleeve.
+own fire.1 = This is a very small sofa. I approve of it.
+own hide.1 = This is my own garden, I might add. We're hiding from my own gardener.
+own year.1 = I generally spend this evening doing the accounts.
+own morning = You steal the blankets. I've drawn up a chart. I wouldn't change one line of it.
+own wait = It's four minutes past. I said I shouldn't wait up. I've been standing behind this door since ten.
+own letter.morning.1 = I have gone out. I have left toast.||I went back twice to look at you. I'm told that's normal.\n\nC.
+own letter.ex = {you},\n\nThe window on the landing is open. I haven't shut it.\n\nI'm not asking you for anything. It's only that it's open.
+own letter.crush = To {you}.\n\nYour gate squeaks. I happened to notice, as I happened to be passing, on each of the last six days.||Please advise.\n\nC. Thorne
+own pass = * Cassian looks at his watch until you've gone past. // Hm. // You're walking on my shadow.
+own pass.crush = * Cassian straightens a tie that was already straight. // I wasn't looking at you. // Good... you. Day. Good day.
+own pass.love = * Cassian doesn't smile. It's very nearly not a smile. // Come home early. That's a request. It's rather a strong one.
+own note.0 = Cassian Thorne wants to buy your house, and possibly to have you removed with it. Awful man. Wonderful coat.
+own note.1 = Cassian insulted you for only half as long as usual. You think you may be friends.
+own note.2 = You argued with Cassian for an hour. You couldn't say what it was about. You could draw the shape of his mouth from memory.
+own note.3 = Cassian has walked past your gate nine times this week. He says it's exercise.
+own note.4 = You kissed Cassian Thorne, or he kissed you. You've both agreed to keep on disagreeing about it.

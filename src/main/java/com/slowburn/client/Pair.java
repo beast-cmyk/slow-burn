@@ -1,0 +1,140 @@
+package com.slowburn.client;
+
+import net.minecraft.util.Mth;
+import org.joml.Vector3f;
+
+/** Two bodies that have to fit together: lips that find each other, hands that end up where they're meant to. */
+public final class Pair {
+    public final Doll a = new Doll(), b = new Doll();
+    public final Pose pa = new Pose(), pb = new Pose();
+    /** How big a sixteenth is for each of them. */
+    public float sa = 1, sb = 1;
+
+    /** Both stand where the middle between them is, face to face, each looking along their own +z. */
+    public void solve(Clip c, float t, float much) {
+        c.over(0, t, much, pa);
+        c.over(1, t, much, pb);
+        a.solve(pa);
+        b.solve(pb);
+        float meet = Math.max(c.at(0, Clip.MEET, t), c.at(1, Clip.MEET, t)) * much;
+        if (meet > 0.001f) {
+            float ca = 0, cb = 0, ta = 0, tb = 0;
+            for (int i = 0; i < 4; i++) {
+                Vector3f ma = mouth(a, pa, sa), mb = mouth(b, pb, sb);
+                // the shorter one goes up on tiptoe, and the taller one gives at the knees for whatever's left
+                float dy = (ma.y - mb.y) * meet;
+                if (dy < 0) {
+                    float up = Math.min(-dy, 2.1f - ta);
+                    ta += up;
+                    pa.v[Pose.Y] += up / sa;
+                    pb.v[Pose.Y] -= (-dy - up) / sb;
+                    cb += (-dy - up) / sb;
+                } else {
+                    float up = Math.min(dy, 2.1f - tb);
+                    tb += up;
+                    pb.v[Pose.Y] += up / sb;
+                    pa.v[Pose.Y] -= (dy - up) / sa;
+                    ca += (dy - up) / sa;
+                }
+                pa.v[Pose.Z] += (-0.02f - ma.z) / sa * meet;
+                pb.v[Pose.Z] += (-0.02f - mb.z) / sb * meet;
+                // sideways: what's right for one is left for the other
+                float dx = ma.x + mb.x;
+                pa.v[Pose.X] += dx / 2 / sa * meet;
+                pb.v[Pose.X] += dx / 2 / sb * meet;
+                a.solve(pa);
+                b.solve(pb);
+            }
+            crouch(pa, ca);
+            crouch(pb, cb);
+            a.solve(pa);
+            b.solve(pb);
+        }
+        for (int h = 0; h < 2; h++) {
+            hand(c, 0, t, h, a, b, sa, sb, much);
+            hand(c, 1, t, h, b, a, sb, sa, much);
+        }
+    }
+
+    private static void crouch(Pose q, float by) {
+        if (by <= 0.01f) {
+            return;
+        }
+        float d = (float) Math.toDegrees(Math.acos(Mth.clamp(1 - by / 12, 0.4f, 1)));
+        q.v[Pose.RLF] += d;
+        q.v[Pose.LLF] += d;
+        q.v[Pose.RK] += 2 * d;
+        q.v[Pose.LK] += 2 * d;
+    }
+
+    private static Vector3f mouth(Doll d, Pose q, float s) {
+        return d.point(d.head, 0, 1.55f, 4.0f + Painter.LIP * Math.min(1, q.v[Pose.PUCKER])).mul(s);
+    }
+
+    private static void hand(Clip c, int role, float t, int h, Doll me, Doll you, float sm, float sy, float much) {
+        int from = h == 0 ? Clip.RIGHT : Clip.LEFT;
+        float all = 0, x = 0, y = 0, z = 0, px = 0, py = 0, pz = 0;
+        // my right hand is at -x, and touches the left side of somebody who's facing me, which is their +x
+        float mine = h == 0 ? -1 : 1, theirs = -mine;
+        for (int i = 0; i < Clip.HOLDS.length; i++) {
+            float w = c.at(role, from + i, t);
+            if (w <= 0) {
+                continue;
+            }
+            boolean own = false;
+            Vector3f p, pole = new Vector3f(mine * 0.7f, -1, -0.35f);
+            switch (Clip.HOLDS[i]) {
+                case "cheek" -> p = you.point(you.head, theirs * 4.5f, 1.6f, 1.4f);
+                case "hair" -> p = you.point(you.head, theirs * 3.6f, 1.4f, -4.9f);
+                case "waist" -> {
+                    p = you.point(you.chest, theirs * 4.6f, -1.4f, 0.4f);
+                    pole.set(mine, -0.5f, -0.5f);
+                }
+                case "back" -> {
+                    p = you.point(you.chest, theirs * 1.4f, 0.8f, -2.9f);
+                    pole.set(mine, -0.35f, 0);
+                }
+                case "shoulder" -> {
+                    p = you.point(you.chest, theirs * 5.0f, 6.4f, 0.3f);
+                    pole.set(mine, -0.8f, 0);
+                }
+                case "chest" -> p = you.point(you.chest, theirs * 1.8f, 3.4f, 2.7f);
+                case "collar" -> p = you.point(you.chest, theirs * 1.5f, 5.0f, 2.7f);
+                case "low" -> {
+                    own = true;
+                    p = new Vector3f(mine * 6.2f, 13.2f, 0);
+                }
+                case "high" -> {
+                    own = true;
+                    p = new Vector3f(mine * 10.5f, 21.5f, 0);
+                    pole.set(mine * 0.3f, -1, 0);
+                }
+                case "face" -> {
+                    own = true;
+                    p = me.point(me.head, mine * 1.0f, 1.4f, 4.9f);
+                }
+                case "heart" -> {
+                    own = true;
+                    p = me.point(me.chest, 1.6f, 3.2f, 2.8f);
+                }
+                default -> {
+                    own = true;
+                    p = me.point(me.upper[h == 0 ? 2 : 3], 0, -5, 2.6f);
+                }
+            }
+            if (!own) {
+                p.set(-p.x * sy / sm, p.y * sy / sm, -p.z * sy / sm);
+            }
+            all += w;
+            x += p.x * w;
+            y += p.y * w;
+            z += p.z * w;
+            px += pole.x * w;
+            py += pole.y * w;
+            pz += pole.z * w;
+        }
+        if (all > 0.001f) {
+            me.reach(h, new Vector3f(x / all, y / all, z / all), new Vector3f(px, py, pz).normalize(), Math.min(1, all) * much);
+        }
+    }
+}

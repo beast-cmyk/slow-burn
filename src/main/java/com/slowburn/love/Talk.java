@@ -1,0 +1,1227 @@
+package com.slowburn.love;
+
+import com.slowburn.Conf;
+import com.slowburn.Reg;
+import com.slowburn.net.Net;
+import com.slowburn.person.Mood;
+import com.slowburn.person.Person;
+import com.slowburn.person.Wear;
+import com.slowburn.person.Who;
+import com.slowburn.world.Town;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.ClickEvent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.HoverEvent;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Style;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.UUID;
+
+/** A conversation that's going on: whose, where in it they are, and what was offered as an answer. */
+public final class Talk {
+    private static final Map<UUID, Talk> ALL = new HashMap<>();
+    static final int GREY = 0xA9A3AE, FEEL = 0xE8A9BE, YOU = 0xFFF1D6, PICK = 0xFFD28A;
+
+    private record Choice(String text, Runnable then) {
+    }
+
+    final ServerPlayer you;
+    final Person them;
+    final Who who;
+    final Bond bond;
+    private Script.Scene scene;
+    private int line, wait;
+    private final List<Choice> open = new ArrayList<>();
+    private Runnable after;
+    private final java.util.ArrayDeque<String> todo = new java.util.ArrayDeque<>();
+    // holding still, a breath away from each other
+    private int near = -1, beats;
+    private String nearDone;
+    private boolean leaning;
+    // the steps of a dance: which one is asked for, how long is left, how many were right
+    private int step = -1, left, steps, right;
+    private String tune = "";
+    private boolean ended;
+    private Vec3 from;
+
+    private Talk(ServerPlayer you, Person them) {
+        this.you = you;
+        this.them = them;
+        this.who = them.who();
+        this.bond = Hearts.of(you).with(this.who);
+        this.from = you.position();
+    }
+
+    public static Talk of(ServerPlayer p) {
+        return ALL.get(p.getUUID());
+    }
+
+    public static boolean busy(Person w) {
+        for (Talk t : ALL.values()) {
+            if (t.them == w) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    static int day(ServerPlayer p) {
+        return (int) (p.serverLevel().getDayTime() / 24000);
+    }
+
+    // ------------------------------------------------------------------ beginning
+
+    /** Somebody walked up to somebody. */
+    public static void begin(ServerPlayer p, Person w) {
+        if (of(p) != null) {
+            hurry(p);
+            return;
+        }
+        if (busy(w) || Duo.busy(w)) {
+            say(p, Component.literal("* " + w.who().first() + " is talking to somebody else.").withStyle(style(GREY, true)));
+            return;
+        }
+        Talk t = new Talk(p, w);
+        ALL.put(p.getUUID(), t);
+        w.hear(p);
+        Bond b = t.bond;
+        int today = day(p);
+        boolean fresh = b.talkDay != today;
+        if (fresh) {
+            // what was a fire yesterday is warm today
+            if (b.talkDay >= 0) {
+                b.heat(-Math.min(b.heat, 12 * (today - b.talkDay)));
+            }
+            b.talks = 0;
+        }
+        boolean never = b.talkDay < 0;
+        b.talkDay = today;
+        Script.Scene s = never ? Script.get(t.who, "meet") : null;
+        if (s == null) {
+            s = t.find("must");
+        }
+        if (s == null) {
+            s = t.find(fresh ? "greet" : "again");
+        }
+        if (s != null) {
+            t.after = t::menu;
+            t.go(s);
+        } else {
+            t.menu();
+        }
+    }
+
+    /** Straight into one scene, and then it's over. */
+    public static Talk run(ServerPlayer p, Person w, String id) {
+        Script.Scene s = Script.get(w.who(), id);
+        Talk old = of(p);
+        if (old != null) {
+            old.finish();
+        }
+        Talk t = new Talk(p, w);
+        ALL.put(p.getUUID(), t);
+        w.hear(p);
+        t.after = t::finish;
+        if (s == null) {
+            t.finish();
+        } else {
+            t.go(s);
+        }
+        return t;
+    }
+
+    /** The one of these that fits best: what matters first, then something that hasn't been said for longest. */
+    private Script.Scene find(String pool) {
+        List<Script.Scene> good = new ArrayList<>();
+        int most = Integer.MIN_VALUE, today = day(this.you);
+        for (Script.Scene s : Script.all()) {
+            if (s.who != null && s.who != this.who || !s.pool().equals(pool) || !fits(s, today)) {
+                continue;
+            }
+            int first = s.number("first", 0) * 100 + (s.who == null ? 0 : 40) + Math.min(30, today - this.bond.said.getOrDefault(s.id, today - 30));
+            if (first > most) {
+                most = first;
+                good.clear();
+            }
+            if (first == most) {
+                good.add(s);
+            }
+        }
+        return good.isEmpty() ? null : good.get(this.you.getRandom().nextInt(good.size()));
+    }
+
+    private boolean fits(Script.Scene s, int today) {
+        Integer last = this.bond.said.get(s.id);
+        if (last != null && (s.is("once") || today - last < s.number("cool", 0) || s.number("cool", 0) == 0 && last == today && !s.is("often"))) {
+            return false;
+        }
+        for (String w : s.when) {
+            if (!is(w)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** Whether something is so. */
+    boolean is(String w) {
+        if (w.startsWith("!")) {
+            return !is(w.substring(1));
+        }
+        int ge = w.indexOf(">="), lt = w.indexOf('<');
+        if (ge > 0) {
+            return number(w.substring(0, ge)) >= Integer.parseInt(w.substring(ge + 2));
+        }
+        if (lt > 0) {
+            return number(w.substring(0, lt)) < Integer.parseInt(w.substring(lt + 1));
+        }
+        ServerLevel level = this.you.serverLevel();
+        long t = level.getDayTime() % 24000;
+        if (w.startsWith("state=")) {
+            for (String s : w.substring(6).split(",")) {
+                if (this.bond.state.name().equalsIgnoreCase(s)) {
+                    return true;
+                }
+            }
+            return false;
+        }
+        if (w.startsWith("flag:")) {
+            return this.bond.flags.contains(w.substring(5));
+        }
+        if (w.startsWith("mem:")) {
+            return this.bond.mem.containsKey(w.substring(4));
+        }
+        if (w.startsWith("at=")) {
+            return Town.of(level).near(this.you.position(), w.substring(3), 14);
+        }
+        return switch (w) {
+            case "morning" -> t < 5000 || t > 23000;
+            case "day" -> t < 12000 || t > 23000;
+            case "evening" -> t >= 11000 && t < 15500;
+            case "night" -> t >= 12500 && t < 23000;
+            case "late" -> t >= 15500 && t < 23000;
+            case "rain" -> level.isRaining();
+            case "dry" -> !level.isRaining();
+            case "dressed" -> Hearts.of(this.you).wear != null;
+            case "away" -> !Town.of(level).near(this.you.position(), "square", 70);
+            case "home" -> Town.of(level).near(this.you.position(), "cottage", 14) || nearBed();
+            case "others" -> others();
+            default -> true;
+        };
+    }
+
+    private boolean nearBed() {
+        return this.you.getRespawnPosition() != null && this.you.getRespawnPosition().distSqr(this.you.blockPosition()) < 200;
+    }
+
+    /** With somebody else at the same time. */
+    private boolean others() {
+        for (Who w : Who.values()) {
+            if (w != this.who && Hearts.of(this.you).with(w).together()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private int number(String k) {
+        return switch (k) {
+            case "love" -> this.bond.love;
+            case "heat" -> this.bond.heat;
+            case "trust" -> this.bond.trust;
+            case "kisses" -> this.bond.kisses;
+            case "hurt" -> this.bond.hurt;
+            case "talks" -> this.bond.talks;
+            case "days" -> this.bond.since < 0 ? 0 : day(this.you) - this.bond.since;
+            default -> 0;
+        };
+    }
+
+    void go(Script.Scene s) {
+        this.scene = s;
+        this.line = 0;
+        this.wait = 6;
+        this.bond.said.put(s.id, day(this.you));
+    }
+
+    /** Go on from a place in the scene, if it has one of that name. */
+    private boolean jump(String label) {
+        Integer i = this.scene == null ? null : this.scene.labels.get(label);
+        if (i == null) {
+            return false;
+        }
+        this.line = i;
+        return true;
+    }
+
+    // ------------------------------------------------------------------ every tick
+
+    public static void tick() {
+        for (Talk t : new ArrayList<>(ALL.values())) {
+            try {
+                t.step();
+            } catch (RuntimeException e) {
+                com.slowburn.SlowBurn.LOG.error("A conversation with {} went wrong and was ended", t.who, e);
+                t.finish();
+            }
+        }
+    }
+
+    public static void clear() {
+        ALL.clear();
+    }
+
+    private void step() {
+        if (this.you.isRemoved() || !this.you.isAlive() || this.them.isRemoved() || !this.them.isAlive() || this.you.level() != this.them.level()) {
+            finish();
+            return;
+        }
+        boolean together = Duo.of(this.you) != null;
+        if (!together && this.you.distanceToSqr(this.them) > 90) {
+            if (this.scene != null || !this.open.isEmpty()) {
+                act("You walk away in the middle of it.");
+            }
+            finish();
+            return;
+        }
+        if (this.near >= 0) {
+            hold();
+            return;
+        }
+        if (this.step >= 0) {
+            dance();
+            return;
+        }
+        if (this.wait > 0) {
+            this.wait--;
+            return;
+        }
+        if (!this.todo.isEmpty()) {
+            doing();
+            return;
+        }
+        if (!this.open.isEmpty() || this.scene == null) {
+            return;
+        }
+        if (this.line >= this.scene.lines.size()) {
+            over();
+            return;
+        }
+        Script.Line l = this.scene.lines.get(this.line++);
+        switch (l.kind()) {
+            case ':' -> speak(l.text());
+            case '*' -> act(l.text());
+            case '~' -> feel(l.text());
+            case '"' -> yours(l.text());
+            case '!' -> does(l.text());
+            case '>' -> {
+                if (!jump(l.to())) {
+                    over();
+                }
+            }
+            case '.' -> over();
+            case '?' -> {
+                this.line--;
+                offer();
+            }
+            default -> {
+            }
+        }
+    }
+
+    /** All the answers that stand together here. */
+    private void offer() {
+        List<Choice> all = new ArrayList<>();
+        while (this.line < this.scene.lines.size() && this.scene.lines.get(this.line).kind() == '?') {
+            Script.Line l = this.scene.lines.get(this.line++);
+            String text = l.text();
+            // an answer can have a condition of its own: ? [love>=300] "..."
+            if (text.startsWith("[")) {
+                int e = text.indexOf(']');
+                if (!is(text.substring(1, e))) {
+                    continue;
+                }
+                text = text.substring(e + 1).trim();
+            }
+            String said = text;
+            all.add(new Choice(text, () -> {
+                yours(said);
+                this.wait = 16;
+                if (!l.does().isEmpty()) {
+                    does(l.does());
+                }
+                if (!l.to().isEmpty() && !jump(l.to())) {
+                    this.line = this.scene == null ? 0 : this.scene.lines.size();
+                }
+            }));
+        }
+        ask(all);
+    }
+
+    private void over() {
+        this.scene = null;
+        Runnable r = this.after;
+        this.after = null;
+        if (r != null) {
+            r.run();
+        } else {
+            menu();
+        }
+    }
+
+    /** It's over, however it ended. */
+    void finish() {
+        if (this.ended) {
+            return;
+        }
+        this.ended = true;
+        ALL.remove(this.you.getUUID(), this);
+        Duo d = Duo.of(this.you);
+        if (d != null) {
+            d.end();
+        }
+        tune("off");
+        Net.to(this.you, "end");
+        this.them.heard();
+        this.them.dressedUp = false;
+        if (this.them.wear() != this.who.day) {
+            this.them.wear(this.who.day);
+        }
+    }
+
+    public static void leave(ServerPlayer p) {
+        Talk t = of(p);
+        if (t != null) {
+            t.finish();
+        } else if (Duo.of(p) != null) {
+            Duo.of(p).end();
+        }
+    }
+
+    /** Read faster. */
+    public static void hurry(ServerPlayer p) {
+        Talk t = of(p);
+        if (t != null && t.near < 0 && Duo.of(p) == null) {
+            t.wait = Math.min(t.wait, 2);
+        }
+    }
+
+    // ------------------------------------------------------------------ what's written
+
+    static Style style(int colour, boolean italic) {
+        return Style.EMPTY.withColor(colour).withItalic(italic);
+    }
+
+    static void say(ServerPlayer p, Component c) {
+        p.sendSystemMessage(c);
+    }
+
+    String fill(String s) {
+        if (s.indexOf('{') < 0) {
+            return s;
+        }
+        s = s.replace("{you}", this.you.getGameProfile().getName()).replace("{who}", this.who.first()).replace("{full}", this.who.full);
+        s = s.replace("{they}", this.who.they()).replace("{them}", this.who.them()).replace("{their}", this.who.their());
+        s = s.replace("{They}", cap(this.who.they())).replace("{Their}", cap(this.who.their())).replace("{Them}", cap(this.who.them())).replace("{day}", this.you.serverLevel().getDayTime() % 24000 > 12500 ? "tonight" : "today");
+        s = s.replace("{crier}", this.who == Who.DEV ? "Mira" : "Dev").replace("{singer}", this.who == Who.JUNO ? "Theo" : "Juno");
+        s = s.replace("{theirs}", this.who.her ? "hers" : "his");
+        if (s.contains("{scent}")) {
+            String of = Script.own(this.who, "scent");
+            s = s.replace("{scent}", of == null ? "the sea" : of);
+        }
+        for (Map.Entry<String, String> e : this.bond.mem.entrySet()) {
+            s = s.replace("{" + e.getKey() + "}", e.getValue());
+        }
+        return s;
+    }
+
+    private static String cap(String s) {
+        return s.substring(0, 1).toUpperCase(Locale.ROOT) + s.substring(1);
+    }
+
+    private int reading(String s) {
+        return (int) (Mth.clamp(16 + s.length() * 0.62f, 22, 95) / Conf.TALK.get());
+    }
+
+    void speak(String s) {
+        if (s.startsWith("@")) {
+            String own = Script.own(this.who, s.substring(1));
+            if (own == null) {
+                return;
+            }
+            // one line can have several sayings in it, with their own little actions
+            for (String part : own.split("//")) {
+                part = part.trim();
+                if (part.startsWith("*")) {
+                    act(part.substring(1).trim());
+                } else if (!part.isEmpty()) {
+                    speak(part);
+                }
+            }
+            return;
+        }
+        s = fill(s);
+        say(this.you, Component.literal(this.who.first()).withStyle(style(this.who.colour, false).withBold(true)).append(Component.literal("  " + s).withStyle(style(0xFFFFFF, false).withBold(false))));
+        this.them.speak(s.length());
+        this.wait = Math.max(this.wait, 0) + reading(s);
+    }
+
+    void act(String s) {
+        s = fill(s);
+        say(this.you, Component.literal("* " + s).withStyle(style(GREY, true)));
+        this.wait = Math.max(this.wait, 0) + (int) (reading(s) * 0.8f);
+    }
+
+    void feel(String s) {
+        s = fill(s);
+        say(this.you, Component.literal("~ " + s).withStyle(style(FEEL, true)));
+        this.wait = Math.max(this.wait, 0) + (int) (reading(s) * 0.85f);
+    }
+
+    void yours(String s) {
+        if (!s.startsWith("\"")) {
+            // something you do, and not something you say
+            say(this.you, Component.literal("> " + fill(s)).withStyle(style(PICK, true)));
+            this.wait = Math.max(this.wait, 14);
+            return;
+        }
+        say(this.you, Component.literal("You").withStyle(style(PICK, false).withBold(true)).append(Component.literal("  " + fill(s)).withStyle(style(YOU, false).withBold(false))));
+        this.wait = Math.max(this.wait, 14);
+    }
+
+    /** Write down some answers to choose from. They can be clicked, or picked with the number keys. */
+    private void ask(List<Choice> all) {
+        this.open.clear();
+        this.open.addAll(all);
+        if (all.isEmpty()) {
+            return;
+        }
+        for (int i = 0; i < all.size(); i++) {
+            MutableComponent c = Component.literal("  [" + (i + 1) + "] ").withStyle(style(this.who.colour, false).withBold(true)).append(Component.literal(fill(all.get(i).text)).withStyle(style(PICK, false).withBold(false)));
+            int n = i + 1;
+            say(this.you, c.withStyle(s -> s.withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/slowburn say " + n)).withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.translatable("slowburn.pick", n)))));
+        }
+        CompoundTag t = new CompoundTag();
+        t.putInt("n", all.size());
+        Net.to(this.you, "ask", t);
+    }
+
+    /** An answer has been chosen: 1 is the first. */
+    public static void pick(ServerPlayer p, int n) {
+        Talk t = of(p);
+        if (t == null) {
+            Two.pick(p, n);
+            return;
+        }
+        if (n < 1 || n > t.open.size()) {
+            return;
+        }
+        Choice c = t.open.get(n - 1);
+        t.open.clear();
+        Net.to(p, "asked");
+        c.then.run();
+    }
+
+    // ------------------------------------------------------------------ what happens
+
+    /** Things that happen, one after another, as they're written in the scenes. */
+    void does(String all) {
+        for (String w : all.split("\\s+")) {
+            if (!w.isEmpty()) {
+                this.todo.add(w);
+            }
+        }
+        doing();
+    }
+
+    /** What's still to happen, up to the next thing that takes a while. */
+    private void doing() {
+        while (!this.todo.isEmpty()) {
+            String w = this.todo.poll();
+            int i = Math.max(w.indexOf('+'), w.indexOf('-'));
+            if (i > 0 && w.indexOf(':') < 0) {
+                int by = Integer.parseInt(w.substring(i + 1)) * (w.charAt(i) == '-' ? -1 : 1);
+                switch (w.substring(0, i)) {
+                    case "love" -> love(by);
+                    case "heat" -> this.bond.heat(by);
+                    case "trust" -> this.bond.trust = Mth.clamp(this.bond.trust + by, -100, 100);
+                    case "hurt" -> this.bond.hurt = Mth.clamp(this.bond.hurt + by, 0, 100);
+                    default -> com.slowburn.SlowBurn.LOG.error("There's no such feeling as {}", w);
+                }
+                continue;
+            }
+            int c = w.indexOf(':');
+            String what = c < 0 ? w : w.substring(0, c);
+            doThis(what, c < 0 ? "" : w.substring(c + 1));
+            if (what.equals("wait") || what.equals("fade") || what.equals("kiss") || what.equals("near") || what.equals("dance")) {
+                return;
+            }
+        }
+    }
+
+    void love(int by) {
+        double k = by > 0 ? Conf.PACE.get() : 1;
+        Bond.State was = this.bond.state;
+        this.bond.love((int) Math.round(by * k));
+        if (by >= 8) {
+            hearts(3);
+        }
+        if (was != this.bond.state && this.bond.state == Bond.State.CRUSH) {
+            Net.to(this.you, "chime");
+        }
+    }
+
+    private void hearts(int n) {
+        this.you.serverLevel().sendParticles(ParticleTypes.HEART, this.them.getX(), this.them.getY() + 2.0, this.them.getZ(), n, 0.3, 0.15, 0.3, 0.02);
+    }
+
+    private void doThis(String what, String v) {
+        ServerLevel level = this.you.serverLevel();
+        switch (what) {
+            case "mood" -> this.them.feel(Mood.of(v));
+            case "act" -> this.them.act(v.isEmpty() ? "" : "one." + v, 0);
+            case "clip" -> {
+                int s = v.indexOf('/');
+                Duo.play(this.you, this.them, s < 0 ? v : v.substring(0, s), s < 0 ? 0 : Float.parseFloat(v.substring(s + 1)));
+            }
+            case "stop" -> {
+                Duo d = Duo.of(this.you);
+                if (d != null) {
+                    d.end();
+                }
+            }
+            case "wait" -> this.wait = Math.max(this.wait, 0) + Integer.parseInt(v);
+            case "flag" -> this.bond.flags.add(v);
+            case "unflag" -> this.bond.flags.remove(v);
+            case "mem" -> {
+                int e = v.indexOf('=');
+                this.bond.mem.put(v.substring(0, e), v.substring(e + 1).replace('_', ' '));
+            }
+            case "state" -> state(Bond.State.valueOf(v.toUpperCase(Locale.ROOT)));
+            case "tune" -> tune(v);
+            case "fade" -> fade(v);
+            case "go" -> move(v);
+            case "wear" -> {
+                this.them.dressedUp = !v.equals("day");
+                this.them.wear(v.equals("evening") ? this.who.evening : v.equals("day") ? this.who.day : Wear.valueOf(v.toUpperCase(Locale.ROOT)));
+            }
+            case "give" -> {
+                ItemStack s = Two.item(v);
+                if (!this.you.getInventory().add(s)) {
+                    this.you.drop(s, false);
+                }
+            }
+            case "take" -> this.you.getMainHandItem().shrink(1);
+            case "hearts" -> hearts(7);
+            case "chime" -> Net.to(this.you, "chime");
+            case "sparks" -> fireworks(level);
+            case "petals" -> level.sendParticles(ParticleTypes.CHERRY_LEAVES, this.you.getX(), this.you.getY() + 4, this.you.getZ(), 80, 4, 1.5, 4, 0.02);
+            case "date" -> this.bond.dateDay = day(this.you);
+            case "kiss" -> kissed(v);
+            case "near" -> {
+                // a breath away. it goes on to "kissed", "turned" or "broke"
+                this.near = 0;
+                this.beats = 0;
+                this.leaning = false;
+                this.nearDone = v;
+                Duo.play(this.you, this.them, v.equals("sit") ? "gaze" : "close", 0);
+                CompoundTag t = new CompoundTag();
+                t.putInt("heat", this.bond.heat);
+                Net.to(this.you, "near", t);
+                List<Choice> l = new ArrayList<>();
+                l.add(new Choice("Kiss {them}. (wait until {they} look{s} at your mouth)".replace("{s}", "s"), this::lean));
+                l.add(new Choice("Don't move. Hold {their} gaze.", this::gaze));
+                l.add(new Choice("Step back.", () -> parted("back")));
+                ask(l);
+            }
+            case "dance" -> {
+                this.steps = Integer.parseInt(v);
+                this.right = 0;
+                this.step = 0;
+                this.left = 0;
+                Duo.play(this.you, this.them, "dance", 1.1f);
+            }
+            case "guests" -> Town.of(level).guests(level, this.them, v.equals("off"));
+            case "follow" -> this.them.follow(this.you);
+            case "stay" -> this.them.follow(null);
+            case "letter" -> Letters.give(this.you, this.who, v);
+            case "late" -> {
+                // the hours go by, if nobody else would mind
+                if (this.you.server.getPlayerCount() < 2) {
+                    long d = level.getDayTime(), to = Long.parseLong(v);
+                    level.setDayTime(d - d % 24000 + (d % 24000 > to ? 24000 : 0) + to);
+                }
+            }
+            case "sorry" -> this.bond.hurt = Math.max(0, this.bond.hurt - 40);
+            default -> com.slowburn.SlowBurn.LOG.error("In {} nobody knows how to do {}", this.scene == null ? "?" : this.scene.id, what);
+        }
+    }
+
+    private void state(Bond.State s) {
+        this.bond.state = s;
+        this.bond.since = day(this.you);
+        if (s == Bond.State.EX) {
+            this.bond.heat = 0;
+            this.bond.love = Math.min(this.bond.love, 420);
+            this.them.follow(null);
+        }
+        if (s == Bond.State.MARRIED) {
+            Hearts.of(this.you).wed = true;
+            this.them.live(this.you);
+        } else if (s == Bond.State.EX) {
+            this.them.live(null);
+        }
+    }
+
+    private void tune(String v) {
+        if (!v.equals(this.tune)) {
+            this.tune = v;
+            CompoundTag t = new CompoundTag();
+            t.putString("name", v);
+            Net.to(this.you, "tune", t);
+        }
+    }
+
+    private void fade(String v) {
+        CompoundTag t = new CompoundTag();
+        t.putString("say", v.replace('_', ' '));
+        Net.to(this.you, "fade", t);
+        this.wait = Math.max(this.wait, 0) + 11;
+    }
+
+    /** Both of them go somewhere, behind a dark screen. */
+    private void move(String place) {
+        Town town = Town.of(this.you.serverLevel());
+        Vec3 to = town.at(place, this.you);
+        if (to == null) {
+            return;
+        }
+        Duo d = Duo.of(this.you);
+        if (d != null) {
+            d.end();
+        }
+        float yaw = town.yaw(place);
+        Vec3 f = Duo.ahead(yaw).scale(0.8);
+        this.you.teleportTo(this.you.serverLevel(), to.x + f.x, to.y, to.z + f.z, yaw + 180, 0);
+        this.them.moveTo(to.x - f.x, to.y, to.z - f.z, yaw, 0);
+        this.from = to;
+    }
+
+    static void fireworks(ServerLevel level, Vec3 at) {
+        RandomSource r = level.random;
+        for (int i = 0; i < 3; i++) {
+            ItemStack rocket = Letters.rocket(r);
+            level.addFreshEntity(new net.minecraft.world.entity.projectile.FireworkRocketEntity(level, at.x + r.nextGaussian() * 9, at.y + 2, at.z + r.nextGaussian() * 9, rocket));
+        }
+    }
+
+    private void fireworks(ServerLevel level) {
+        fireworks(level, this.you.position());
+    }
+
+    // ------------------------------------------------------------------ a breath away
+
+    /** How much it takes before they'll want you to. */
+    private boolean would() {
+        Bond b = this.bond;
+        String needs = Script.own(this.who, "needs");
+        if (b.hurt >= 50 || needs != null && !b.flags.contains(needs)) {
+            return false;
+        }
+        return b.together() || b.kisses > 0 && b.state != Bond.State.EX || b.love >= 260 && b.heat >= 35 || b.love >= 200 && b.heat >= 70 || b.state == Bond.State.EX && b.love >= 380 && b.heat >= 60;
+    }
+
+    private void hold() {
+        if (Duo.of(this.you) == null) {
+            // something has come between them
+            this.near = -1;
+            finish();
+            return;
+        }
+        this.near++;
+        // the heart: faster with every breath
+        int every = Math.max(9, 24 - this.near / 14 - this.bond.heat / 14);
+        if (this.near % every == 0) {
+            this.you.playNotifySound(Reg.HEART.get(), SoundSource.PLAYERS, Math.min(1.3f, 0.5f + this.near / 260f), 1 + this.near / 700f);
+            Net.to(this.you, "beat");
+        }
+        if (this.near % 100 == 0) {
+            this.bond.heat(3);
+            this.beats++;
+            String[] f = NEAR[this.you.getRandom().nextInt(NEAR.length)].split("\\|");
+            say(this.you, Component.literal("~ " + fill(f[0])).withStyle(style(FEEL, true)));
+        }
+        if (this.beats >= 3 && this.near % 100 == 55) {
+            if (would() && (this.bond.heat >= 60 || this.bond.together())) {
+                // somebody has to
+                act("{who} doesn't wait for you any longer.");
+                this.wait = 0;
+                begun();
+            } else {
+                parted("broke");
+            }
+        }
+    }
+
+    private static final String[] NEAR = { "Neither of you says anything. You can hear {them} breathe.", "You could count {their} lashes.", "{They} swallow{s}. So do you.".replace("{s}", "s"),
+            "You've forgotten what you were going to say.", "There's half a hand's width of air left, and it's very warm.", "{Their} breath catches, and yours does too.", "If either of you leaned in at all, that would be it.",
+            "Somewhere a door closes. Neither of you looks round.", "{Their} hand is almost touching yours. Almost.", "You're both waiting for the other one." };
+
+    /** The moment has been tried. In the clip they look at your mouth from about the 20th tick to the 66th of every hundred. */
+    private void lean() {
+        int t = this.near % 100;
+        boolean good = t >= 15 && t <= 78;
+        if (!would()) {
+            this.leaning = true;
+            parted("turned");
+        } else if (!good && !this.bond.together() && this.bond.kisses < 3 && this.bond.flags.add("early")) {
+            // only ever once: the next time they're ready for it
+            parted("early");
+        } else {
+            begun();
+        }
+    }
+
+    public static void kiss(ServerPlayer p) {
+        Talk t = of(p);
+        if (t != null && t.near >= 0 && !t.open.isEmpty()) {
+            t.open.clear();
+            Net.to(p, "asked");
+            t.lean();
+        }
+    }
+
+    private void gaze() {
+        this.bond.heat(8);
+        feel(GAZE[Math.min(GAZE.length - 1, this.beats)]);
+        this.wait = 0;
+        List<Choice> l = new ArrayList<>();
+        l.add(new Choice("Kiss {them}.", this::lean));
+        if (this.beats < 2) {
+            l.add(new Choice("Don't move.", this::gaze));
+        }
+        l.add(new Choice("Step back.", () -> parted("back")));
+        ask(l);
+    }
+
+    private static final String[] GAZE = { "You don't look away. Neither does {who}, and the colour climbs slowly up {their} neck.", "Your pulse is in your ears, your wrists, your mouth.", "It's unbearable, and you'd give anything for it not to stop." };
+
+    /** Lips have met. */
+    private void begun() {
+        this.near = -1;
+        this.open.clear();
+        Net.to(this.you, "asked");
+        Net.to(this.you, "met");
+        String kind = kind();
+        kissed(kind);
+        if (!jump("kissed") && this.scene == null) {
+            Script.Scene s = Script.get(this.who, "after." + kind);
+            if (s == null) {
+                s = Script.get(this.who, "after");
+            }
+            if (s != null) {
+                go(s);
+                this.wait = length(kind);
+            }
+        }
+    }
+
+    /** Which kiss it is, from how things are. */
+    private String kind() {
+        Bond b = this.bond;
+        ServerLevel level = this.you.serverLevel();
+        if (b.flags.remove("fight")) {
+            return "fight";
+        }
+        if (level.isRainingAt(this.you.blockPosition().above(2))) {
+            return "rain";
+        }
+        if (this.nearDone.equals("night")) {
+            return "goodnight";
+        }
+        if (this.nearDone.equals("dip")) {
+            return "dip";
+        }
+        if (b.kisses == 0) {
+            return "first";
+        }
+        if (b.love >= 700 && b.together() && b.heat >= 45) {
+            return "deep";
+        }
+        return b.love >= 480 || b.heat >= 60 ? "first" : "peck";
+    }
+
+    static int length(String kind) {
+        return switch (kind) {
+            case "first" -> 150;
+            case "peck" -> 64;
+            case "deep" -> 230;
+            case "rain" -> 180;
+            case "fight", "dip" -> 170;
+            case "goodnight" -> 100;
+            default -> 80;
+        };
+    }
+
+    private void kissed(String kind) {
+        if (kind.isEmpty()) {
+            kind = kind();
+        }
+        Duo d = Duo.play(this.you, this.them, "kiss." + kind, 0);
+        d.age = 0;
+        boolean lips = !kind.equals("hand") && !kind.equals("forehead");
+        if (lips) {
+            this.bond.kisses++;
+            this.bond.flags.add("kissed");
+            Net.to(this.you, "swell");
+        }
+        love(lips ? 14 : 8);
+        this.bond.heat(kind.equals("deep") ? -25 : 6);
+        this.wait = length(kind);
+        this.them.feel(Mood.LOVE);
+    }
+
+    /** Not this time. */
+    private void parted(String why) {
+        this.near = -1;
+        this.open.clear();
+        Net.to(this.you, "asked");
+        Net.to(this.you, "met");
+        switch (why) {
+            case "turned" -> {
+                Duo.play(this.you, this.them, "turn", 0);
+                this.wait = 40;
+                this.bond.heat(-10);
+                love(-4);
+                feelLater("{They} turn{s} {their} head. There's a hand on your chest, gently, keeping you where you are.".replace("{s}", "s"));
+                speak(this.bond.hurt >= 50 ? "@turned.hurt" : "@turned");
+            }
+            case "early" -> {
+                Duo.play(this.you, this.them, "turn", 0);
+                this.wait = 40;
+                this.bond.heat(6);
+                feelLater("Too soon. You both laugh, badly, at nothing.");
+                speak("@early");
+            }
+            case "broke" -> {
+                Duo d = Duo.of(this.you);
+                if (d != null) {
+                    d.end();
+                }
+                this.bond.heat(12);
+                this.bond.flags.add("almost");
+                act(BROKE[this.you.getRandom().nextInt(BROKE.length)]);
+                speak("@broke");
+            }
+            default -> {
+                Duo d = Duo.of(this.you);
+                if (d != null) {
+                    d.end();
+                }
+                this.bond.heat(5);
+                feelLater("You step back. It's harder than it should be.");
+                speak("@back");
+            }
+        }
+        if (!jump(why) && !jump("parted")) {
+            this.line = this.scene == null ? 0 : this.scene.lines.size();
+        }
+    }
+
+    private void feelLater(String s) {
+        say(this.you, Component.literal("~ " + fill(s)).withStyle(style(FEEL, true)));
+        this.wait += 30;
+    }
+
+    private static final String[] BROKE = { "A gull lands on the sill, looks at you both, and screams.", "Somebody down the road shouts that the bread is burning.", "The lamp above you goes out, and you both jump.", "A cat walks between your feet as if you weren't there.",
+            "Thunder, right overhead. You're suddenly standing a metre apart.", "\"There you are!\" somebody calls from the end of the street, and then, \"Oh. No. Carry on.\"" };
+
+    // ------------------------------------------------------------------ dancing
+
+    private void dance() {
+        Duo d = Duo.of(this.you);
+        if (d == null) {
+            this.step = -1;
+            return;
+        }
+        if (--this.left > 0) {
+            if (this.left == 1 && this.leaning) {
+                this.leaning = false;
+            }
+            return;
+        }
+        if (this.leaning) {
+            // nothing was pressed
+            this.leaning = false;
+            missed();
+        }
+        if (this.step >= this.steps) {
+            this.step = -1;
+            Net.to(this.you, "met");
+            if (!jump(this.right * 3 >= this.steps * 2 ? "good" : "poor")) {
+                this.wait = 10;
+            }
+            return;
+        }
+        this.step++;
+        this.want = this.you.getRandom().nextInt(4);
+        this.left = Math.max(22, 38 - this.step * 2);
+        this.leaning = true;
+        CompoundTag t = new CompoundTag();
+        t.putInt("dir", this.want);
+        t.putInt("left", this.left);
+        t.putInt("n", this.step);
+        t.putInt("of", this.steps);
+        Net.to(this.you, "step", t);
+    }
+
+    private int want;
+
+    public static void step(ServerPlayer p, int dir) {
+        Talk t = of(p);
+        if (t == null || t.step < 0 || !t.leaning) {
+            return;
+        }
+        t.leaning = false;
+        if (dir == t.want) {
+            t.right++;
+            t.bond.heat(3);
+            Net.to(p, "right");
+            Duo d = Duo.of(p);
+            if (d != null && t.right == 3) {
+                Duo.play(p, t.them, "dance.near", 0.8f);
+                t.feel("{They} come{s} closer, as if that were only part of the dance.".replace("{s}", "s"));
+                t.wait = 0;
+            } else if (d != null && t.right == 6) {
+                Duo.play(p, t.them, "spin", 0);
+                t.left = Math.max(t.left, 62);
+                return;
+            } else if (d != null && t.right == 7) {
+                Duo.play(p, t.them, "dance.near", 0.8f);
+            }
+        } else {
+            t.missed();
+        }
+        t.left = Math.min(t.left, 12);
+    }
+
+    private void missed() {
+        Net.to(this.you, "wrong");
+        if (this.you.getRandom().nextInt(2) == 0) {
+            String[] s = { "You step on {their} foot. {They} pretend{s} you didn't.", "You go left. {They} go right. You meet again somewhere in the middle.", "\"Other left,\" {who} says into your shoulder." };
+            say(this.you, Component.literal("* " + fill(s[this.you.getRandom().nextInt(3)].replace("{s}", "s"))).withStyle(style(GREY, true)));
+        }
+    }
+
+    // ------------------------------------------------------------------ when nobody has said anything yet
+
+    private void menu() {
+        this.scene = null;
+        this.after = null;
+        List<Choice> l = new ArrayList<>();
+        Bond b = this.bond;
+        ItemStack held = this.you.getMainHandItem();
+        l.add(new Choice("Talk for a while.", () -> chat("talk")));
+        if (b.state != Bond.State.EX) {
+            l.add(new Choice(b.love < 60 ? "Try your luck. (flirt)" : "Flirt.", () -> chat("flirt")));
+        }
+        if (!held.isEmpty() && Gifts.good(held)) {
+            l.add(new Choice("Give {them} " + Gifts.called(held) + ".", () -> Gifts.give(this, held)));
+        }
+        if (b.love >= 120 && b.state != Bond.State.EX) {
+            l.add(new Choice(b.together() ? "\"Come out with me.\"" : "Ask {them} out.", this::out));
+        }
+        if (b.together() || b.love >= 170 && b.heat >= 25) {
+            l.add(new Choice("Step closer.", () -> close("")));
+        }
+        if (b.love >= 300 || b.state == Bond.State.EX || b.hurt >= 30) {
+            l.add(new Choice("Say something serious.", this::serious));
+        }
+        if (l.size() < 8 && b.state == Bond.State.MARRIED) {
+            l.add(new Choice(this.them.following() ? "\"Wait for me here.\"" : "\"Come with me.\"", () -> {
+                boolean on = !this.them.following();
+                yours(on ? "\"Come with me.\"" : "\"Wait for me here.\"");
+                speak(on ? "@follow" : "@stay");
+                this.them.follow(on ? this.you : null);
+                this.after = this::finish;
+                over();
+            }));
+        }
+        l.add(new Choice("Say goodbye.", () -> {
+            yours("\"" + BYE[this.you.getRandom().nextInt(BYE.length)] + "\"");
+            speak(b.together() ? "@bye.love" : b.love >= 150 ? "@bye.warm" : "@bye");
+            finish();
+        }));
+        ask(l);
+    }
+
+    private static final String[] BYE = { "I should go.", "See you around.", "Until next time.", "I'll let you get on." };
+
+    /** One of the scenes of this kind, unless they've had enough for today. */
+    private void chat(String pool) {
+        Script.Scene s = this.bond.talks >= 6 ? null : find(pool);
+        this.bond.talks++;
+        if (s == null) {
+            speak("@tired");
+            this.after = this::finish;
+            this.scene = null;
+            this.wait += 4;
+            over();
+            return;
+        }
+        this.after = this::menu;
+        go(s);
+    }
+
+    void close(String how) {
+        Script.Scene s = Script.get(this.who, this.bond.kisses == 0 ? "close.first" : "close");
+        this.after = this::finish;
+        go(s);
+    }
+
+    /** Somewhere to go together, whatever the hour and the weather allow. */
+    private void out() {
+        if (this.bond.dateDay == day(this.you) && !this.bond.together()) {
+            speak("@enough");
+            this.after = this::menu;
+            over();
+            return;
+        }
+        List<Choice> l = new ArrayList<>();
+        for (Script.Scene s : Script.all()) {
+            if (s.pool().equals("date") && s.who == null && fits(s, day(this.you)) && l.size() < 7) {
+                String t = Script.own(this.who, "title." + s.id.substring(5));
+                l.add(new Choice(t == null ? s.id : t, () -> {
+                    this.after = this::finish;
+                    this.bond.dateDay = day(this.you);
+                    go(s);
+                }));
+            }
+        }
+        if (l.isEmpty()) {
+            speak("@notnow");
+            this.after = this::menu;
+            over();
+            return;
+        }
+        l.add(new Choice("Never mind.", this::menu));
+        ask(l);
+    }
+
+    private void serious() {
+        List<Choice> l = new ArrayList<>();
+        Bond b = this.bond;
+        if (b.hurt >= 20) {
+            l.add(new Choice("\"I'm sorry. I mean it.\"", () -> one("sorry")));
+        }
+        if ((b.state == Bond.State.CRUSH || b.state == Bond.State.FRIEND) && b.kisses > 0) {
+            l.add(new Choice("\"I don't want to do this with anyone else.\"", () -> one("steady")));
+        }
+        if (b.state == Bond.State.EX) {
+            l.add(new Choice("\"I miss you.\"", () -> one("back")));
+        }
+        if (b.state == Bond.State.DATING && this.you.getMainHandItem().is(Reg.RING.get())) {
+            l.add(new Choice("Go down on one knee.", () -> one("propose")));
+        }
+        if (b.state == Bond.State.ENGAGED) {
+            l.add(new Choice("\"Marry me. Now, with everybody there.\"", () -> one("wedding")));
+        }
+        if (b.love >= 300 && !b.flags.contains("said.love") && b.kisses > 0) {
+            l.add(new Choice("\"I love you.\"", () -> one("iloveyou")));
+        }
+        if (b.together()) {
+            l.add(new Choice("\"This isn't working.\"", () -> one("break")));
+        }
+        l.add(new Choice("Never mind.", this::menu));
+        ask(l);
+    }
+
+    void one(String id) {
+        this.after = this::finish;
+        Script.Scene s = Script.get(this.who, id);
+        if (s == null) {
+            menu();
+        } else {
+            go(s);
+        }
+    }
+
+    void then(String id) {
+        this.after = this::menu;
+        Script.Scene s = Script.get(this.who, id);
+        if (s == null) {
+            menu();
+        } else {
+            go(s);
+        }
+    }
+
+    Bond bond() {
+        return this.bond;
+    }
+
+    /** Something said in passing, without stopping. */
+    public static void murmur(ServerPlayer p, Person w, Bond b) {
+        if (of(p) != null || Duo.busy(p) || b.talkDay < 0) {
+            return;
+        }
+        String key = b.hurt >= 40 ? "pass.hurt" : b.state == Bond.State.EX ? "pass.ex" : b.together() ? "pass.love" : b.state == Bond.State.CRUSH ? "pass.crush" : "pass";
+        String s = Script.own(w.who(), key);
+        if (s == null) {
+            return;
+        }
+        String[] any = s.split("//");
+        Talk t = new Talk(p, w);
+        String one = any[p.getRandom().nextInt(any.length)].trim();
+        if (one.startsWith("*")) {
+            t.act(one.substring(1).trim());
+        } else {
+            t.speak(one);
+        }
+    }
+
+    /** Being hit isn't something they forget by the evening. */
+    public static void struck(ServerPlayer p, Person w) {
+        Bond b = Hearts.of(p).with(w.who());
+        Talk t = of(p);
+        if (t != null) {
+            t.finish();
+        }
+        b.love(-20);
+        b.heat = 0;
+        b.hurt = Math.min(100, b.hurt + 25);
+        w.feel(Mood.CROSS);
+        new Talk(p, w).speak("@struck");
+    }
+
+    /** What the diary says about somebody. */
+    static String note(Who w, Bond b) {
+        if (b.talkDay < 0) {
+            return "";
+        }
+        String k = switch (b.state) {
+            case STRANGER -> "0";
+            case FRIEND -> b.heat >= 30 ? "2" : "1";
+            case CRUSH -> b.kisses > 0 ? "4" : "3";
+            case DATING -> "5";
+            case ENGAGED -> "6";
+            case MARRIED -> "7";
+            case EX -> "8";
+        };
+        String s = Script.own(w, "note." + k);
+        return s == null ? "" : s.replace("{who}", w.first()).replace("{they}", w.they()).replace("{them}", w.them()).replace("{their}", w.their());
+    }
+}

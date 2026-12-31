@@ -1,0 +1,145 @@
+// Dev Anand, the blacksmith. Built like a door. Shy as a cat. Makes very, very small things.
+own scent = hot iron and sandalwood
+== meet
+* The hammer stops. The man holding it is about the size of the doorway, and is trying hard to be smaller.
+: Oh. Hello. I. Sorry. Is it the noise? It's the noise.
+? "It isn't the noise. I only wanted to say hello." | love+14 mood:shy | hello
+? "Do you always apologise before you've done anything?" | love+10 heat+4 mood:flustered | sorry
+? "That's a very large hammer." | heat+10 love+6 mood:flustered | hammer
+# hello
+: To me?
+* He looks behind him, in case there's somebody else.
+-> on
+# sorry
+: Sorry.
+-> on
+# hammer
+: It's a... it's the medium one.
+# on
+: I'm Dev. I do hinges. And... other things. I do other things but nobody... it's mostly hinges.
+~ On the shelf behind him, between the horseshoes, there's a tiny silver fox. It's the loveliest thing you've ever seen. He's seen you looking, and he's gone the colour of the forge.
+!act:hammer
+== must.box love>=230 once first=8
+!mood:shy
+* He's got something behind his back. He's had it there for about five minutes.
+: I made. It's not. You don't have to... it's only small.
+* It's you. It's an inch high, in silver. It's got its hands in its pockets, and it's laughing at something.
+: I'd have done it sooner, but I couldn't get the. The way you... when you laugh. I had to do that bit eleven times.
+? "Dev. That's how you see me?" | heat+18 love+28 mood:flustered | see
+? Hug him. You can't get your arms all the way round. | heat+18 love+28 mood:startled | hug
+? You can't speak. | heat+14 love+30 mood:startled | cry
+# see
+: That's how you ARE.
+.
+# hug
+* There's a second when he doesn't know what to do with his arms. Then, very carefully, as if you were the one made of silver, he puts them round you.
+!clip:hug wait:84 stop
+.
+# cry
+: Oh no. Is it the nose? I can fix the nose.
+.
+== talk.strong love<300 once first=3
+* He's lifted an anvil out of the way so that you can sit down. He did it with one hand. He hasn't noticed.
+? "Is there anything you can't lift?" | love+8 heat+6 mood:flustered | lift
+? "You're so careful with everything." | love+18 trust+6 mood:shy | care
+# lift
+: Teacups. // * He looks at his hands. // I'm always so worried about teacups.
+.
+# care
+: I broke a door, when I was twelve. I was only knocking. You learn to... you go gently, after that.
+.
+== talk.nephew love>=80 once first=3
+: My nephew says that I should talk more. He's six. He's written me a list.
+? "What's on it?" | love+15 mood:happy | list
+? "I like how you talk." | love+18 heat+8 mood:flustered | like
+# list
+: "Hello." "Nice weather." "I have a dog." // * He stops. // I haven't got a dog.
+.
+# like
+* The hammer comes down on the bench, nowhere near the iron.
+: Do you? Well. That's. I've got LOADS more.
+.
+== talk.fire cool=5 love>=130
+: Watch the colour. Red's too soon. Yellow's too soft. There's a moment, just between... there. Now.
+~ The glow's on his face and his bare arms. You were supposed to be watching the iron.
+? "I saw it." You didn't. | heat+16 love+6 mood:shy |
+? "Let me try." | love+14 heat+6 mood:warm |
+? "How do you know when?" | love+12 heat+8 mood:shy |
+: You have to want to touch it, and not. For as long as you can. And then a bit longer.
+== flirt.hands cool=2
+? "You've got a smudge. Just there." | heat+12 love+8 mood:flustered |
+? "Has anybody told you that you've got a lovely voice?" | heat+12 love+14 mood:startled |
+? "Would you lift me on to that wall?" | heat+20 love+8 mood:startled |
+* He does something to a horseshoe that horseshoes aren't meant to do.
+: Oh, that's... I'll. I'll straighten that.
+== flirt.scarf cool=4 love>=110
+* He's knitted you a scarf. HE has. It's four yards long.
+: I didn't know when to stop.
+? Wind it round both your necks. | heat+20 love+12 mood:flustered |
+? Put it on. All of it. "It's perfect." | love+20 heat+6 mood:happy |
+? "Is this what you were hiding on Thursday?" | love+12 heat+8 mood:shy |
+~ There's a small heart in the corner, in a red that nearly doesn't show. You decide not to say you've found it.
+== flirt.measure cool=5 love>=180
+* He needs to measure your finger. For a hinge. That's what he said.
+~ A piece of string. He's holding his breath. His thumbs are as wide as two of your fingers and he hasn't once touched you by accident.
+? "What sort of hinge?" | heat+16 love+10 mood:flustered |
+? Turn your hand over, and close it round his. | heat+22 love+12 mood:startled |
+? "You can measure it again, if you like." | heat+18 love+10 mood:shy |
+: A. Small one. It's a very small hinge. It's for a... door.
+own hello = Oh! Hello. I was just. Hello.
+own hello.warm = You came! I mean, you're here. I mean, I've swept.
+own hello.love = Hello, my heart. // * He's gone pink, and he hasn't stopped smiling. // I said it! I practised that one.
+own hello.rain = Come in, come in by the forge, you're soaked, have my coat, have both my coats.
+own again = Hello again! I'd only just got to missing you.
+own dressed = * There's a loud clang. Dev has dropped the anvil. // You're. // * He sits down on it.
+own hurt = I've a lot of hinges on.
+own jealous = I saw. You and. It's fine! It's completely fine. // * He's bent a poker into a knot. He looks at it. // I'm not very good at fine.
+own jealous.soft = I know I'm not quick. Or clever. But I'd be so careful with you.
+own jealous.hard = I don't get angry. I don't, I'm too big for it. So you've got to... you can't just... {you}, please don't look at me like that.
+own almost = I've made nineteen left-handed hinges since the other day. There isn't such a thing.
+own weather = Nice weather. // * He looks very pleased with himself. It was on the list.
+own weather.2 = I have a dog. // * There's a terrible pause. // I don't have a dog.
+own dream = I dreamt I'd gone very small and nobody was frightened of the furniture.
+own hands = Is that. That's your. I'm just going to stay completely still for ever.
+own close.first = I'm scared that I'll do it wrong. I'm scared that I'll break something. // * He's shaking, all six foot and more of him. // I'm not scared of you, though.
+own close = Hello. You're very near. That's so nice.
+own after.first = * Dev sits down, gradually, like a building. // I'm all right. I'm just going to be down here for a bit.
+own after = I'll never get used to it. I hope that I never do. Is that all right?
+own after.deep = That was. // : You're. // * He gives up on words, and just holds on.
+own after.fight = I shouted. I'm sorry I shouted. Did I? Was that shouting?
+own turned = I'd... I'd really like to. I just want to be sure you're not being kind to me. People are kind to me.
+own early = Oh! Oh no. Were you... and I turned to look at the... oh NO.
+own broke = The iron! I've left the iron in! I haven't got any iron in. Why did I SAY that?
+own gift.loved = For ME? // * His eyes have filled right up. // Nobody ever thinks what to get me. They always just say gloves.
+own yes = Yes! Yes. I've got a clean shirt. I've got a clean shirt ON.
+own steady.1 = Me? Out of... everybody? There's a doctor. There's a man with forty windows.
+own steady.2 = Then I'm the happiest man in the world, and I'm going to need to go outside and lift something.
+own love.2 = I love you. I've been saying it to the anvil. It's nothing like it.
+own propose.1 = But I've got... wait. WAIT. // * He's running. He's back. He's got a box of his own, very small. He's down on both his knees. // I made it in JUNE.
+own propose.yes = Yes! Yes, yes, will you? Will you as well? // * You've been lifted right off the ground.
+own vow.1 = I wrote some words. My nephew helped. It says, "I have a dog". // * He's laughing, and crying. // That's not for this.
+own vow.2 = I'm going to be so gentle with you, all my life. And if anybody isn't, I'm going to be quite strong. That's all. That's my vow.
+own married = I've got something to show you. // * There's a dog. It's got a ribbon on. // I have a dog.
+own picnic.1 = I made sandwiches. They've gone a bit flat. I put them down gently and they still went flat.
+own berry = * He's stopped moving altogether. A butterfly lands on him.
+own stars.1 = I'd like to make that. All of that. I'd need such a small hammer.
+own dance.1 = I'll step on you. I'm warning you now. I've asked Isla to stand by.
+own dance.good = I didn't break ANYTHING.
+own dinner.1 = I've sat down on this chair very slowly. Don't make me laugh.
+own nobody = I'd like to stop doing hinges. I'd like to make small things. Just small, useless, beautiful things. I've never said that.
+own rain.2 = I'm quite a good umbrella, if you think about it.
+own roof.1 = It's creaking. Is it creaking? You sit in the middle. I'll sit on the strong bit.
+own kitchen.1 = You do the eggs. I'll... look at the eggs. I'll be over here by the bread.
+own salt = The salt's by your. It's behind. You could've just... oh. OH.
+own fire.1 = I'm quite warm. People say so. If you wanted to lean. No, you have to actually lean. There.
+own hide.1 = I'm not a good shape for this!
+own year.1 = I don't like the bangs much. I like it that everybody looks up at the same time.
+own wait = You're home! I made you a lamp. For the path. I made nine. I was a bit worried.
+own morning = I didn't move. All night. You were on my arm. I can't feel it, it's wonderful.
+own letter.morning.1 = At the forge. I love you.\n\nThere's something in your left boot. It's small. Don't put your foot in.
+own letter.ex = {you}\n\nI finished the little house. I'd nearly finished it. It's got your chair in it.\n\nI'll keep it safe. It's no trouble.\n\nDev
+own letter.crush = Dear {you},\n\nHello.\nNice weather.||My nephew has checked this. He says to say come and see us. He says to say it's him who's asking.\n\nDev
+own pass = Hello! Sorry! // * Dev ducks under a lamp that's a good foot higher than he is. // Nice... weather!
+own pass.crush = * Dev waves. He's got a horseshoe in that hand, and it goes through a window. // You look. That's. You do look. // I made you some. I'll tell you later!
+own note.0 = Dev is the blacksmith. He's enormous, and he apologised to the door on his way through it.
+own note.2 = Dev's nephew has asked you, formally, what your intentions are.

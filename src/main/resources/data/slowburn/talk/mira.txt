@@ -1,0 +1,126 @@
+// Mira Vale, the baker. Up at four, says what she thinks, and wears somebody else's ring.
+own scent = warm bread and oranges
+own needs = free
+== meet
+* A bell over the door. A woman with flour to the elbows and a loaf in each hand looks you up and down.
+: You're Odile's. You've got her eyebrows. Shut the door, you're letting the warm out.
+? "I'm {you}. I've just moved in." | love+8 | name
+? "Is it always this hot in here, or is it you?" | heat+12 love+4 mood:startled | bold
+? "I'll have whatever smells like that." | love+12 mood:happy | smell
+# name
+: Mira. I do the bread, the buns, and most of the shouting.
+-> on
+# bold
+* She laughs so suddenly that she drops a loaf.
+: Oh, you're going to be a nuisance. Mira. And it's the ovens.
+-> on
+# smell
+: That's the right answer. That's the only answer. I'm Mira.
+# on
+* She pushes a warm roll into your hand and folds your fingers round it.
+~ There's a thin gold ring on hers. You noticed it. You wish you hadn't.
+: First one's free. After that you've got to talk to me.
+!give:minecraft:bread
+== must.ring love>=230 once first=8
+!mood:sad
+* The shop's shut. She's sitting on the counter with her shoes off, turning the ring round and round.
+: His name's Edmund. He's in the city. He writes to me about curtains.
+: It was all arranged so nicely that nobody ever asked me, and I only noticed that last week. I was laughing at something you'd said.
+? "What do you want, Mira?" | trust+15 love+15 | want
+? "I can't be the one to tell you." | trust+18 love+12 | want
+? "I don't like Edmund." | heat+12 love+12 mood:smirk | want
+# want
+* She looks at you for a long time. Then she pulls the ring off. It takes some doing.
+: I'm going to post this to him. With a nice letter. And a bun, I'm not a monster.
+!flag:free mood:shy wait:16
+: And after that I don't know. After that I suppose I'm just a baker who thinks about you.
+~ There's a pale stripe round her finger. You'd like very much to hold that hand.
+!heat+20 love+20
+== talk.four love<400 once first=3
+: Do you know what four in the morning's like? It's blue. All of it. Even the bread's blue.
+? "It sounds lonely." | love+10 trust+5 | lonely
+? "Show me some time." | heat+8 love+10 mood:shy | show
+# lonely
+: It isn't. The dough's alive, you know. It's very good company. It never interrupts.
+.
+# show
+: You'd have to be here at four in the morning. ... I heard it as I said it.
+.
+== talk.oven love>=60 once first=3
+* She hands you a tray without asking. You seem to work here now.
+: My mother ran this place with one eye. The other one she kept on me.
+? "What would she have thought of me?" | heat+5 love+10 | me
+? "Do you miss her?" | trust+8 love+10 | miss
+# miss
+: Every time I burn something. So, mostly Tuesdays.
+.
+# me
+: She'd have fed you until you couldn't stand and then asked what you were for.
+.
+== talk.cake cool=5 love>=120
+: Taste this. No, shut your eyes. Honestly, just trust me for once.
+~ A spoon. Honey, and something sharp, and her hand under your chin so that you don't spill.
+? "Again." | heat+14 love+8 mood:flustered |
+? "Lemon. And... thyme?" | love+14 mood:happy |
+? Keep your eyes shut a bit longer. | heat+12 love+8 mood:shy |
+: That one's called after you. Don't let it go to your head. It's only a cake.
+== talk.free flag:free once first=3
+: He wrote back. He said he was relieved. He said he'd met a woman who also likes curtains.
+* She starts to laugh, and then finds she can't stop, and then you can't either.
+!love+18 mood:happy trust+6
+: I've never been so insulted. I feel wonderful.
+== flirt.flour cool=2
+* You wipe a streak of flour from her cheek with your thumb.
+? "Missed a bit." Do it again. | heat+14 love+5 mood:flustered |
+? "It suited you." | heat+8 love+6 mood:shy |
+? Blow it off your thumb at her. | heat+6 love+8 mood:happy |
+: I've got hot trays in here and you're being distracting on purpose.
+== flirt.buns cool=3 love>=100
+: You've come in here four times {day} and you've bought one bun.
+? "It's a very good bun." | love+6 mood:smirk |
+? "I didn't come for the bun." | heat+14 love+8 mood:flustered |
+? "Five. You missed one." | heat+10 love+8 mood:shy |
+* A tray of something is quietly starting to smoke behind her. Neither of you goes.
+== flirt.apron cool=4 love>=200 heat>=15
+* She turns her back to you and holds out the strings of her apron.
+: Be useful.
+~ It's a simple bow. Your fingers have forgotten how bows go.
+? Tie it, slowly. | heat+16 love+8 mood:shy |
+? "I'm better at undoing knots than tying them." | heat+8 love+4 mood:smirk |
+? Lean your forehead between her shoulders, just for a second. | heat+18 love+10 mood:flustered |
+* She doesn't turn round straight away. When she does, she's forgotten what she was making.
+own hello = You again. Good. Hold this.
+own hello.warm = I kept you the end piece. Don't read anything into it. Read a bit into it.
+own hello.love = There's my love. Mind, I'm covered in flour. Oh, never mind the flour.
+own again = Forgotten something? No? Good.
+own dressed = I'm holding a tray of hot buns, {you}. You could give a person some warning.
+own hurt = We're shut.
+own jealous = Two people have told me who you were with. Two! In one morning. I sold them the stale ones.
+own jealous.soft = * She slaps the dough down a good deal harder than it needs. // I'm not cross. I'm kneading. It looks the same.
+own jealous.hard = Don't you be clever at me, I've got a rolling pin. And stop standing so close when I'm shouting at you.
+own almost = I burnt a whole batch this morning. Forty rolls. I was thinking about the other day.
+own flirt.look = Are you going to buy something, or are you just going to stand there improving the view?
+own close.first = I've got flour everywhere. You'll be covered. Everybody'll know. ... I don't mind if everybody knows.
+own close = Come here, you. No, right here.
+own after.first = Oh, that's... oh. I'm going to be useless all day. I'm going to put salt in everything.
+own after = You taste of sugar. Have you been at my buns? You've been at my buns.
+own after.deep = I can't feel my knees. I need those. I stand up for a living.
+own turned = I can't. I want to. That's the whole trouble. I can't, not with this on my finger.
+own early = Give a woman a second to put the tray down!
+own gift.loved = Oh, you've been paying attention! // * She hugs it, and then she hugs you, and then she remembers there's a queue.
+own steady.2 = Good. Because I've already told the milkman.
+own propose.yes = Yes! Yes, you daft thing, yes! // * She's crying into a tea towel. // I'm doing the cake. Nobody else touches the cake.
+own vow.1 = I was going to marry somebody sensible. Then you came in out of the cold and asked what smelled so good.
+own vow.2 = I promise you warm bread. I promise I'll shout. I promise that whatever time you come home, there'll be a light on and something in the oven.
+own dream = I dreamt I baked a loaf the size of the church, and nobody could get it out of the door.
+own picnic.1 = I've brought nine kinds of bread. I got nervous. I bake when I'm nervous.
+own small = Taller. And then a baker. I got one of them.
+own dance.1 = I've got feet like bricks and I've been up since four. Don't you dare stop asking.
+own kitchen.1 = I'm not going to say a word about how you hold that knife. I'm going to stand here and suffer.
+own flour = Oh, you want to do this with ME? In MY line of work?
+own nobody = I can't swim. I've lived by the sea my whole life. If you tell Theo I'll poison you, nicely.
+own wait = I've warmed that up three times. Sit. Eat. Then you can kiss me.
+own letter.morning.1 = Gone to the ovens. It was blue again this morning. I nearly woke you, so that you could see.||There's a roll under the bowl. It's got your name on it. I mean it really has, I did it in seeds.
+own letter.ex = {you},\n\nI made the lemon one this morning, and I'd put it on the counter before I remembered.\n\nNobody bought it.||I'm not angry any more. I just thought you'd want to know that it still comes out right.
+own letter.crush = Dear {you},\n\nI've got a lot of bread here and nobody to talk to about it.||That's a lie. I've got plenty of people. They aren't you.\n\nM.
+own note.0 = Mira runs the bakery. Loud, warm, floury. She wears a ring, and nobody seems to want to talk about it.

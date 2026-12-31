@@ -1,0 +1,176 @@
+package com.slowburn.client;
+
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.slowburn.SlowBurn;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.RenderGuiEvent;
+import net.minecraftforge.client.event.RenderGuiOverlayEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+
+/** What's laid over the screen: a heart that beats in the edges of it, the steps of a dance, the dark between two places. */
+@Mod.EventBusSubscriber(modid = SlowBurn.ID, value = Dist.CLIENT)
+public final class Hud {
+    static final ResourceLocation ART = new ResourceLocation(SlowBurn.ID, "textures/gui/hud.png"), EDGE = new ResourceLocation(SlowBurn.ID, "textures/gui/edge.png");
+    /** How many answers can be picked just now. */
+    static int answers;
+    /** Fresh from a beat, and warm from a kiss. */
+    static float beat, warm;
+    private static float beatO, warmO, heat;
+    private static boolean near;
+    private static int nearFor, steps, stepOf, dir, left, whole;
+    private static float good, bad;
+    static boolean dancing;
+    private static int dark = -1;
+    private static String said = "";
+
+    static void near(int h) {
+        near = true;
+        nearFor = 0;
+        heat = h / 100f;
+    }
+
+    static boolean isNear() {
+        return near;
+    }
+
+    static void met() {
+        near = false;
+        dancing = false;
+    }
+
+    static void step(int d, int l, int n, int of) {
+        dancing = true;
+        dir = d;
+        left = whole = l;
+        steps = n;
+        stepOf = of;
+    }
+
+    static void danced(boolean ok) {
+        if (ok) {
+            good = 1;
+        } else {
+            bad = 1;
+        }
+        left = 0;
+    }
+
+    static void fade(String s) {
+        dark = 0;
+        said = s;
+    }
+
+    static void forget() {
+        met();
+        answers = 0;
+        dark = -1;
+        beat = warm = 0;
+    }
+
+    static void tick() {
+        beatO = beat;
+        warmO = warm;
+        beat = Math.max(0, beat - 0.09f);
+        warm = Math.max(0, warm - 0.006f);
+        good = Math.max(0, good - 0.08f);
+        bad = Math.max(0, bad - 0.08f);
+        if (near) {
+            nearFor++;
+        }
+        if (left > 0) {
+            left--;
+        }
+        if (dark >= 0 && ++dark > 46) {
+            dark = -1;
+        }
+    }
+
+    @SubscribeEvent
+    public static void over(RenderGuiEvent.Post e) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null) {
+            return;
+        }
+        GuiGraphics g = e.getGuiGraphics();
+        int w = e.getWindow().getGuiScaledWidth(), h = e.getWindow().getGuiScaledHeight();
+        draw(g, mc.font, w, h, e.getPartialTick());
+    }
+
+    /** While something's happening, only the chat is left on the screen. */
+    @SubscribeEvent
+    public static void under(RenderGuiOverlayEvent.Pre e) {
+        if (Stage.on() && GONE.contains(e.getOverlay().id().getPath())) {
+            e.setCanceled(true);
+        }
+    }
+
+    private static final java.util.Set<String> GONE = java.util.Set.of("hotbar", "crosshair", "player_health", "armor_level", "food_level", "air_level", "experience_bar", "item_name", "jump_bar", "mount_health", "potion_icons");
+
+    static void draw(GuiGraphics g, Font font, int w, int h, float pt) {
+        float b = Mth.lerp(pt, beatO, beat), k = Mth.lerp(pt, warmO, warm);
+        float rose = near ? 0.25f + heat * 0.2f + Math.min(0.2f, nearFor / 900f) + b * 0.42f : b * 0.4f;
+        rose = Math.max(rose, k * 0.75f);
+        if (rose > 0.01f) {
+            RenderSystem.enableBlend();
+            g.setColor(1, 0.36f + 0.2f * k, 0.46f + 0.1f * k, Math.min(1, rose));
+            g.blit(EDGE, 0, 0, w, h, 0, 0, 128, 128, 128, 128);
+            g.setColor(1, 1, 1, 1);
+        }
+        if (Stage.on()) {
+            // the dark above and below that a film has
+            g.fill(0, 0, w, h / 14, 0xE8000000);
+            g.fill(0, h - h / 14, w, h, 0xE8000000);
+        }
+        if (near) {
+            int s = 18 + Math.round(b * 7);
+            blit(g, w / 2 - s / 2, h - 66 - s / 2, s, 0, 1, 0.35f, 0.45f, 0.95f);
+            centre(g, font, Component.translatable("slowburn.near"), w / 2, h - 52, 0xFFFFDDE4);
+        }
+        if (dancing) {
+            for (int i = 0; i < stepOf; i++) {
+                g.fill(w / 2 - stepOf * 5 + i * 10, h - 50, w / 2 - stepOf * 5 + i * 10 + 7, h - 48, i < steps - 1 ? 0xFFFFD28A : i == steps - 1 ? 0xFFFFFFFF : 0x60FFFFFF);
+            }
+            float t = whole == 0 ? 0 : left / (float) whole;
+            if (left > 0) {
+                int s = 26;
+                blit(g, w / 2 - s / 2, h - 82, s, 1 + dir, 1, 0.92f, 0.8f, 1);
+                g.fill(w / 2 - 20, h - 54, w / 2 - 20 + Math.round(40 * t), h - 53, 0xFFFF9DB6);
+            }
+            if (good > 0) {
+                blit(g, w / 2 - 14, h - 84 - Math.round((1 - good) * 10), 28, 0, 1, 0.5f, 0.6f, good);
+            }
+            if (bad > 0) {
+                centre(g, font, Component.translatable("slowburn.oops"), w / 2, h - 74, (int) (bad * 255) << 24 | 0xB8B0C0);
+            }
+        }
+        if (dark >= 0) {
+            float t = dark + pt, a = Mth.clamp(Math.min(t / 9, (46 - t) / 14), 0, 1);
+            g.fill(0, 0, w, h, (int) (a * 255) << 24 | 0x0B060E);
+            if (a > 0.4f && !said.isEmpty()) {
+                centre(g, font, Component.literal(said), w / 2, h / 2 - 4, (int) (a * 255) << 24 | 0xFFDDE4);
+            }
+        }
+    }
+
+    private static void centre(GuiGraphics g, Font f, Component c, int x, int y, int colour) {
+        g.drawString(f, c, x - f.width(c) / 2, y, colour, true);
+    }
+
+    /** A picture from the sheet: 0 heart, 1 up, 2 right, 3 down, 4 left, 5 broken heart, 6 ring, 7 empty heart. */
+    static void blit(GuiGraphics g, int x, int y, int s, int n, float r, float gr, float b, float a) {
+        RenderSystem.enableBlend();
+        g.setColor(r, gr, b, a);
+        g.blit(ART, x, y, s, s, n % 4 * 32, n / 4 * 32, 32, 32, 128, 64);
+        g.setColor(1, 1, 1, 1);
+    }
+
+    private Hud() {
+    }
+}

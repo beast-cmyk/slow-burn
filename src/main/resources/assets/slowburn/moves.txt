@@ -1,0 +1,464 @@
+# How everybody moves. a is them and b is you, face to face, and z is how far each of them stands from the middle.
+# Angles are in degrees, and there are twenty ticks in a second. Made by hand.
+clip close 100 loop
+a 0 z=-7.6 raf=4 laf=4 re=10 le=10 rao=3 lao=3 tb=2 hb=6 lid=0.35 gx=0 gy=0 blush=0.75 smile=0.1 open=0.4
+b 0 z=-7.9 raf=4 laf=4 re=10 le=10 rao=3 lao=3 tb=2 hb=4 lid=0.2 gy=0 blush=0.6 smile=0.1
+a 22 gy=-1
+a 48 gy=-1 tb=5 z=-7.2
+b 40 gy=0 tb=2
+b 60 gy=-1 tb=5 z=-7.4
+a 66 gy=0
+b 86 gy=0
+a 100 z=-7.6 tb=2 gy=0
+b 100 z=-7.9 tb=2 gy=0
+clip brush 70
+a 0 z=-7.8 raf=4 laf=4 re=10 le=10 rao=3 lao=3 hb=4 blush=0.6 lid=0.3 smile=0.2
+b 0 z=-8 raf=4 laf=4 re=10 le=10 rao=3 lao=3 hb=5 lid=0.2 smile=0.3 blush=0.4 lh.cheek=0
+b 16 lh.cheek=1
+a 16 ht=0
+a 28 ht=7 hs=8 lid=1 blush=1
+b 44 lh.cheek=1
+a 46 lid=1 hs=8
+a 56 lid=0.3 hs=3 ht=0
+b 62 lh.cheek=0
+ab 70 z=-8
+clip hands 80 loop
+a 0 z=-9 hb=7 smile=0.7 blush=0.5 rh.low=1 lh.low=1 tt=3 gy=0
+b 0 z=-9 hb=3 smile=0.6 blush=0.4 rh.low=1 lh.low=1 tt=-3
+a 30 gy=-1 lid=0.3 hs=4
+a 40 tt=-3 hs=5
+b 40 tt=3 hs=-3
+a 60 gy=0 lid=0 hs=0
+ab 80 tt=0
+a 80 tt=3 hs=0
+b 80 tt=-3 hs=0
+clip hug 90
+a 0 z=-9 raf=4 laf=4 re=10 le=10 rao=3 lao=3 smile=0.6 rh.back=0 lh.back=0
+b 0 z=-9 raf=4 laf=4 re=10 le=10 rao=3 lao=3 smile=0.5 rh.back=0 lh.back=0
+ab 18 z=-4.6 tb=6 rh.back=1 lh.back=1
+a 22 x=1.6 hs=-14 ht=-26 hb=10 lid=1 smile=0.8 blush=0.6
+b 22 x=1.6 hs=-10 ht=18 hb=8 lid=1 smile=0.8 blush=0.5
+ab 40 z=-4.3
+ab 56 z=-4.6
+ab 74 z=-4.3 rh.back=1 lh.back=1 x=1.6 hs=-10 lid=1
+ab 90 z=-8 rh.back=0 lh.back=0 x=0 hs=0 ht=0 hb=3 lid=0
+clip hug.long 120 loop
+ab 0 z=-4.5 tb=6 rh.back=1 lh.back=1 x=1.6 lid=1 smile=0.7 blush=0.7 hb=10
+a 0 hs=-14 ht=-26
+b 0 hs=-10 ht=18
+ab 30 z=-4.2 ts=2
+ab 60 z=-4.5 ts=0
+ab 90 z=-4.2 ts=-2
+ab 120 z=-4.5 ts=0
+clip dance 80 loop
+a 0 z=-6.8 hb=2 smile=0.5 blush=0.5 rh.high=1 lh.shoulder=1 roll=2 x=0.8 hs=3 lid=0.15 rlf=0 llf=0 rk=0 lk=0
+b 0 z=-6.8 hb=3 smile=0.4 blush=0.3 lh.high=1 rh.waist=1 roll=-2 x=-0.8 hs=-3 rlf=0 llf=0 rk=0 lk=0
+a 10 rlf=10 rk=18
+b 10 llf=10 lk=18
+a 20 roll=0 x=0 rlf=0 rk=0
+b 20 roll=0 x=0 llf=0 lk=0
+a 40 roll=-2 x=-0.8 hs=-3 gy=0
+b 40 roll=2 x=0.8 hs=3
+a 50 llf=10 lk=18 gy=-1
+b 50 rlf=10 rk=18
+a 60 llf=0 lk=0 roll=0 x=0 gy=0
+b 60 rlf=0 rk=0 roll=0 x=0
+a 80 roll=2 x=0.8 hs=3 rlf=0
+b 80 roll=-2 x=-0.8 hs=-3
+clip dance.near 90 loop
+a 0 z=-4.9 tb=3 rh.hair=0.8 lh.shoulder=1 x=1.6 ht=-20 hs=-12 hb=8 lid=1 smile=0.6 blush=0.8 roll=2 rlf=0 llf=0 rk=0 lk=0
+b 0 z=-4.9 tb=3 rh.waist=1 lh.back=1 x=1.6 ht=14 hs=-8 hb=6 lid=1 smile=0.5 blush=0.6 roll=-2
+a 45 roll=-2 z=-4.6
+b 45 roll=2 z=-4.6
+a 12 rlf=8 rk=14
+a 26 rlf=0 rk=0
+a 58 llf=8 lk=14
+a 72 llf=0 lk=0
+a 90 roll=2 z=-4.9
+b 90 roll=-2 z=-4.9
+clip spin 60
+a 0 yaw=0 z=-7.5 rh.high=1 smile=0.8 blush=0.6 laf=10 lao=20 le=30
+b 0 z=-8 lh.high=1 smile=0.7 raf=10 re=30
+a 6 yaw=0 raf=165 rh.high=0 re=10
+b 6 lh.high=0 laf=150 le=20
+a 40 yaw=360 lid=0
+a 46 raf=165
+b 46 laf=150
+a 54 z=-6.4 rh.high=1
+b 54 z=-6.8 lh.high=1
+a 60 lh.shoulder=1 raf=20 yaw=360 blush=0.9
+b 60 rh.waist=1 laf=20
+clip sit 100 loop
+a 0 z=-4.6 yaw=-90 y=-7.2 rlf=84 llf=80 rk=52 lk=40 rlo=5 llo=4 tb=4 raf=28 re=30 laf=20 le=26 smile=0.4 hb=-3
+b 0 z=-4.6 yaw=90 y=-7.2 rlf=84 llf=80 rk=52 lk=40 rlo=5 llo=4 tb=4 raf=22 re=28 laf=26 le=30 smile=0.4 hb=-3
+a 34 ht=24 gx=1
+a 60 ht=24 blush=0.4 smile=0.6
+a 80 ht=0 gx=0
+b 50 ht=0
+b 70 ht=-22 gx=-1 smile=0.6
+b 94 ht=0 gx=0
+ab 100 hb=-3
+clip lean 120 loop
+a 0 z=-4.35 yaw=-90 y=-7.2 rlf=84 llf=80 rk=52 lk=40 rlo=5 llo=4 y=-8 tb=6 ts=15 hs=13 hb=5 lid=1 smile=0.6 blush=0.5 raf=30 re=40 laf=16 le=50
+b 0 z=-4.35 yaw=90 y=-7.2 rlf=84 llf=80 rk=52 lk=40 rlo=5 llo=4 tb=6 ts=0 hs=4 hb=6 ht=-8 lid=0.4 smile=0.6 blush=0.3 laf=34 le=34 lao=-6 raf=16 re=30
+ab 60 tb=8
+ab 120 tb=6
+clip gaze 100 loop
+a 0 z=-4.5 yaw=-90 y=-7.2 rlf=84 llf=80 rk=52 lk=40 rlo=5 llo=4 tb=2 ht=46 hb=2 gx=0 lid=0.3 smile=0.2 blush=0.8 raf=26 re=30 laf=20 le=30
+b 0 z=-4.5 yaw=90 y=-7.2 rlf=84 llf=80 rk=52 lk=40 rlo=5 llo=4 tb=2 ht=-46 hb=2 lid=0.2 smile=0.2 blush=0.6 raf=20 re=30 laf=26 le=30
+a 30 gy=-1 ts=3
+a 62 gy=0
+b 44 gy=-1 ts=-3
+b 76 gy=0
+ab 100 ts=0
+clip kiss.first 150
+ab 0 z=-9.5 raf=4 laf=4 re=10 le=10 rao=3 lao=3 blush=0.35
+a 0 hb=6 smile=0.5
+b 0 hb=2
+a 16 gy=-1 lid=0.3 z=-8 smile=0.3
+a 30 z=-7.4 tb=3 hs=6 rh.cheek=0 lh.waist=0 blush=0.7 open=0.4
+b 30 z=-8 tb=2 hs=5 blush=0.6 lh.hair=0
+ab 34 pucker=0 meet=0
+a 44 rh.cheek=1 lid=0.45 hs=13 ht=-6
+b 40 lh.waist=0 rh.waist=0
+b 54 lh.waist=1 rh.waist=1 hs=11 ht=6
+ab 52 meet=0.55 pucker=0 lid=0.45 tb=7
+a 58 lh.waist=1
+ab 62 lid=1 hb=4
+ab 68 meet=1 pucker=1 hs=17 tb=9 blush=0.9 open=0
+a 68 ht=-17
+b 68 ht=17
+b 78 lh.waist=1 lh.hair=0
+a 84 hs=15
+b 84 hs=20
+b 92 lh.waist=0 lh.hair=1
+a 96 hs=20
+b 100 hs=15
+ab 112 meet=1 pucker=1 lid=1
+a 118 ht=-17
+b 118 ht=17
+ab 122 meet=0.7 pucker=0 open=0.4 hs=8
+ab 126 lid=0.9
+b 126 lh.hair=1 lh.waist=0
+a 132 lid=0.4 gy=-1 smile=0.2
+a 144 meet=0 z=-7.4 gy=0 lid=0.3 smile=0.7 open=0 blush=1 ht=0 hs=4 hb=8 tb=4
+b 144 meet=0 z=-7.8 lid=0 smile=0.6 blush=1 ht=0 hs=0 hb=2 tb=3 lh.hair=0 lh.waist=1
+a 150 rh.cheek=1 lh.waist=1
+b 150 rh.waist=1
+clip kiss.peck 64
+ab 0 z=-9 raf=4 laf=4 re=10 le=10 rao=3 lao=3 blush=0.4 meet=0 pucker=0
+a 0 smile=0.4
+a 8 gy=-1
+ab 16 z=-7.6 lid=0.5 hs=8 tb=6
+a 22 ht=-14 lid=1
+b 22 ht=14 lid=1
+ab 25 meet=1 pucker=1 hs=12 tb=9
+ab 36 meet=1 pucker=1
+ab 44 meet=0 pucker=0 lid=0.2 ht=0 hs=0 tb=2 z=-8.4
+a 48 smile=0.9 blush=1 hb=12 gy=-1
+b 48 smile=0.7 blush=0.8
+a 64 gy=0 hb=6 z=-9
+b 64 z=-9
+clip kiss.deep 230
+ab 0 z=-8 raf=4 laf=4 re=10 le=10 rao=3 lao=3 blush=0.7 lid=0.35 open=0.4 meet=0 pucker=0
+a 8 gy=-1
+b 10 gy=-1
+b 6 rh.waist=0 lh.hair=0
+a 10 rh.hair=0 lh.collar=0
+b 18 rh.waist=1
+a 20 lh.collar=1 z=-6.6 tb=6
+ab 24 meet=0.4 hs=10 lid=0.6
+a 26 rh.hair=1 ht=-10
+b 26 ht=10 lh.hair=1
+ab 32 meet=1 pucker=1 open=0 lid=1 hs=18 tb=10 blush=1
+a 34 ht=-18
+b 34 ht=18
+a 56 hs=12 tb=8
+b 56 hs=22 tb=12
+a 70 lh.collar=1 lh.back=0
+a 80 hs=22 tb=11 lh.collar=0 lh.back=1
+b 80 hs=13 tb=9 rh.waist=1 rh.back=0
+ab 92 pucker=1 meet=1
+ab 97 pucker=0.45 meet=0.9 open=0.4
+ab 103 pucker=1 meet=1 open=0
+b 104 rh.waist=0 rh.back=1
+a 124 hs=14 tb=8
+b 124 hs=20 tb=13
+a 150 hs=20
+b 150 hs=14
+ab 160 meet=1 pucker=1 lid=1 tb=10
+a 164 ht=-18
+b 164 ht=18
+ab 172 meet=0.45 pucker=0 open=0.9 hs=4 ht=0 hb=14 z=-7.0
+ab 178 open=0.4
+ab 185 open=0.9 tb=8
+ab 193 open=0.4 tb=10
+ab 201 open=0.8 tb=8 lid=1
+a 208 lid=0.4 smile=0.3
+b 210 lid=0.4 smile=0.4
+ab 212 open=0.4 meet=0
+ab 230 z=-7.2 smile=0.7 open=0 hb=8 tb=5 blush=1
+clip kiss.rain 180
+ab 0 z=-9.5 raf=4 laf=4 re=10 le=10 rao=3 lao=3 blush=0.5 smile=0.9 meet=0 pucker=0
+ab 0 hb=-6
+a 14 hb=-14 lid=1
+a 26 hb=4 lid=0.1 smile=0.6 gy=0
+b 26 hb=4 smile=0.4 lh.cheek=0 rh.waist=0
+b 40 lh.cheek=1 z=-7.6
+a 40 smile=0.1 lid=0.3 gy=-1 open=0.4 rh.collar=0 lh.collar=0
+a 52 rh.collar=1 lh.collar=1 z=-7
+ab 56 meet=0.3 lid=0.5
+ab 66 meet=1 pucker=1 lid=1 open=0 hs=16 tb=10
+a 66 ht=-17
+b 66 ht=17 rh.waist=1
+a 90 hs=21
+b 90 hs=13
+a 62 lh.collar=1 lh.waist=0
+a 74 lh.collar=0 lh.waist=1
+a 112 hs=14 rh.collar=1 rh.hair=0
+a 124 rh.collar=0 rh.hair=1
+b 116 hs=20
+ab 138 meet=1 pucker=1 lid=1
+a 140 ht=-17
+b 140 ht=17
+ab 150 meet=0.3 pucker=0 ht=0 hs=3 hb=14 open=0.4
+ab 162 lid=0.3 smile=0.9 open=0 blush=1
+ab 180 meet=0 z=-6.8 hb=6 tb=5
+clip kiss.fight 170
+ab 0 z=-9 raf=4 laf=4 re=10 le=10 rao=3 lao=3 frown=0.9 meet=0 pucker=0 blush=0.4
+a 0 tb=6 raf=30 re=60 open=0.9
+b 0 tb=4 raf=20 re=70 open=0.4
+a 10 open=0.4 lh.collar=0
+a 18 lh.collar=1 z=-7.2 frown=0.9
+b 20 open=0.4 blush=0.7
+a 34 gy=0 open=0.4 lid=0.1
+a 40 gy=-1 frown=0 lid=0.35 blush=0.9
+b 42 gy=-1 frown=0 lid=0.35
+ab 54 meet=0.15 z=-7
+b 54 rh.waist=0 lh.hair=0
+ab 60 meet=1 pucker=1 lid=1 open=0 hs=19 tb=12 blush=1
+a 60 ht=-18 rh.hair=0
+b 60 ht=18
+b 66 rh.waist=1 lh.hair=1
+a 66 lh.collar=1 lh.waist=0
+a 70 rh.hair=1
+a 80 lh.collar=0 lh.waist=1
+a 88 hs=12
+b 88 hs=23
+a 108 hs=22
+b 108 hs=13
+ab 130 meet=1 pucker=1 lid=1
+a 132 ht=-18
+b 132 ht=18
+ab 140 meet=0.3 pucker=0 open=0.9 ht=0 hs=2
+ab 150 lid=0.2 open=0.4
+a 158 gy=0 frown=0.6
+ab 170 meet=0 z=-7.2 tb=5 lid=0.1
+a 170 frown=0 smile=0.4
+clip kiss.goodnight 100
+a 0 z=-8.6 raf=4 laf=4 re=10 le=10 rao=3 lao=3 smile=0.5 blush=0.5 hb=6 meet=0 pucker=0 rh.low=1 lh.low=1
+b 0 z=-8.6 raf=4 laf=4 re=10 le=10 rao=3 lao=3 smile=0.5 blush=0.4 hb=2 meet=0 pucker=0 rh.low=1 lh.low=1
+a 20 gy=-1 lid=0.35
+b 26 lid=0.35
+ab 38 meet=1 pucker=1 lid=1 hs=15 tb=8
+a 38 ht=-15
+b 38 ht=15
+a 50 rh.low=1 rh.cheek=0
+a 60 rh.low=0 rh.cheek=1 hs=18
+ab 72 meet=1 pucker=1 lid=1
+ab 82 meet=0 pucker=0 lid=0.3 smile=0.7 ht=0 hs=4 z=-7.6
+ab 100 z=-8.2 hs=0 blush=0.9 lid=0
+clip kiss.forehead 80
+a 0 z=-8 raf=4 laf=4 re=10 le=10 rao=3 lao=3 smile=0.3 blush=0.5 hb=8
+b 0 z=-8 raf=4 laf=4 re=10 le=10 rao=3 lao=3 smile=0.4 hb=4 pucker=0 lh.cheek=0
+b 14 lh.cheek=1
+a 20 lid=1 hb=17 z=-6.0 tb=8
+b 26 y=1.2 hb=4 tb=9 z=-7.4 pucker=1 lid=1
+b 46 pucker=1 tb=9
+b 58 pucker=0 tb=3 y=0 lid=0.2 z=-8
+a 46 hb=17 smile=0.7 lid=1 blush=0.9
+a 64 hb=6 lid=0.2 z=-7.6 tb=3
+ab 80 z=-8
+clip kiss.hand 80
+a 0 z=-10 raf=4 laf=4 re=10 le=10 rao=3 lao=3 smile=0.4 blush=0.3 raf=0 re=0
+b 0 z=-10 raf=4 laf=4 re=10 le=10 rao=3 lao=3 smile=0.5
+a 16 raf=62 re=16
+b 16 laf=54 le=22 lao=4
+b 34 tb=44 hb=14 laf=50 le=60 lid=1 pucker=1 z=-11
+a 34 raf=62 re=16 blush=0.8 smile=0.7
+b 48 tb=44 hb=14 le=60 pucker=1 lid=1
+b 60 tb=20 hb=-14 lid=0.2 pucker=0 smile=0.8
+a 66 raf=50 lid=0.2 gy=-1
+ab 80 tb=0
+a 80 raf=4 re=8 gy=0
+b 80 laf=4 le=8 hb=0 z=-10
+clip kiss.dip 170
+a 0 z=-6.8 rh.high=1 lh.shoulder=1 smile=0.7 blush=0.6 meet=0 pucker=0 pitch=0 y=0
+b 0 z=-6.8 lh.high=1 rh.waist=1 smile=0.6 blush=0.5 meet=0 pucker=0 tb=0
+a 12 rh.high=1 rh.hair=0
+b 12 lh.high=1 lh.back=0 rh.back=0
+a 36 pitch=-34 rh.high=0 rh.hair=1 y=-1.4 z=-1.5 hb=-4 rlf=-34 llf=-27 lk=16 rk=0 lid=0.3 smile=0.2
+b 36 tb=48 z=-7.2 hb=10 lh.high=0 lh.back=1 rh.waist=0 rh.back=1 rlf=26 rk=26 llf=-14 lk=10 y=-1.2
+ab 46 gy=-1 lid=0.4 blush=0.9
+ab 58 lid=1 meet=1 pucker=1 smile=0
+a 58 hs=12 ht=-12
+b 58 hs=12 ht=12
+a 90 hs=18
+b 90 hs=8
+ab 116 meet=1 pucker=1 lid=1
+a 118 hs=12 ht=-12 pitch=-34
+b 118 hs=12 ht=12 tb=48
+ab 126 meet=0 pucker=0 lid=0.3 hs=0 ht=0
+ab 130 smile=0.8 blush=1
+a 156 pitch=0 y=0 z=-6.6 hb=4 rlf=0 llf=0 lk=0 rk=0 lh.shoulder=1
+b 156 tb=2 z=-6.8 hb=4 rlf=0 rk=0 llf=0 lk=0 y=0
+ab 170 lid=0.1
+clip turn 70
+a 0 z=-7.6 raf=4 laf=4 re=10 le=10 rao=3 lao=3 hb=4 lid=0.3 blush=0.5 lh.chest=0
+b 0 z=-8 raf=4 laf=4 re=10 le=10 rao=3 lao=3 tb=6 lid=0.6 hs=8 blush=0.4
+b 10 tb=10 z=-7.4 lid=0.9
+a 14 lh.chest=1 ht=-28 tb=-5 hb=8 lid=0 gy=-1 frown=-0.9 blush=0.9
+b 22 lid=-0.5 tb=2 hs=0 z=-8.6 blush=1 frown=-0.9
+a 44 lh.chest=1 ht=-22
+a 60 lh.chest=0 z=-9.4 ht=-8 gy=0
+ab 70 z=-9.6 tb=0
+clip shh 90
+a 0 z=-6.2 raf=4 laf=4 re=10 le=10 rao=3 lao=3 tb=3 lid=0 blush=0.6 rh.shoulder=1 lh.face=0
+b 0 z=-6.2 raf=4 laf=4 re=10 le=10 rao=3 lao=3 tb=-2 lid=-0.5 blush=0.6 rh.waist=0.8
+a 10 lh.face=1 ht=-24 gx=1
+a 34 ht=-24 gx=1
+a 46 ht=0 gx=0 lh.face=1
+a 58 lh.face=0 lh.chest=0.9 lid=0.35 gy=0 blush=0.9
+b 58 lid=0.2 blush=0.9
+a 74 gy=-1
+b 80 gy=-1
+ab 90 z=-6.0
+clip kneel 150
+a 0 z=-10 raf=4 laf=4 re=10 le=10 rao=3 lao=3 smile=0.3 rh.face=0 lh.face=0
+b 0 z=-10 raf=4 laf=4 re=10 le=10 rao=3 lao=3 smile=0.3
+b 22 y=-5.4 rlf=88 rk=92 llf=-4 lk=86 tb=2 hb=-14 raf=40 re=60 laf=40 le=60 rh.heart=0
+a 26 hb=14 lid=-0.5 rh.face=0 lh.face=0
+a 44 rh.face=1 lh.face=0.0 blush=0.8 frown=-0.9 open=0
+b 44 raf=58 laf=58 re=52 le=52 rao=-12 lao=-12 blush=0.6 frown=-0.9
+a 100 rh.face=1 lid=0
+a 120 rh.face=0 smile=0.95 frown=0 blush=1 raf=50 re=20 hb=16
+b 126 frown=0 smile=0.9 blush=1
+ab 150 smile=0.95
+clip ring 90
+a 0 z=-9.2 raf=4 laf=4 re=10 le=10 rao=3 lao=3 smile=0.8 blush=0.8 hb=12 raf=50 re=30
+b 0 z=-9.2 raf=4 laf=4 re=10 le=10 rao=3 lao=3 smile=0.7 blush=0.7 hb=14 laf=46 le=40 raf=40 re=60 rao=-16
+b 30 re=74 raf=48
+b 50 re=60 raf=42
+a 60 hb=4 lid=0.2
+ab 90 smile=0.95 hb=4
+clip vows 100 loop
+ab 0 z=-8.6 rh.low=1 lh.low=1 hb=4 smile=0.5 blush=0.6
+a 40 gy=-1 lid=0.3
+a 60 gy=0 lid=0 smile=0.8
+b 50 smile=0.8
+ab 100 hb=4 smile=0.5
+clip umbrella 100 loop
+a 0 z=-3.9 yaw=-90 raf=8 re=20 laf=6 le=70 ts=4 hs=5 smile=0.4 blush=0.5
+b 0 z=-3.9 yaw=90 raf=40 re=100 laf=8 le=16 ts=-3 smile=0.3 blush=0.3
+a 30 ht=30 gx=1
+a 56 ht=30 smile=0.7 blush=0.7
+a 74 ht=0 gx=0
+b 60 ht=0
+b 78 ht=-26 gx=-1
+ab 100 ht=0 gx=0
+clip sleep 160 loop
+a 0 z=-4.2 yaw=-90 y=-7.2 rlf=84 llf=80 rk=52 lk=40 rlo=5 llo=4 y=-8.2 tb=8 ts=17 hs=16 hb=12 lid=1 smile=0.3 blush=0.3 raf=24 re=40 laf=10 le=30
+b 0 z=-4.35 yaw=90 y=-7.2 rlf=84 llf=80 rk=52 lk=40 rlo=5 llo=4 tb=5 ts=0 hs=4 hb=2 lid=0.3 smile=0.6 laf=36 le=30 lao=-8 raf=14 re=24
+a 80 tb=10
+b 60 ht=-30 hb=8
+b 110 ht=-30
+b 140 ht=0 hb=2
+ab 160 tb=8
+clip forehead 120 loop
+a 0 z=-6.9 tb=9 hb=14 lid=1 smile=0.4 blush=0.9 rh.cheek=1 lh.shoulder=1 open=0.4
+b 0 z=-6.9 tb=9 hb=14 lid=1 smile=0.4 blush=0.8 rh.waist=1 lh.hair=1
+ab 30 tb=8 open=0
+ab 60 tb=10 open=0.4
+ab 90 tb=8 open=0
+ab 120 tb=9 open=0.4
+clip one.crossed 10
+a 0 raf=38 re=96 rao=-22 rat=-20 laf=44 le=100 lao=-20 lat=-20
+clip one.hips 10
+a 0 raf=-14 rao=38 re=78 rat=-30 laf=-14 lao=38 le=78 lat=-30
+clip one.behind 10
+a 0 raf=-26 re=20 rao=-10 laf=-26 le=20 lao=-10 tb=-2
+clip one.knead 24 loop
+a 0 tb=22 raf=66 re=20 laf=52 le=44 hb=10
+a 12 tb=28 raf=52 re=44 laf=66 le=20
+a 24 tb=22 raf=66 re=20 laf=52 le=44
+clip one.hammer 30 loop
+a 0 raf=150 re=50 laf=40 le=60 tb=4 hb=12
+a 9 raf=150 re=50
+a 14 raf=44 re=20 tb=16
+a 18 raf=52 re=24
+a 30 raf=150 re=50 tb=4
+clip one.read 90 loop
+a 0 raf=44 re=72 rao=-8 laf=44 le=72 lao=-8 hb=24 gy=-1
+a 60 re=72
+a 66 re=92 raf=50
+a 72 re=72 raf=44
+a 90 hb=24
+clip one.fish 120 loop
+a 0 raf=50 re=30 laf=44 le=50 lao=-14 hb=8
+a 80 raf=50
+a 88 raf=66 re=40
+a 100 raf=50 re=30
+a 120 hb=8
+clip one.sing 80 loop
+a 0 raf=66 re=104 rao=-6 laf=20 lao=26 le=30 hb=-6 open=0.9 smile=0.4 roll=1.5
+a 14 open=0.4
+a 22 open=0.9
+a 36 open=0.2
+a 40 roll=-1.5 laf=50 lao=40 open=0.9 lid=1
+a 58 open=0.4
+a 66 open=0.9 lid=0.2
+a 80 roll=1.5 laf=20 lao=26
+clip one.write 60 loop
+a 0 tb=16 hb=22 raf=52 re=48 rao=-10 laf=46 le=66 lao=-14 gy=-1
+a 20 rao=-4 re=52
+a 40 rao=-12 re=46
+a 60 rao=-10 re=48
+clip one.wave 40
+a 0 raf=0 rao=10 re=10
+a 8 raf=30 rao=130 re=40
+a 14 rao=112
+a 20 rao=134
+a 26 rao=112
+a 40 raf=0 rao=6 re=10
+clip one.shy 50 loop
+a 0 raf=20 re=60 rao=-10 laf=20 le=60 lao=-10 hb=16 gy=-1 hs=6 blush=0.8 tt=8
+a 25 tt=-6
+a 50 tt=8
+clip one.laugh 40
+a 0 tb=0 hb=-8 smile=0.95 open=0.4 lid=1
+a 8 tb=6 hb=4
+a 15 tb=0 hb=-8
+a 22 tb=6 hb=2
+a 40 tb=0 hb=0 lid=0
+clip one.look 60
+a 0 ht=0
+a 12 ht=38 gx=1
+a 30 ht=38
+a 42 ht=-34 gx=-1
+a 60 ht=0 gx=0
+clip one.sit 10
+a 0 y=-7.2 rlf=84 llf=84 rk=70 lk=66 tb=4 raf=30 re=36 laf=30 le=36
+clip one.sleep 80 loop
+a 0 lid=1 y=-10 rlf=100 llf=92 rk=14 lk=44 tb=12 hb=26 hs=6 raf=34 re=30 laf=30 le=40
+a 40 tb=14
+a 80 tb=12
+clip one.sword 80 loop
+a 0 raf=20 re=30 rao=8 laf=-10 le=60 lao=16 tb=-2
+a 40 ht=16
+a 80 ht=-16
+clip one.lean 10
+a 0 pitch=-7 z=-2 rlf=14 llf=22 lk=30 raf=30 re=96 rao=-22 laf=34 le=96 lao=-20
+clip one.moon 120 loop
+a 0 hb=-26 raf=8 laf=8 rao=10 lao=10 lid=0.3
+a 60 hb=-30 lid=1
+a 120 hb=-26 lid=0.3

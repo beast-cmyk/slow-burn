@@ -1,0 +1,119 @@
+// Juno Bell sings at the Kettle and Crow. She flirts with everybody. She only gets nervous with you.
+own scent = smoke and roses
+== meet
+* The song stops in the middle of a line. The whole tavern looks round to see why.
+: Well, well. New face. Somebody get that face a chair.
+? "Don't stop on my account." | love+10 mood:happy | sing
+? "Do you say that to everybody?" | heat+6 love+8 mood:smirk | all
+? Sit down in the front row and look straight at her. | heat+16 love+6 mood:startled | front
+# sing
+: Honey, everything I do is on somebody's account.
+-> on
+# all
+: Everybody. The postman blushes for a week.
+-> on
+# front
+* She misses the next note. Only by a hair. You don't think anybody else heard it.
+# on
+: Juno Bell. Eight o'clock, every night but Sunday. I'll sing you something. I'll let you guess which one it was.
+!act:sing
+== must.song love>=240 once first=8
+!mood:shy
+* It's after closing. She's sitting on the edge of the stage with her shoes in her hand, and she hasn't winked at you once.
+: I can make eyes at two hundred people. It isn't real, it's just lights. You know that, don't you?
+: I wrote you one. A song. I've sung it three nights running, and I've looked at the back wall every time, because if I'd looked at you I'd have had to stop.
+? "Sing it now." | heat+18 love+20 mood:flustered | now
+? "Why me?" | trust+10 love+18 | why
+# why
+: Because you listen to the words. Everybody else is waiting for the chorus.
+# now
+!tune:tender act:sing wait:70
+~ It's about somebody who came in out of the rain and looked at her as if she were quiet. You forget to clap. She forgets to finish.
+!act: tune:off heat+15 love+15
+== talk.stage love<300 once first=3
+: You know what I do, just before I go on? I'm sick in a bucket. Every single night for nine years.
+? "You'd never know it." | love+12 trust+5 | know
+? "What do you tell yourself?" | trust+10 love+10 | tell
+# know
+: That's the job, sweetheart. That's the whole of the job.
+.
+# tell
+: That it's only three minutes, and that then I can go and find somebody nice to look at. It's been easier lately.
+.
+== talk.city love>=100 once first=3
+: I was going to be famous. I had posters. I had a man who carried my bags.
+? "What happened?" | trust+8 love+12 | what
+? "I'd have liked to see the posters." | love+10 heat+5 mood:smirk | what
+# what
+: I looked down one night, and there were two thousand people out there, and nobody I'd want to have supper with. So I got on the first boat, and it stopped here.
+== talk.duet cool=5 love>=130
+* She slides along the piano stool and pats the inch she's left.
+~ It's a small stool. She takes your finger and puts it on a key, and then plays something round it.
+? Keep pressing the one note. It's all you've got. | love+12 heat+6 mood:happy |
+? Look at her hands. Then don't look at her hands. | heat+14 love+6 mood:smirk |
+? Lean, a little. | heat+16 love+8 mood:flustered |
+: Look at that. We're a band.
+== flirt.wink cool=2 love<260
+* She winks at you. It's a professional wink. It's knocked over sailors.
+? Wink back. | heat+10 love+6 mood:startled |
+? "Now do a real one." | heat+16 love+10 mood:flustered |
+? "Is something in your eye?" | heat+6 love+8 mood:happy |
+* The wink goes away. What's left is a woman looking at you as if she'd lost her place on the page.
+== flirt.line cool=2
+: Did it hurt? When you fell for me?
+? "I haven't landed yet." | heat+14 love+8 mood:flustered |
+? "That's a terrible line." | love+10 mood:happy |
+? "Who told you?" | heat+12 love+8 mood:startled |
+: You're not supposed to answer it, honey. Nobody ever answers it.
+== flirt.ribbon cool=4 love>=180
+* She turns, lifts her hair off the back of her neck, and hands you the two ends of a necklace over her shoulder.
+: You've got steady hands. Haven't you?
+~ You haven't. The clasp is the size of a grain of rice, and you can feel her breathing.
+? Take your time. | heat+18 love+6 mood:flustered |
+? "Hold still." | heat+14 love+6 mood:shy |
+? "I've done it. I'm just not going to tell you." | heat+16 love+8 mood:smirk |
+: Two hundred people, every night, and not one of them has ever made me shiver.
+own hello = Hello, handsome. I say that to everybody. I said it to a goat this morning.
+own hello.warm = There's my favourite table for one.
+own hello.love = Hello, you. No act. No lights. Just hello.
+own again = Encore? Already?
+own dressed = Oh, that's cheating. I do this for a LIVING and you just walk in like that?
+own hurt = Bar's shut, honey.
+own jealous = So I sing about other people's broken hearts all evening, and then I come out and there you are, handing out new ones.
+own jealous.soft = I've no right. I flirt with lamp posts. But it's only ever acting, with me. It wasn't acting with you.
+own jealous.hard = I could have anybody in that room. Do you know how annoying it is to only want one?
+own almost = I came in two bars early last night. The band looked at me as if I'd died. I was back in that moment, with you.
+own weather.2 = Nobody writes songs about good weather. You're only in it.
+own dream = I dreamt I'd gone on stage and there was nobody there but you, and I'd forgotten every song there is.
+own dream.2 = You said it didn't matter. In the dream. So then I wasn't frightened, and I woke up cross that it wasn't true.
+own hands = Look at us. Like two kids behind the harbour wall.
+own close.first = No line. I haven't got one. That's how you can tell. // * Her voice has gone very small.
+own close = Mm. Come to collect?
+own after.first = I've sung about that for nine years. // * She touches her own mouth. // I'd got all the words wrong.
+own after = That's going in a song. That's going in all of them.
+own after.deep = That's... give me a second. That's my whole set list, gone.
+own after.goodnight = Now I've got to go and walk home, as if that were a thing that people can just do.
+own turned = Ask me when I'm not performing. I'm nearly always performing. Ask me anyway, but ask later.
+own early = You came in early, sweetheart. Happens to the best of us. Count me in next time.
+own steady.1 = Don't. Don't you say that to me if it's only a nice line. I know all of the nice lines.
+own steady.2 = Then I'm retiring the wink. It's yours now. Nobody else gets it.
+own love.2 = I love you. I've sung it ten thousand times and I've never said it. It's much harder without a band.
+own propose.yes = Yes! // * She's sung the word. It rings all the way down the street. // Yes, yes, and yes again on the way out!
+own vow.1 = I've looked at a lot of faces from up there. Yours is the only one I ever went looking for.
+own vow.2 = I promise you all my quiet. Nobody else has ever had it. I promise I'll come home, and take off the glitter, and be nobody in particular, with you.
+own dance.1 = I've watched this dance from the stage for nine years. I've never once been asked down.
+own dinner.1 = No stage. No piano. I don't know what to do with my face when it isn't a show.
+own nobody = I'm not called Juno. It's Joan. I'd rather you didn't laugh. Say it, though. Say it once.
+own roof.2 = There isn't a song for this. I'd have to leave a gap in the middle, and just let people sit in it.
+own kitchen.1 = I can do eggs, and I can do an exit.
+own cloud = That one's the back row on a Tuesday.
+own fire.2 = I don't sing at home. But I might hum. If you stay very still.
+own year.1 = I told them that I'd got a sore throat. I've never missed a New Year's show in my life. Come here.
+own wait = I sang the whole late set to that door. Then in you walk, as if you weren't the point of it.
+own morning = I wrote something on your arm while you were asleep. Don't wash it, it hasn't got a chorus yet.
+own letter.morning.1 = Rehearsal. Back by six. Wear the thing.||You know which thing.\n\nJ. (Joan, to you.)
+own letter.ex = {you},\n\nI've stopped doing the one about the rain. People ask for it.\n\nI tell them I've forgotten how it goes.||I haven't.
+own letter.crush = Sweetheart,\n\nFront row, left-hand side, there's a chair nobody's allowed to sit in. People have started to ask me whose it is.||Come and sit in it.\n\nJ.B.
+own note.0 = Juno sings at the tavern and flirts with anything that has a pulse. She missed a note when you walked in.
+own note.1 = Juno saves you the good chair and calls you by your real name.
+own note.2 = Juno winks at everybody. She's stopped winking at you. You think that might be worse. Or better.

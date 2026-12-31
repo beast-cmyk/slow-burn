@@ -1,0 +1,155 @@
+// Nadia Rahimi, captain of the night watch. Quick, dry, brave, and frightened of exactly one thing.
+own scent = steel polish and jasmine
+== meet
+* There's a sword at your throat. It's being held very politely.
+!mood:cold act:sword
+: State your business. You're on my beach after dark.
+? "It's midday." | love+12 mood:smirk | midday
+? "Do you hold everybody's attention like this?" | heat+16 love+8 mood:startled | flirt
+? Put up your hands. "I live here now. I'm {you}." | love+10 mood:calm | hands
+# midday
+: So it is. // * She lowers it. // I'm practising. You'd be amazed how many smugglers can't tell the time.
+-> on
+# flirt
+* The point drops by an inch. So does her composure. She gets one of them back.
+-> on
+# hands
+: Odile's. She told me you'd come. She said I'd like you. She was always trying to do that.
+# on
+: Captain Rahimi. If you're robbed, shout. If you're lonely, there's a tavern.
+~ She's halfway down the pier before you remember that you're allowed to breathe.
+== must.storm love>=220 once first=8
+!mood:startled
+* Thunder, a long way out. She's standing with her back against the watch-house wall. She's got no colour in her face at all.
+: It's nothing. Go home. That's an order.
+* It cracks right overhead. She's got hold of your sleeve. She doesn't seem to know that she has.
+? Say nothing. Put your arms round her. | heat+20 love+28 trust+15 | hold
+? "Count with me. After the flash. One. Two." | love+26 trust+18 | count
+? "Tell me about the worst watch you ever stood." | trust+20 love+22 | tell
+# tell
+: The mast. I was seventeen. It came down the mast. I was the only one who'd gone below. // : I've never told anybody in this town that.
+# count
+# hold
+!clip:hug.long wait:120
+~ You can feel every one go through her. By the time that it's moved off over the hills, neither of you has let go.
+: If you tell my men, I'll have you arrested.
+? "For what?" | heat+16 love+10 mood:smirk |
+? "I'd come quietly." | heat+18 love+12 mood:flustered |
+!stop
+: ... I'd think of something.
+== talk.spar love<320 once first=3
+* She throws you a wooden sword. You catch it. You think she's impressed. You drop it.
+: Feet apart. Look at my shoulders, not the blade. Not my FACE, {you}.
+? "Your face is much more interesting." | heat+18 love+6 mood:flustered | face
+? Try and hit her. | love+16 heat+8 mood:happy | hit
+# face
+* You're on your back in the sand. She's standing over you, holding out a hand, and she's not quite able to keep her mouth straight.
+: And that's why.
+.
+# hit
+* You're on your back in the sand. So's she. You're fairly sure that was luck. She's looking at you as if it wasn't.
+: Again.
+.
+== talk.night love>=80 once first=3
+: I know this town by its lamps. Mira's is on at four. Isla's never goes out. Yours goes off at eleven, and then it comes on again at one.
+? "I don't sleep well." | trust+10 love+12 mood:warm | sleep
+? "You've been watching my window, Captain?" | heat+16 love+10 mood:flustered | watch
+# sleep
+: I walk past at one. I didn't use to. If you hear boots, that's all it is.
+.
+# watch
+: It's on my ROUTE. // * She thinks about it. // It's on my route now.
+.
+== talk.win cool=4 love>=120
+: Race you to the pier.
+? Run. | love+14 heat+8 mood:happy | run
+? "What do I get if I win?" | heat+18 love+8 mood:smirk | what
+# run
+* She wins. She always wins. But she looked back this time, twice, and she nearly didn't.
+.
+# what
+: You won't. // * She's still standing there. She's forgotten to run. // What do you WANT?
+.
+== flirt.arrest cool=2
+? "I'd like to report a theft, Captain. It's my heart." | heat+10 love+8 mood:smirk | theft
+? "Is there a law against staring?" | heat+14 love+6 mood:flustered | law
+? "You've got a hair out of place." You reach out and put it back. | heat+20 love+6 mood:startled | hair
+# theft
+: That's the worst line I've ever heard. I've interrogated POETS. // * She's writing it down.
+.
+# law
+: There's about to be.
+.
+# hair
+* You've seen her face down six smugglers. It takes her two tries to swallow.
+.
+== flirt.stand cool=4 love>=150
+* It's a narrow wall, and she's walking along it with her arms out, and she's talking about shift patterns, and then her boot slips.
+~ You've caught her. By the waist. She's looking down at you, with her hands on your shoulders, and nobody's ever caught Nadia Rahimi before.
+? "Got you." | heat+20 love+12 mood:flustered |
+? Don't put her down yet. | heat+22 love+8 mood:startled |
+? "Permission to let go, Captain?" | heat+18 love+10 mood:smirk |
+: ... Denied.
+== flirt.letters cool=5 love>=200
+* There's a report on her desk. It's four lines about a stolen boat, and then it's your name, eleven times, in different handwriting.
+? Put it back. Say nothing. Smile all day. | love+18 heat+12 mood:calm |
+? "Is this evidence?" | heat+20 love+10 mood:startled |
+? Take the pen, and write hers underneath. | heat+18 love+18 mood:flustered |
+: I was testing a NIB.
+own hello = Citizen.
+own hello.warm = You're six minutes later than usual. I don't have a usual. Forget I said that.
+own hello.love = At ease, me. // * She takes off her gloves, and she takes your hands. // That's better. I've been a captain since six this morning.
+own hello.rain = If I hear thunder I'm going to stand near you. It's a tactical position.
+own again = Suspicious. Returning to the scene.
+own dressed = * Captain Rahimi walks into her own flagpole. // You could have WARNED somebody. That's a public hazard.
+own hurt = I'm on duty.
+own jealous = I've had a report. A person matching your description, on a blanket, with somebody who doesn't match mine.
+own jealous.soft = I stood on that tower for the whole night and I guarded nothing. I just stood there, being angry with a blanket.
+own jealous.hard = Draw your sword. You haven't got one. Fine! Then stand there and let me be ANGRY with you!
+own almost = I've faced boarding parties. I've never in my life wanted to run away and stay where I was so much at the same time.
+own weather = Clear till midnight. I check.
+own dream = I dreamt that I'd slept in. Nothing happened. Nobody died. I was so offended.
+own hands = If you move your hand I'm going to pretend that I didn't notice. If you don't, I'm going to pretend that too.
+own close.first = I should tell you to stand down. // * She doesn't. Her voice isn't quite steady. // I'm waiting for myself to say it.
+own close = Advance, then. Slowly. No, not THAT slowly.
+own after.first = That's... I'm going to need a full report on that. In my own time. Several times.
+own after = I'd like it repeated. For accuracy.
+own after.deep = I've been hit with a mast. It was less.
+own after.rain = Was that thunder? I didn't hear any thunder. Kiss me again, there might be some.
+own after.fight = That isn't how one ends a duel. // * She's still got you by the collar. // I might change the rules.
+own turned = Hold. I don't do this by accident. If I do it, I'll have decided to. I haven't yet.
+own early = You telegraphed that. Shoulders. I SAID about shoulders.
+own broke = That's my whistle. That's always my whistle. I'm going to have words with somebody.
+own gift.loved = Somebody told you. Nobody knows that. // * She puts it inside her coat, over her heart, where she keeps her orders. // Dismissed. Go on. Before I do something undignified.
+own yes = I've swapped my shift. I told them it was a matter of security.
+own steady.1 = I'm not easy. I get up at night to check the doors. I'll check yours. I'll always be checking yours.
+own steady.2 = Good. Then I'm off duty. I don't think that I've been off duty since I was seventeen.
+own love.2 = I love you. That's not a line, that's a position. I'm holding it.
+own propose.yes = Yes. // * She salutes. She's got tears all down her face, and she's saluting. // Yes! Permission granted! Get up here!
+own vow.1 = I took an oath to this town when I was twenty. I thought that was the only one I'd ever want to take.
+own vow.2 = I'll stand between you and whatever comes. And when there's nothing coming, I'll stand next to you. I'm told that's harder. I'm looking forward to it.
+own picnic.1 = This is a poor defensive position. // * She lies down in it anyway, with her head on your coat.
+own small = Taller than my brothers. Achieved.
+own berry = That was a surprise attack.
+own stars.1 = I've looked at those every night for nine years. For weather. I never noticed that they were GOOD.
+own dance.1 = One rule. I lead. // * Four bars in, she's forgotten the rule.
+own dinner.1 = I've got a knife in my boot. It's not for you. I just don't own a purse.
+own nobody = I can't cook, I can't sing, and I'm frightened of thunder. You've got all three now. You could bring down the watch.
+own catch = We arrest it.
+own rain.1 = Any thunder in that, do you think? No? Good. Hold my hand anyway.
+own roof.1 = My tower. My roof. I come up here to think. I've never brought anybody. You're sitting in my place. Stay there.
+own roof.2 = That lamp there's yours. I look at it a good deal. I thought that you ought to see how it looks from here.
+own kitchen.1 = Give me something to chop. I'm very good if I'm chopping.
+own fire.3 = I've got to walk the walls at one. I'm going to walk past here. I'm going to walk past here quite a lot.
+own hide.1 = I'm the CAPTAIN of these guards. If they find me in here I'm going to have to arrest myself.
+own year.1 = Six fires, last year. One goat. I've put my best men on the goat. I'm yours till one.
+own wait = Twenty-two minutes. I'd have sent a search party. I WAS the search party. I'd got one boot on.
+own morning = All quiet. One prisoner, sleeping, extremely good-looking. Nothing else to report.
+own letter.morning.1 = 0600. Gone on patrol.\n0601. Came back. You'd moved into my half. Kissed you.\n0602. Gone on patrol.||Rations on the table.\n\nN.
+own letter.ex = {you},\n\nYour lamp still comes on at one. I'm still on that route.\n\nI could change it. I'm the captain.||I haven't.\n\nN. Rahimi
+own letter.crush = NOTICE\n\nThe resident of the cottage by the west path has not been seen at the watch-house for some days.||Anyone with information is asked to be that person, and to come here.\n\nCapt. N. Rahimi
+own pass = Citizen. // Carry on. // * Nadia looks you over as if you might be smuggling something.
+own pass.crush = * Nadia salutes you. She looks at her own hand, appalled. // You're out of uniform. You don't have a uniform. Carry ON.
+own pass.love = * Nadia doesn't break step. She does, however, wink. // Eyes front. That's an order to me.
+own note.0 = Captain Rahimi held a sword to your throat before you'd been introduced. You've had worse mornings.
+own note.4 = You kissed Captain Rahimi. The night watch has been told that if anybody whistles, they'll be painting the lighthouse.

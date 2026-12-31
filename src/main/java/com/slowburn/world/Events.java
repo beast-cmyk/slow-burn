@@ -1,0 +1,136 @@
+package com.slowburn.world;
+
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import com.slowburn.Conf;
+import com.slowburn.Reg;
+import com.slowburn.SlowBurn;
+import com.slowburn.love.Bond;
+import com.slowburn.love.Days;
+import com.slowburn.love.Duo;
+import com.slowburn.love.Hearts;
+import com.slowburn.love.Talk;
+import com.slowburn.love.Two;
+import com.slowburn.person.Person;
+import com.slowburn.person.Who;
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraftforge.event.RegisterCommandsEvent;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.entity.player.PlayerInteractEvent;
+import net.minecraftforge.event.server.ServerStoppedEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+
+import java.util.Arrays;
+
+/** What the game tells the mod about, on the server's side. */
+@Mod.EventBusSubscriber(modid = SlowBurn.ID)
+public final class Events {
+    @SubscribeEvent
+    public static void tick(TickEvent.ServerTickEvent e) {
+        if (e.phase != TickEvent.Phase.END) {
+            return;
+        }
+        ServerLevel over = e.getServer().overworld();
+        Town.of(over).build(over);
+        Talk.tick();
+        Duo.tick();
+        Two.tick();
+        Days.tick(e.getServer());
+        if (over.getGameTime() % 600 == 0) {
+            Town.of(over).count(over);
+        }
+    }
+
+    @SubscribeEvent
+    public static void stopped(ServerStoppedEvent e) {
+        Talk.clear();
+        Duo.clear();
+        Two.clear();
+        Days.clear();
+    }
+
+    @SubscribeEvent
+    public static void in(PlayerEvent.PlayerLoggedInEvent e) {
+        if (e.getEntity() instanceof ServerPlayer p) {
+            Hearts.Heart h = Hearts.of(p);
+            if (!h.letter && Conf.LETTER.get()) {
+                h.letter = true;
+                p.getInventory().add(new ItemStack(Reg.LETTER.get()));
+            }
+            h.shown(p, p);
+        }
+    }
+
+    @SubscribeEvent
+    public static void out(PlayerEvent.PlayerLoggedOutEvent e) {
+        if (e.getEntity() instanceof ServerPlayer p) {
+            Talk.leave(p);
+        }
+    }
+
+    @SubscribeEvent
+    public static void seen(PlayerEvent.StartTracking e) {
+        if (e.getTarget() instanceof ServerPlayer o && e.getEntity() instanceof ServerPlayer p) {
+            Hearts.of(o).shown(o, p);
+        }
+    }
+
+    @SubscribeEvent
+    public static void touch(PlayerInteractEvent.EntityInteract e) {
+        if (e.getHand() == InteractionHand.MAIN_HAND && e.getEntity() instanceof ServerPlayer p && e.getTarget() instanceof ServerPlayer o && p.isShiftKeyDown() && (p.getMainHandItem().isEmpty() || p.getMainHandItem().is(Reg.RING.get()))) {
+            if (Two.begin(p, o)) {
+                e.setCanceled(true);
+                e.setCancellationResult(InteractionResult.SUCCESS);
+            }
+        }
+    }
+
+    @SubscribeEvent
+    public static void commands(RegisterCommandsEvent e) {
+        e.getDispatcher().register(Commands.literal("slowburn").then(Commands.literal("say").then(Commands.argument("n", IntegerArgumentType.integer(1, 9)).executes(c -> {
+            Talk.pick(c.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(c, "n"));
+            return 1;
+        }))).then(Commands.literal("go").executes(c -> {
+            LetterItem.go(c.getSource().getPlayerOrException());
+            return 1;
+        })).then(Commands.literal("leave").executes(c -> {
+            Talk.leave(c.getSource().getPlayerOrException());
+            return 1;
+        })).then(Commands.literal("love").requires(s -> s.hasPermission(2)).then(Commands.argument("who", StringArgumentType.word()).suggests((c, b) -> SharedSuggestionProvider.suggest(Arrays.stream(Who.values()).map(Who::id), b)).then(Commands.argument("much", IntegerArgumentType.integer(0, 1000)).executes(c -> {
+            Who w = Who.named(StringArgumentType.getString(c, "who"));
+            if (w == null) {
+                return 0;
+            }
+            Bond b = Hearts.of(c.getSource().getPlayerOrException()).with(w);
+            b.love = 0;
+            if (!b.together()) {
+                b.state = Bond.State.STRANGER;
+            }
+            b.love(Math.min(IntegerArgumentType.getInteger(c, "much"), 299));
+            b.love(IntegerArgumentType.getInteger(c, "much") - b.love);
+            b.heat = b.love / 10;
+            return 1;
+        })))).then(Commands.literal("find").then(Commands.argument("who", StringArgumentType.word()).suggests((c, b) -> SharedSuggestionProvider.suggest(Arrays.stream(Who.values()).map(Who::id), b)).executes(c -> {
+            Who w = Who.named(StringArgumentType.getString(c, "who"));
+            ServerPlayer p = c.getSource().getPlayerOrException();
+            Person f = w == null ? null : Town.find(p.serverLevel(), w);
+            if (f == null) {
+                return 0;
+            }
+            p.sendSystemMessage(net.minecraft.network.chat.Component.translatable("slowburn.find", w.first(), (int) f.getX(), (int) f.getY(), (int) f.getZ(), (int) f.distanceTo(p)));
+            return 1;
+        }))));
+    }
+
+    private Events() {
+    }
+}

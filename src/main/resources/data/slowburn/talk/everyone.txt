@@ -1,0 +1,815 @@
+// What anybody would say, and the scenes that everybody shares. Names in a file of their own come first.
+== nothing often
+
+== greet.1 love<150
+: @hello
+== greet.2 love>=150
+* {who} sees you before you see {them}, and has stopped pretending to be busy by the time you get there.
+: @hello.warm
+== greet.together state=dating,engaged,married first=1
+* {who} takes your face in both hands as if checking that it's still yours.
+: @hello.love
+!mood:love heat+4
+== greet.rain rain cool=4
+* You're both dripping. {They} looks at your hair and bites back a smile.
+: @hello.rain
+== greet.dressed dressed cool=3 love>=60
+* {who} turns round, starts to say something, and doesn't.
+~ {They} looks you over once, slowly, and then very hard at a wall.
+: @dressed
+!mood:flustered heat+10 love+4
+== again.1 often
+: @again
+
+== must.hurt hurt>=40 cool=1 first=9
+* {who} goes on with what {they}'s doing.
+!mood:cold
+: @hurt
+== must.jealous others love>=250 cool=4 first=7 !state=ex
+!mood:cold
+: @jealous
+? "There's nobody else like you. I mean it." | hurt+10 heat+8 trust-6 | soft
+? "I should have told you myself. I'm sorry." | trust+6 hurt+4 | soft
+? "I didn't know I was yours to be jealous of." | hurt+22 heat+14 flag:fight | hard
+# soft
+: @jealous.soft
+.
+# hard
+* {They} takes one step towards you, and stops.
+: @jealous.hard
+.
+== must.almost flag:almost once first=5 kisses<1
+!mood:shy
+* Neither of you mentions it for a good half-minute.
+: @almost
+? "We could try that again. With fewer gulls." | heat+12 love+8 mood:flustered |
+? "I haven't thought about anything else." | heat+15 love+10 mood:flustered |
+? "What almost happened?" | heat+4 love-4 mood:smirk |
+~ The air between you has a shape now. It's about the size of one step.
+!unflag:almost
+== must.birthday days>=7 state=dating,engaged,married once first=4
+: @week
+!love+15 heat+10 mood:love
+
+== talk.weather love<200 cool=3
+: @weather
+? "I like it like this." | love+4 |
+? "I'd like it more with company." | love+4 heat+5 mood:warm |
+? "I hadn't noticed the weather." | love+3 heat+7 mood:shy |
+: @weather.2
+== talk.aunt love<300 once
+: Your great-aunt used to say this town only had two kinds of people: the ones who left and the ones who hadn't found the harbour yet.
+? "What was she like?" | love+8 trust+3 | like
+? "Which kind are you?" | love+8 heat+3 | kind
+# like
+: Loud. Kind when nobody was looking. She had four proposals and turned down five.
+.
+# kind
+* {who} thinks about it for longer than it deserves.
+: Ask me again in a year.
+.
+== talk.dream cool=6 love>=100
+* You sit on the nearest wall for a while and watch people go by.
+: @dream
+? "Tell me the rest." | love+8 trust+4 mood:warm |
+? "Was I in it?" | heat+10 love+4 mood:flustered |
+? "I never remember mine." | love+5 |
+: @dream.2
+== talk.hands cool=8 love>=220
+* You're both leaning on the same rail. {Their} little finger is next to yours.
+~ Next to it, and then against it.
+!heat+8
+: @hands
+? Leave your hand exactly where it is. | heat+10 love+6 mood:shy |
+? Hook your finger round {theirs}. | heat+14 love+8 mood:flustered |
+? Pretend to look at a boat. | heat+3 love+3 |
+~ Neither of you says a word about it. It's all you'll think about tonight.
+== talk.quiet cool=5 state=dating,engaged,married
+* You don't talk about anything. It's the best conversation you've had all week.
+!love+8 heat+4 mood:love
+
+== flirt.look cool=3 love<250
+* You let the silence go on one second longer than is polite.
+? "You've got flour on your face. No, you haven't. I wanted to look." | heat+8 love+4 mood:shy |
+? "Do you always stand like that, or is it for me?" | heat+7 love+2 mood:smirk |
+? "Say something so I'll stop staring." | heat+9 love+4 mood:flustered |
+: @flirt.look
+== flirt.name cool=5 love>=80
+: @name
+? Say {their} name again, slower. | heat+12 love+4 mood:flustered |
+? "I could get used to saying it." | heat+8 love+6 mood:shy |
+? "I'll think of a better one." | heat+4 love+2 mood:smirk |
+~ You didn't know a name could do that to a person's breathing.
+== flirt.close cool=4 love>=180
+* You both reach for the same door, and then neither of you opens it.
+~ {They} smells of {scent}. You are near enough to know that now.
+!heat+8 mood:shy
+? "After you." | heat+4 love+4 |
+? Don't move. | heat+14 love+6 mood:flustered |
+? "Funny. I was going to say the same thing." | heat+7 love+5 mood:warm |
+: @flirt.close
+== flirt.collar cool=6 love>=260 heat>=20
+* Your collar is crooked. {who} sees it. {who} tries, visibly, to leave it alone.
+!clip:brush wait:36
+~ Fingers at your neck, putting it straight. It takes much longer than it needs to.
+!stop heat+14 love+6 mood:flustered
+: @collar
+? "Is it straight?" | heat+6 |
+? "Do the other side." | heat+12 mood:smirk |
+? Say nothing. You can't. | heat+10 love+4 |
+== flirt.couple cool=3 state=dating,engaged,married
+: @flirt.love
+? "Come here and say that." | heat+14 love+6 mood:smirk |
+? "You've had me since the first day." | heat+8 love+10 mood:love |
+? "Say it again. I wasn't listening. I was looking." | heat+12 love+8 mood:flustered |
+~ It still works on you. You're beginning to think it always will.
+
+== close.first
+* You take one step. {who} doesn't take one back.
+!tune:tender mood:shy
+: @close.first
+!near:
+# kissed
+~ So that's what all the fuss is about.
+: @after.first
+!mood:love hearts wait:20
+* It takes both of you a while to remember where you were.
+.
+# early
+!tune:off
+.
+# parted
+!tune:off
+.
+== close
+* You close the distance. It isn't far. It never feels as if it's far enough.
+!tune:tender
+: @close
+!near:
+# kissed
+: @after
+!mood:love
+.
+# parted
+!tune:off
+.
+== after often
+: @after
+== after.rain often
+* The rain's coming down so hard you can hardly see the street, and neither of you has noticed.
+: @after.rain
+!love+10
+== after.fight often
+* You're both breathing as if you'd run here.
+: @after.fight
+!love+15 sorry
+== after.deep often
+!clip:forehead wait:50
+~ Your forehead against {theirs}. Your heart is going like something let out of a cage, and so is the other one.
+: @after.deep
+!love+10
+== after.goodnight often
+: @after.goodnight
+
+== steady
+~ You've said it now. It's out there, between you, with nothing on it to hold it up.
+!mood:startled wait:20
+: @steady.1
+!clip:hands wait:60
+? "Only you. If you'll have me." | love+15 | yes
+? "I'm terrible at this. I just know it's you." | love+18 mood:flustered | yes
+# yes
+: @steady.2
+!state:dating hearts chime tune:tender mood:love
+!kiss:first
+~ And just like that, the whole town looks different.
+!tune:off
+.
+== iloveyou
+* You had a speech. It's gone.
+!mood:startled flag:said.love wait:16
+~ Three words. They take no time at all, and then they take all the time in the world.
+: @love.1
+!clip:hug wait:80 hearts love+30 heat+15 mood:love
+: @love.2
+.
+== sorry
+* {who} lets you stand there.
+: @sorry.1
+? "I was unkind, and you didn't deserve it." | sorry trust+5 | ok
+? "I got scared. That isn't an excuse." | sorry trust+8 | ok
+? "Can we just forget it?" | hurt-10 | meh
+# ok
+!mood:shy wait:14
+: @sorry.2
+? Hold out your arms. | heat+8 | hug
+? "Thank you." | love+5 | end
+# hug
+!clip:hug wait:84 mood:warm love+8 stop
+.
+# meh
+: @sorry.3
+!mood:cold
+# end
+.
+== break
+~ Once this is said, it's said.
+!mood:startled tune:night
+: @break.1
+? "I'm so sorry." || go
+? "No. Wait. I didn't mean it." | love-15 hurt+20 | stay
+# go
+!mood:sad wait:30
+: @break.2
+* {who} nods, several times, at nothing, and walks away without looking back. You hear {their} steps for a long time.
+!state:ex hurt+30 tune:off
+.
+# stay
+!mood:sad wait:20
+: @break.3
+!tune:off
+.
+== back
+!mood:sad tune:night
+* {who} doesn't look up straight away.
+: @back.1
+? "I think about you every single morning." | love+20 heat+20 |
+? "I kept your letter." | love+20 heat+15 trust+5 |
+~ It would be so easy. It's never been this hard.
+!mood:shy
+: @back.2
+!near:
+# kissed
+!clip:forehead wait:60
+: @back.3
+!state:dating sorry love+40 hearts tune:off
+.
+# parted
+!tune:off
+.
+
+== propose
+!mood:startled clip:kneel tune:tender wait:50
+~ One knee. The ground is cold. You've never been so frightened, or so sure.
+: @propose.1
+? "Marry me." | wait:30 | asked
+? "I want every ordinary day there is, and I want them with you." | love+20 wait:30 | asked
+# asked
+!wait:20
+? [love<700] Wait for the answer. || no
+? [love>=700] Wait for the answer. || yes
+# yes
+: @propose.yes
+!clip:ring take state:engaged chime mood:love wait:80 hearts sparks
+!kiss:first
+* Somewhere behind a curtain somebody shouts "FINALLY!"
+!tune:off
+.
+# no
+!mood:sad stop wait:20
+: @propose.no
+!love+10 tune:off
+.
+== wedding
+: @wedding.ask
+!fade:The_whole_town_comes. wait:14 wear:evening guests tune:wedding go:altar
+!wait:30
+* Rows of faces, for once with nothing to say. Somebody's crying already. It's {crier}.
+* {who} is standing under the roses, in the light, looking at you as if you were the one worth looking at.
+!clip:vows wait:40 mood:shy
+: @vow.1
+: @vow.2
+~ Now you.
+? "I came here for a house, and I found out what a home was." | love+30 |
+? "I choose you. Tomorrow I'm going to choose you again." | love+30 |
+? "I've loved you since you were rude to me." | love+30 |
+!mood:love wait:20
+* You put the ring on {them}. Neither of you has steady hands.
+!clip:ring wait:84 petals
+: You may as well kiss me. Everybody's waiting.
+!clip:dance.near wait:14 sparks petals kiss:dip hearts sparks wait:20
+!state:married
+* The noise is unbelievable. {singer} has started singing. Someone lets off every firework in the bay.
+!clip:dance/1.1 wait:140 petals
+~ You dance until your feet hurt, and then you go on dancing.
+!clip:dance.near/0.8 wait:120
+: @married
+!wait:30 fade:Home. guests:off tune:off stop go:home wear:day
+.
+
+== morning often
+!mood:sleepy
+: @morning
+!wait:10
+? "Good morning, love of my life." | love+8 heat+5 mood:love |
+? "Five more minutes." | love+6 mood:smirk |
+? Kiss {them} good morning. | kiss:peck love+6 |
+: @morning.2
+== wait often
+* The lamp's still on. {who} is in the chair by the door, not quite asleep, waiting up for you.
+!mood:sleepy
+: @wait
+? Kiss {them} for it. | kiss:goodnight love+6 |
+? "You didn't have to wait." | love+8 mood:warm |
+? Sit down beside {them}. | clip:sleep wait:150 stop love+12 |
+: @wait.2
+
+// ------------------------------------------------------------ going out
+own title.picnic = A picnic in the meadow.
+own title.stars = Watch the stars from the hill.
+own title.dance = Dance in the square.
+own title.fishing = Sit at the end of the pier.
+own title.rain = Share an umbrella.
+own title.dinner = Dinner by candlelight.
+own title.rooftop = Stay up on the watchtower until sunrise.
+own title.kitchen = Cook something at your place.
+own title.fire = Sit by your fire.
+own title.newyear = Wait for midnight and the fireworks.
+
+== date.picnic day dry often
+: @yes
+!fade:The_meadow go:meadow tune:tender wait:24 clip:sit
+* A blanket, a jar of something, far too much bread. The grass has opinions about where you sit.
+: @picnic.1
+? "What did you want to be when you were small?" | love+10 trust+5 | small
+? Feed {them} a strawberry. | heat+14 love+6 mood:flustered | berry
+? Lie back and look at the clouds. | love+8 heat+4 mood:dreamy | cloud
+# small
+: @small
+-> on
+# berry
+~ {They} takes it out of your fingers with {their} teeth, very carefully, and then gos bright red.
+: @berry
+-> on
+# cloud
+* "That one's a rabbit," you say. "That one's a rabbit too."
+: @cloud
+# on
+!wait:20
+* A bee looks into the jar and decides against it. The shadows get longer.
+: @picnic.2
+!clip:gaze wait:50 heat+10
+~ {They} stopped looking at the view some time ago.
+!near:sit
+# kissed
+: @after
+-> home
+# parted
+!clip:lean wait:60
+# home
+!wait:20
+~ You carry the empty basket between you, one handle each, all the way back.
+!love+20 mood:warm tune:off stop
+.
+
+== date.stars night dry often
+: @yes
+!fade:The_hill go:hill tune:night wait:24 clip:sit
+* Up here there isn't a single lamp. The sky comes all the way down to the grass.
+: @stars.1
+? Point at one. "That's yours." | love+10 heat+5 mood:shy | yours
+? "Are you cold?" | heat+12 love+6 | cold
+? Say nothing, and move a little nearer. | heat+12 love+8 mood:flustered | near
+# yours
+: @star
+-> on
+# cold
+: @cold
+!clip:lean wait:70
+~ Your coat round both of you. It's a very small coat.
+-> on
+# near
+~ Your shoulder finds {theirs}. Neither of you says sorry.
+# on
+!clip:lean wait:80
+: @stars.2
+* A star falls. You both see it, and neither of you says what for.
+!clip:gaze wait:40 heat+10
+!near:sit
+# kissed
+~ When you open your eyes the stars are exactly where you left them. You're not sure you are.
+: @after
+-> home
+# parted
+!clip:lean wait:80
+# home
+!love+22 mood:love tune:off stop
+: @stars.3
+.
+
+== date.dance evening dry often
+: @yes
+!fade:The_square go:square wear:evening tune:waltz wait:30
+* Every lantern in the square is lit. {who} is standing under them, dressed for it, holding out one hand.
+~ You forget how your own legs work.
+: @dance.1
+? "I should warn you, I can't dance." | love+6 mood:warm |
+? "You look..." You never finish it. | heat+14 love+8 mood:flustered |
+? Take {their} hand. | heat+8 love+8 |
+!dance:9
+# good
+!clip:dance.near/0.8 wait:60 heat+16 love+16
+~ There's a hand in the small of your back and a cheek against your hair. You couldn't say when the music got so quiet.
+: @dance.good
+-> on
+# poor
+!clip:dance.near/0.6 wait:50 heat+8 love+10
+~ You gave up on the steps a while ago. This is better: just standing here, going slowly round.
+: @dance.poor
+# on
+!wait:20
+* The last few bars. {who} doesn't let go when they're over.
+!near:dip
+# kissed
+* Somebody in a window claps. You'd forgotten there were windows.
+: @after
+-> home
+# parted
+# home
+!love+20 hearts tune:off stop wear:day
+.
+
+== date.fishing day dry often
+: @yes
+!fade:The_pier go:pier wait:24 clip:sit tune:tender
+* Two rods, one bucket, four feet hanging over the water.
+: @fishing.1
+? "What happens if we catch something?" | love+8 | catch
+? Put your head on {their} shoulder. | heat+12 love+8 mood:flustered | lean
+? Splash {them}. | heat+8 love+8 mood:happy | splash
+# catch
+: @catch
+-> on
+# lean
+: @lean
+-> on
+# splash
+* There's a short, dishonourable war. You both lose.
+: @splash
+# on
+!clip:lean wait:90
+: @fishing.2
+* The line goes tight. Neither of you moves to do anything about it.
+!clip:gaze wait:40 heat+8
+!near:sit
+# kissed
+* The fish gets away. So does the rod.
+: @after
+-> home
+# parted
+!wait:10
+# home
+!love+18 tune:off stop give:minecraft:cod mood:happy
+.
+
+== date.rain rain often
+: @yes
+!fade:One_umbrella go:umbrella wait:24 clip:umbrella tune:night
+* It's a perfectly good umbrella, for one person.
+: @rain.1
+? Hold it over {them}, and get wet. | love+12 heat+6 mood:shy | wet
+? Put an arm round {them}. | heat+14 love+8 mood:flustered | arm
+? Shut the umbrella. | heat+18 love+10 mood:startled | shut
+# wet
+: @wet
+!wait:20
+* {who} takes hold of your sleeve and pulls you in underneath.
+-> on
+# arm
+~ {They} fits there as if somebody had measured.
+: @arm
+# on
+!wait:40
+: @rain.2
+* The gutters are singing. You've walked past your turning twice.
+-> kiss
+# shut
+!stop wait:20
+~ It takes three seconds to be soaked through. {who} stares at you, and then up, and then laughs until {they} has to hold on to you.
+: @shut
+# kiss
+!heat+12
+!near:
+# kissed
+-> home
+# parted
+# home
+!love+20 tune:off stop mood:love
+: @rain.3
+.
+
+== date.dinner evening often
+: @yes
+!fade:The_Kettle_and_Crow go:terrace wear:evening tune:tender wait:30 clip:hands
+* One candle. Two chairs. The rest of the terrace has been mysteriously cleared, and there are three faces at the tavern window.
+~ Candlelight ought to be against the law, on some people.
+: @dinner.1
+? "You did this on purpose. The candle. The clothes. All of it." | heat+12 love+6 mood:smirk | purpose
+? "Tell me something nobody here knows." | trust+8 love+10 mood:shy | secret
+? Reach across the table. | heat+14 love+8 mood:flustered | hand
+# purpose
+: @purpose
+-> on
+# secret
+: @nobody
+-> on
+# hand
+~ A thumb, moving slowly over your knuckles, one at a time. You lose track of what was on your plate.
+: @hand
+# on
+!wait:30
+* The candle's burnt down to nothing. You haven't noticed anybody take the plates.
+: @dinner.2
+!heat+10
+!near:
+# kissed
+* There's a small cheer from the kitchen, and a crash.
+: @after
+-> home
+# parted
+# home
+!love+20 tune:off stop wear:day
+.
+
+== date.rooftop late dry often love>=250
+: @yes
+!fade:The_watchtower go:rooftop tune:night wait:24 clip:sit
+* All the roofs are below you, and all the lamps. The sea is one long breath, in and out.
+: @roof.1
+? "I don't want to go home." | heat+12 love+10 mood:shy |
+? "What are you thinking about?" | love+10 trust+6 |
+? Take {their} hand, and keep it. | heat+12 love+10 mood:flustered |
+: @roof.2
+!clip:lean wait:90
+* You talk about everything. Then you talk about nothing. Then you just stay.
+!fade:Hours_later late:22900 wait:20 clip:sleep wait:120
+~ {who} has fallen asleep on you. Your arm went numb an hour ago, and you wouldn't move it for the world.
+!clip:gaze wait:40 mood:sleepy
+: @roof.3
+* The edge of the sea goes grey, and then pink, and then gold.
+!near:sit
+# kissed
+~ The sun comes up on the two of you as though it had been told to.
+: @after
+-> home
+# parted
+!clip:lean wait:50
+# home
+!love+28 tune:off stop mood:love
+.
+
+== date.kitchen often love>=300
+: @yes
+!fade:Your_kitchen go:kitchen wait:24 tune:tender
+* You're making soup. At least, that's what it was going to be.
+: @kitchen.1
+? Put flour on {their} nose. | heat+12 love+8 mood:startled | flour
+? Reach round {them} for the salt. | heat+16 love+6 mood:flustered | salt
+? "Dance with me while it boils." | heat+12 love+12 mood:happy | dance
+# flour
+* There is a silence. Then there is a great deal of flour.
+: @flour
+-> on
+# salt
+~ You didn't need the salt. {They} knows you didn't need the salt.
+: @salt
+-> on
+# dance
+# on
+!clip:dance.near/0.7 wait:120
+~ No music but the lid of the pan. Socks on a stone floor, going round and round.
+: @kitchen.2
+* Something is burning. It might be the soup.
+!heat+10
+!near:
+# kissed
+* It was the soup.
+: @after
+-> home
+# parted
+# home
+!love+22 give:minecraft:mushroom_stew tune:off stop mood:love
+.
+
+== date.fire night often love>=200
+: @yes
+!fade:Your_fireside go:fire wait:24 clip:sit tune:night
+* Rain or no rain, there's a fire, one blanket and one good rug.
+: @fire.1
+? Pull the blanket over both of you. | heat+14 love+8 mood:flustered |
+? "Read to me." | love+12 trust+4 mood:warm |
+? "Stay a bit longer." | heat+10 love+10 mood:shy |
+!clip:lean wait:80
+: @fire.2
+~ {Their} head is on your shoulder. You can feel every breath {they} takes. You've started breathing in time.
+!clip:sleep wait:110
+!clip:gaze wait:40 heat+12
+* The fire's nearly out. It's still very warm in here.
+!near:sit
+# kissed
+: @after
+!clip:lean wait:80
+-> home
+# parted
+# home
+* The clock on the shelf clears its throat. You walk {them} to the door, and it takes a quarter of an hour.
+!clip:hands wait:60
+: @fire.3
+!kiss:goodnight love+22 tune:off
+.
+
+== date.newyear late dry often love>=150
+: @yes
+!fade:Midnight go:pier wear:evening tune:tender wait:30 late:17600
+* The whole town has come down to the water with blankets and bad wine. Somebody's counting, too early.
+: @year.1
+? "Any resolutions?" | love+8 | res
+? "Only one, and it's standing in front of me." | heat+16 love+10 mood:flustered | one
+? Turn {their} collar up against the cold. | heat+12 love+8 mood:shy | one
+# res
+: @resolution
+# one
+!clip:close wait:30
+* TEN! NINE! EIGHT! Half the town's shouting. It seems a long way off.
+~ {They} isn't looking at the sky.
+* THREE! TWO!
+!heat+20 sparks
+!near:dip
+# kissed
+!sparks hearts sparks
+* Gold comes down all over the harbour. The bells are going. You'll hear about it later.
+: @year.2
+!sparks clip:hug wait:84 love+20
+-> home
+# parted
+!sparks sparks clip:hug wait:84
+: @year.3
+# home
+!love+20 tune:off stop wear:day mood:love
+.
+
+== date.doorway evening often love>=160
+: @yes
+!fade:The_long_way_home go:doorway wait:24
+* You weren't supposed to be in the manor garden. Now there are lanterns coming, and one doorway, and it's very narrow.
+!clip:shh wait:40 mood:startled
+~ A finger on your mouth. There isn't room to breathe in without touching.
+: @hide.1
+* Boots. A lantern swings past, close enough to warm your cheek. They stop. They go on.
+!heat+20 wait:30
+~ They've gone. You both know they've gone. Neither of you moves.
+!clip:close wait:30
+: @hide.2
+!near:
+# kissed
+: @after
+!clip:forehead wait:50
+-> home
+# parted
+# home
+!love+18 stop mood:flustered
+: @hide.3
+.
+own title.doorway = Take the long way home. (a little trespassing)
+
+// ------------------------------------------------------------ what anybody would say
+own hello = Oh. Hello.
+own hello.warm = There you are. I wasn't waiting. I was standing here for other reasons.
+own hello.love = There you are. That's better. Everything's better now.
+own hello.rain = You look like something the tide brought in. It suits you.
+own dressed = You can't just... walk about looking like that. People have things to do.
+own again = Back already? Good.
+own hurt = I'm busy.
+own jealous = I hear you've had company. The whole town has heard you've had company.
+own jealous.soft = * {They} lets out a breath. // I hate that I mind. I do mind, though.
+own jealous.hard = Then stop looking at me like that. Go on. Stop.
+own almost = So. About the other day.
+own week = It's been a whole week. I counted. Don't tell anybody that I counted.
+own weather = Good drying weather, my mother would have said.
+own weather.2 = You're strange. I like it.
+own dream = I had a dream that the sea came up the high street, very politely, and knocked on every door.
+own dream.2 = I haven't told anybody that. You're easy to tell things to. It's a problem.
+own hands = Cold tonight, isn't it?
+own flirt.look = You're trouble. I knew it as soon as I saw your luggage.
+own name = {who}. Just {who}. You keep saying it as if there were more of it.
+own flirt.close = Somebody ought to open this door.
+own collar = There. Now nobody can say I sent you out crooked.
+own flirt.love = You know I'd have married you for the way you shut a door?
+own close.first = If you're going to step back, do it now. I don't think I can.
+own close = You always look at me like that before you do it.
+own after.first = I had a whole life before that, I think. I can't remember any of it.
+own after = Do that again some time. Some time very soon.
+own after.rain = We're going to catch our deaths. Don't you dare stop.
+own after.fight = I'm still angry with you. I want that written down somewhere.
+own after.deep = Wait. Just wait. Let me get my breath. No, don't go anywhere.
+own after.goodnight = Goodnight. Go. Go, before I change my mind.
+own turned = Not yet. I'd want to mean it, and I'm not sure yet that I do.
+own turned.hurt = You don't get to do that. Not while I'm still hurting.
+own early = You were going to ask me something with your face, and then you just went.
+own broke = I... should probably go and see about that.
+own back = Right. Yes. Air. Good idea.
+own tired = I've talked myself out. Come and find me tomorrow. Please do.
+own enough = Again? We've been out once {day}. Let me miss you a bit.
+own notnow = Not at this hour, and not in this. Ask me again later.
+own yes = Yes. Give me a minute. No, don't. I'm ready.
+own bye = Goodbye, then.
+own bye.warm = Don't be a stranger. I've got used to you.
+own bye.love = Come back to me. That's all. Just always come back.
+own gift.loved = * {who} goes completely still. // How did you know? Nobody ever knows. I'm not letting go of this.
+own gift.hated = That's... certainly something you've handed to me.
+own gift.flowers = For me? // * {They} hides behind them, not very well. // Nobody's ever... Thank you.
+own gift.sweets = I'll share them. I won't, actually. I'll say that I did.
+own gift.fine = That's kind. You didn't have to. I'm glad you did.
+own gift.again = You've already given me something {day}. You'll spoil me. Do it tomorrow.
+own follow = I thought you'd never ask. Lead on.
+own stay = I'll be right here. Hurry.
+own struck = What is the matter with you?
+own pass = Morning. Or whatever it is. // Mind the step. // * {who} nods to you.
+own pass.crush = * {who} walks into a lamp post looking at you, and apologises to it. // Oh! I didn't see you. That's a lie. // You're... here. Good. That's good.
+own pass.love = There's my favourite. // * {who} blows you a kiss when nobody's looking, and everybody's looking. // You've been gone for hours. Minutes. It felt like hours.
+own pass.hurt = * {who} looks straight through you.
+own pass.ex = * {who} sees you, and crosses the square. // Oh. It's you. I hope you're well. I do hope that.
+own steady.1 = Say that again. Slowly. I want to be sure that it's this conversation we're having.
+own steady.2 = Then it's settled. I'm yours. I think I've been yours for a while, and forgot to mention it.
+own love.1 = Oh.
+own love.2 = I love you too. There. I've been carrying that around for weeks and it was so heavy.
+own sorry.1 = Go on, then. I'm listening.
+own sorry.2 = All right. It still stings. But all right.
+own sorry.3 = Forget it. Of course. Is that what you do with things?
+own break.1 = Oh. You're not joking.
+own break.2 = I'd like to say something kind. I will. Just not {day}.
+own break.3 = You can't say a thing like that and put it back in the box.
+own back.1 = You've got a nerve, coming here with that face.
+own back.2 = I had a list of reasons. It was a good list.
+own back.3 = Don't do that to me again. I mean it. I haven't got another one of these in me.
+own propose.1 = What are you... get up, you'll ruin your... oh. Oh, no. Oh, you're serious.
+own propose.yes = Yes. Yes! What kind of question is that? Yes!
+own propose.no = I love that you asked. Ask me again. Not {day}, but ask me again.
+own wedding.ask = Now? As in now? Yes. Somebody ring the bell. Somebody find me some shoes.
+own vow.1 = I'm not good at speeches. I'm good at staying. I thought I'd promise you that.
+own vow.2 = I'll be there on the dull days. I'll be there on all of them.
+own married = Husband, wife, whatever they call us: you're mine and I'm yours and there's cake.
+own morning = You were smiling in your sleep. I didn't like to wake you.
+own morning.2 = There's breakfast. I wouldn't call it good, but it's hot.
+own wait = You're late. I'm not cross. I just don't sleep when you're out there.
+own wait.2 = Come on. It's warm in here. Tell me all of it.
+own picnic.1 = I ate half of it on the way. I'm telling you now so that you don't count.
+own picnic.2 = I can't think when I last did nothing with somebody.
+own small = Something with a hat. I never got any further than the hat.
+own berry = That's not fair. You can't just do that to a person.
+own cloud = You've got no imagination at all. That one's clearly you, asleep.
+own stars.1 = When I was little I thought they were holes.
+own stars.2 = If I say something now, blame the dark for it. I'm happy. That's all it was.
+own stars.3 = Walk me home the long way. The longest way there is.
+own star = What am I supposed to do with a star? I live in two rooms. Give it here.
+own cold = I'm fine. I'm absolutely freezing.
+own dance.1 = Well? The band's paid for. One dance. Or all of them.
+own dance.good = You said you couldn't dance.
+own dance.poor = That was dreadful. Don't let go.
+own fishing.1 = The trick's to want it less than the fish does.
+own fishing.2 = I could stay out here till they came to look for us.
+own catch = Then we apologise, and put it back.
+own lean = You'll put my arm to sleep. No, stay there. It can sleep.
+own splash = You'll pay for that. I'm very patient.
+own rain.1 = We'll have to stand closer than this. It's only sensible.
+own rain.2 = I hope it never stops.
+own rain.3 = I'm soaked to the bone and I've never been so warm.
+own wet = You're getting drenched. You ridiculous, lovely person. Come here.
+own arm = Oh. Hello.
+own shut = What did you do that for?
+own dinner.1 = You clean up well. That isn't what I mean. I mean that I can't stop looking at you.
+own dinner.2 = I don't want the bill. I don't want this to have an end on it.
+own purpose = I did. I moved the candle four times. Is it working?
+own nobody = I'm scared most of the time. I hide it by being good at things.
+own hand = If you keep on doing that, I won't be responsible for what I say.
+own roof.1 = Mind the edge. Hold on to me, to be safe. To be very safe.
+own roof.2 = This. I'm thinking about this. About how I'd keep it, if you could keep a night.
+own roof.3 = Did I sleep? You should have woken me. You look at me so nicely when I'm asleep.
+own kitchen.1 = You stir. I'll stand here and be in the way.
+own kitchen.2 = I'd do this every night. The burnt part as well.
+own flour = You've started something you can't finish.
+own salt = You're a very bad liar and I'd like you to stay there.
+own fire.1 = Budge up. There. No, nearer than that.
+own fire.2 = I've got nowhere to be. I've never had less anywhere to be.
+own fire.3 = I'm going. I'm going now. You're holding my hands. All right, I'm holding yours.
+own year.1 = Somebody told me that whoever you're with at midnight is who you're with all year.
+own resolution = To stop being careful. It isn't midnight yet, though.
+own year.2 = Happy New Year. Happy every year. Come here, I'm not finished.
+own year.3 = Happy New Year, you.
+own hide.1 = Ssh.
+own hide.2 = I think that they've... I think it's safe now. You could move. If you wanted to.
+own hide.3 = We should get into trouble more often.
+own note.0 = You've met {who}. That's about all you can say so far.
+own note.1 = {who} saves you a seat these days.
+own note.2 = Something happens to the air when {who} comes in. You should probably see someone about that.
+own note.3 = You keep finding reasons to walk past. So does {who}. You met in the middle twice on Tuesday.
+own note.4 = You've kissed {who}. You're both being extremely normal about it.
+own note.5 = {who} is yours. You've said it aloud to an empty room, to hear what it sounds like.
+own note.6 = You're going to marry {who}. There's a ring, and a list, and somebody's already cried on the list.
+own note.7 = You married {who}. The kettle's always on and your side of the wardrobe is gone.
+own note.8 = You don't write about {who} any more. You've left the page blank, though, just in case.
+own letter.morning.1 = Gone to work. There's breakfast. Eat it sitting down, for once.||P.S. I looked at you for a while before I left. No reason.
+own letter.morning.2 = You looked so peaceful that I left the house on tiptoe and walked into the door anyway.||Home before dark. I love you.
+own letter.morning.3 = Things I'd rather be doing than going to work: you know perfectly well.||Back soon. Keep my side warm.
+own letter.ex = {you},\n\nI wrote this four times. This is the shortest one.\n\nI still set out two cups.||I'm not asking for anything. I only thought that somebody ought to know.
+own letter.crush = {you},\n\nYou haven't been by. I'm sure you're busy. I've been busy too. I reorganised a shelf.||It was already a tidy shelf.\n\nCome and say hello. Any day. {day} would do.

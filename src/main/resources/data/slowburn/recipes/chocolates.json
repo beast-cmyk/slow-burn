@@ -1,0 +1,1 @@
+{"type": "minecraft:crafting_shaped", "category": "misc", "pattern": ["ccc", "csc", " p "], "key": {"c": {"item": "minecraft:cocoa_beans"}, "s": {"item": "minecraft:sugar"}, "p": {"item": "minecraft:paper"}}, "result": {"item": "slowburn:chocolates", "count": 1}}

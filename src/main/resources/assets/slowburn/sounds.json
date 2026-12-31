@@ -1,0 +1,66 @@
+{
+ "heart": {
+  "sounds": [
+   {
+    "name": "slowburn:heart",
+    "stream": false
+   }
+  ]
+ },
+ "chime": {
+  "sounds": [
+   {
+    "name": "slowburn:chime",
+    "stream": false
+   }
+  ]
+ },
+ "swell": {
+  "sounds": [
+   {
+    "name": "slowburn:swell",
+    "stream": false
+   }
+  ]
+ },
+ "page": {
+  "sounds": [
+   {
+    "name": "slowburn:page",
+    "stream": false
+   }
+  ]
+ },
+ "waltz": {
+  "sounds": [
+   {
+    "name": "slowburn:waltz",
+    "stream": true
+   }
+  ]
+ },
+ "night": {
+  "sounds": [
+   {
+    "name": "slowburn:night",
+    "stream": true
+   }
+  ]
+ },
+ "tender": {
+  "sounds": [
+   {
+    "name": "slowburn:tender",
+    "stream": true
+   }
+  ]
+ },
+ "wedding": {
+  "sounds": [
+   {
+    "name": "slowburn:wedding",
+    "stream": true
+   }
+  ]
+ }
+}
