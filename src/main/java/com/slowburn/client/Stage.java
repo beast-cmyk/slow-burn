@@ -385,7 +385,21 @@ public final class Stage {
         wideO = wide;
         wide += ((kiss ? 69 : Hud.isNear() ? 58 - Math.min(8, s.age * 0.02f) : 66) - wide) * 0.08f;
         lids(s, q, kiss);
+        if (kiss && q.v[Pose.PUCKER] > 0.6f) {
+            feel(mc, s.age);
+        }
         flipped = false;
+    }
+
+    /** What it does to you: a heart that goes faster, and warmth that comes up whenever their lips close over yours. */
+    private static void feel(Minecraft mc, int age) {
+        if (age % Math.max(13, 21 - age / 28) == 0) {
+            Hud.beat = Math.max(Hud.beat, 0.8f);
+            mc.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(com.slowburn.Reg.HEART.get(), 1 + Math.min(0.15f, age * 0.0006f), 0.45f));
+        }
+        if (Live.parts(age, true) > 0.94f) {
+            Hud.warm = Math.max(Hud.warm, 0.42f);
+        }
     }
 
     /** Your eyes close when you're kissed, and open again for a moment, because you want to see it. */
