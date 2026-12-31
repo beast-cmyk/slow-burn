@@ -24,6 +24,7 @@ public final class Cues {
             case "beat" -> Hud.beat = 1;
             case "met" -> Hud.met();
             case "step" -> Hud.step(t.getInt("dir"), t.getInt("left"), t.getInt("n"), t.getInt("of"));
+            case "bond" -> Hud.bond(t.getString("who"), t.getInt("colour"), t.getInt("full"), t.getString("how"));
             case "right" -> Hud.danced(true);
             case "wrong" -> Hud.danced(false);
             case "swell" -> {

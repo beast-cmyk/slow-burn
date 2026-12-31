@@ -22,7 +22,7 @@ It needs only Forge. Put the jar in your `mods` folder.
 
 ## Getting closer
 
-* Talk, flirt, bring flowers, and learn what each of them likes. The hearts over your hotbar show how it's going.
+* Talk, flirt, bring flowers, and learn what each of them likes. The hearts at the top of the screen show how it's going.
 * Ask them out. Where you can go depends on the hour and the weather: a picnic, the stars, a dance in the square, one umbrella in the rain, a candle on the terrace, the watchtower until sunrise.
 * When you step closer, wait until their eyes drop to your mouth, and then press Space. Too soon, and they'll turn their head.
 * After a kiss, you can say that you don't want to do this with anybody else. Later there's a ring (two gold, one diamond on top), a wedding with the whole town, and a home.
