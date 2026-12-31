@@ -34,42 +34,15 @@ public class Check {
     private record Step(String name, String who, String scene, int love, int time, boolean rain, Wear wear, int pick) {
     }
 
-    private static final Step[] STEPS = { new Step("kiss", "mira", "close.first", 300, 3000, false, null, 1), new Step("kiss2", "cass", "close", 700, 11800, false, Wear.RED, 1), new Step("kiss3", "theo", "close", 700, 5000, false, null, 1) };
+    private static final Step[] STEPS = { new Step("eyes", "mira", "close.first", 300, 3000, false, null, 1), new Step("outside", "cass", "close", 700, 11800, false, Wear.RED, 1), new Step("dance", "juno", "date.dance", 700, 12200, false, Wear.TUX, 1) };
 
     private int t, step = -1, since, shots, lines;
     private boolean asked, over;
 
     public Check() {
         MinecraftForge.EVENT_BUS.addListener(this::tick);
-        try {
-            // somebody who pretends to be an AI
-            var h = com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress("127.0.0.1", 18080), 0);
-            h.createContext("/v1/chat/completions", x -> {
-                String q = new String(x.getRequestBody().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
-                var o = com.google.gson.JsonParser.parseString(q).getAsJsonObject();
-                String now = o.getAsJsonArray("messages").get(1).getAsJsonObject().get("content").getAsString();
-                int n = ++this.asks;
-                LOG.info("SBCHECK the AI is asked, {} letters, model {}, key {}: {}", q.length(), o.get("model"), x.getRequestHeaders().getFirst("Authorization"), now.replace("\n", " / "));
-                int code = now.contains("says to you: \"i want too much") ? 429 : now.contains("says to you: \"i have the wrong key") ? 401 : 200;
-                var m = new com.google.gson.JsonObject();
-String does = now.contains("says to you: \"hold me") ? "hug" : now.contains("says to you: \"kiss me") ? "kiss" : "nothing";
-                m.addProperty("content", "{\"act\":\"She wipes her hands on her apron.\",\"say\":\"Answer number " + n + ". Lemon, always lemon. What's yours?\",\"mood\":\"shy\",\"love\":6,\"heat\":7,\"remember\":\"the player asked about buns\",\"do\":\"" + does + "\",\"pick\":1,\"young\":false,\"care\":false}");
-                var c = new com.google.gson.JsonObject();
-                c.add("message", m);
-                var l = new com.google.gson.JsonArray();
-                l.add(c);
-                var a = new com.google.gson.JsonObject();
-                a.add("choices", l);
-                byte[] b = (code == 200 ? a.toString() : "{\"error\":{\"message\":\"no\"}}").getBytes(java.nio.charset.StandardCharsets.UTF_8);
-                x.sendResponseHeaders(code, b.length);
-                x.getResponseBody().write(b);
-                x.close();
-            });
-            h.start();
-            java.nio.file.Files.writeString(net.minecraftforge.fml.loading.FMLPaths.CONFIGDIR.get().resolve("slowburn-ai.txt"), "key=not-a-real-key\nmodel=openai/gpt-oss-120b\nurl=http://127.0.0.1:18080/v1\non=true\n");
-        } catch (java.io.IOException e) {
-            LOG.error("SBCHECK no pretend AI", e);
-        }
+        MinecraftForge.EVENT_BUS.addListener(this::frame);
+        MinecraftForge.EVENT_BUS.addListener(this::slowly);
     }
 
     private volatile int asks;
@@ -163,8 +136,8 @@ String does = now.contains("says to you: \"hold me") ? "hug" : now.contains("say
                         this.talk = 0;
                         LOG.info("SBCHECK town and city built at {} after {} ticks", town.middle, this.since);
                     }
-                    talking(mc, s, p);
-                    if (this.talk > 1640) {
+                    if (++this.talk == 5) {
+                        slow(mc);
                         next(s, p);
                     }
                 } else if (this.since > 6000) {
@@ -177,13 +150,16 @@ String does = now.contains("says to you: \"hold me") ? "hug" : now.contains("say
         this.since++;
         Step k = this.step < STEPS.length ? STEPS[this.step] : null;
         if (k == null) {
-            tour(mc, s, p);
+            this.film(null);
+            LOG.info("SBCHECK finished");
+            stop(mc);
             return;
         }
-        if (this.since % 17 == 10) {
+        this.film(k.name);
+        if (this.since % 60 == 10) {
             shot(k.name);
         }
-        if (k.name.equals("dance") && (this.since == 400 || this.since == 640) ) {
+        if (k.name.equals("outside") && this.since == 130 || k.name.equals("dance") && this.since == 640) {
             net.minecraft.client.KeyMapping.click(mc.options.keyTogglePerspective.getKey());
         }
         if (this.since % 45 == 0) {
@@ -201,6 +177,124 @@ String does = now.contains("says to you: \"hold me") ? "hug" : now.contains("say
                 }
                 LOG.info("SBCHECK {} done in {} ticks, {}", k.name, this.since, Hearts.of(p).with(Who.named(k.who)).state);
                 next(s, p);
+            }
+        });
+    }
+
+    // ------------------------------------------------------------------ a camera: everything happens slowly, so that no picture is missed
+
+    private static final long PACE = 250;
+    private boolean slowed;
+    private long due;
+    private String filming;
+    private Process reel;
+    private java.io.OutputStream to;
+    private long ticks, last;
+    private final java.util.concurrent.ThreadPoolExecutor work = new java.util.concurrent.ThreadPoolExecutor(1, 1, 1, java.util.concurrent.TimeUnit.MINUTES, new java.util.concurrent.ArrayBlockingQueue<>(3), new java.util.concurrent.ThreadPoolExecutor.CallerRunsPolicy());
+
+    private void slow(Minecraft mc) {
+        try {
+            java.lang.reflect.Field f = Minecraft.class.getDeclaredField("timer");
+            f.setAccessible(true);
+            Object t = f.get(mc);
+            java.lang.reflect.Field m = t.getClass().getDeclaredField("msPerTick");
+            m.setAccessible(true);
+            m.set(t, (float) PACE);
+            this.slowed = true;
+            LOG.info("SBCHECK everything's slow now");
+        } catch (ReflectiveOperationException e) {
+            LOG.error("SBCHECK time won't slow down", e);
+        }
+    }
+
+    private void slowly(TickEvent.ServerTickEvent e) {
+        if (!this.slowed || e.phase != TickEvent.Phase.START) {
+            return;
+        }
+        long now = System.currentTimeMillis();
+        if (this.due > now) {
+            try {
+                Thread.sleep(this.due - now);
+            } catch (InterruptedException x) {
+                Thread.currentThread().interrupt();
+            }
+        }
+        this.due = Math.max(now, this.due) + PACE;
+    }
+
+    private void film(String name) {
+        this.ticks++;
+        if (java.util.Objects.equals(name, this.filming)) {
+            return;
+        }
+        if (this.reel != null) {
+            java.io.OutputStream o = this.to;
+            Process r = this.reel;
+            this.work.execute(() -> {
+                try {
+                    o.close();
+                    r.waitFor();
+                } catch (Exception x) {
+                    LOG.error("SBCHECK the film tore", x);
+                }
+            });
+            this.reel = null;
+        }
+        this.filming = name;
+        this.last = -1;
+        this.ticks = 0;
+        if (name == null) {
+            this.work.shutdown();
+            try {
+                this.work.awaitTermination(2, java.util.concurrent.TimeUnit.MINUTES);
+            } catch (InterruptedException x) {
+                Thread.currentThread().interrupt();
+            }
+        }
+    }
+
+    private void frame(TickEvent.RenderTickEvent e) {
+        Minecraft mc = Minecraft.getInstance();
+        if (e.phase != TickEvent.Phase.END || this.filming == null || mc.level == null) {
+            return;
+        }
+        long n = (long) ((this.ticks + e.renderTickTime) * 1.5);
+        if (n <= this.last) {
+            return;
+        }
+        int times = (int) Math.min(30, n - this.last);
+        this.last = n;
+        var i = Screenshot.takeScreenshot(mc.getMainRenderTarget());
+        int w = i.getWidth(), h = i.getHeight();
+        try {
+            if (this.reel == null) {
+                this.reel = new ProcessBuilder("ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgba", "-s", w + "x" + h, "-r", "30", "-i", "-", "-c:v", "libx264", "-preset", "veryfast", "-crf", "17", "-pix_fmt", "yuv420p", "film-" + this.filming + ".mp4").directory(mc.gameDirectory).redirectErrorStream(true).redirectOutput(new java.io.File(mc.gameDirectory, "film.log")).start();
+                this.to = this.reel.getOutputStream();
+            }
+        } catch (java.io.IOException x) {
+            LOG.error("SBCHECK no film in the camera", x);
+            this.filming = null;
+            return;
+        }
+        java.io.OutputStream o = this.to;
+        this.work.execute(() -> {
+            byte[] b = new byte[w * h * 4];
+            for (int y = 0, k = 0; y < h; y++) {
+                for (int x = 0; x < w; x++) {
+                    int c = i.getPixelRGBA(x, y);
+                    b[k++] = (byte) c;
+                    b[k++] = (byte) (c >> 8);
+                    b[k++] = (byte) (c >> 16);
+                    b[k++] = -1;
+                }
+            }
+            i.close();
+            try {
+                for (int q = 0; q < times; q++) {
+                    o.write(b);
+                }
+            } catch (java.io.IOException x) {
+                LOG.error("SBCHECK the film tore", x);
             }
         });
     }

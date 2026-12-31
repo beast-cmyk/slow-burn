@@ -22,11 +22,11 @@ jobs:
         with:
           gradle-version: 8.8
       - name: A screen to play on
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 mesa-utils
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 mesa-utils ffmpeg
       - name: Settings
         run: |
           mkdir -p run
-          printf 'version:3465\nonboardAccessibility:false\nskipMultiplayerWarning:true\ntutorialStep:none\nrenderDistance:11\nsimulationDistance:8\nguiScale:2\npauseOnLostFocus:false\nmaxFps:60\ngraphicsMode:1\nsoundCategory_master:0.0\nautoJump:false\nnarrator:0\n' > run/options.txt
+          printf 'version:3465\nonboardAccessibility:false\nskipMultiplayerWarning:true\ntutorialStep:none\nrenderDistance:11\nsimulationDistance:8\nguiScale:2\npauseOnLostFocus:false\nmaxFps:30\ngraphicsMode:1\nsoundCategory_master:0.0\nautoJump:false\nnarrator:0\n' > run/options.txt
       - name: Play
         run: LIBGL_ALWAYS_SOFTWARE=1 timeout 2100 xvfb-run -a -s "-screen 0 1280x720x24" gradle runClient --stacktrace 2>&1 | tee play.log | grep -E "SBCHECK|slowburn|ERROR|Exception|error:|at com.slowburn|FAILED|BUILD|crash" | head -400
       - uses: actions/upload-artifact@v4
@@ -43,5 +43,5 @@ jobs:
         run: |
           sudo apt-get install -y -qq imagemagick
           mkdir -p /tmp/pics && cd run/screenshots && for f in *.png; do convert "$f" -resize 960x -quality 88 "/tmp/pics/${f%.png}.jpg"; done; cd ../..
-          cp run/logs/latest.log /tmp/pics/ || true; cp -r run/crash-reports /tmp/pics/ 2>/dev/null || true
+          cp run/film* /tmp/pics/ || true; cp run/logs/latest.log /tmp/pics/ || true; cp -r run/crash-reports /tmp/pics/ 2>/dev/null || true
           cd /tmp/pics && git init -q -b pictures && git config user.name check && git config user.email check@users.noreply.github.com && git add -A && git commit -q -m "What it looked like" && git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/$GITHUB_REPOSITORY" pictures
