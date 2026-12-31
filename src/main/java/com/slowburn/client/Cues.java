@@ -41,6 +41,8 @@ public final class Cues {
             }
             case "chime" -> mc.getSoundManager().play(SimpleSoundInstance.forUI(Reg.CHIME.get(), 1, 0.8f));
             case "tune" -> Tunes.play(t.getString("name"));
+            case "clock" -> Wall.clock(t);
+            case "noticed" -> Wall.said(t.getInt("what"));
             case "fade" -> Hud.fade(t.getString("say"));
             case "diary" -> DiaryScreen.open(t);
             case "talking" -> {

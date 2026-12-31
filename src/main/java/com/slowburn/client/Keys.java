@@ -69,6 +69,7 @@ public final class Keys {
             ask(AskMsg.VIEW, Stage.inside ? 0 : 1);
         }
         Ai.tick();
+        Wall.watch(mc);
         while (DIARY.consumeClick()) {
             if (mc.screen == null) {
                 ask(AskMsg.DIARY, 0);
@@ -194,6 +195,7 @@ public final class Keys {
     public static void in(ClientPlayerNetworkEvent.LoggingIn e) {
         since = 0;
         view(false);
+        Wall.arrive();
     }
 
     @SubscribeEvent
@@ -203,6 +205,7 @@ public final class Keys {
         Tunes.forget();
         You.forget();
         Live.forget();
+        Wall.forget();
     }
 
     private Keys() {

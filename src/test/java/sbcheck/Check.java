@@ -34,7 +34,7 @@ public class Check {
     private record Step(String name, String who, String scene, int love, int time, boolean rain, Wear wear, int pick) {
     }
 
-    private static final Step[] STEPS = { new Step("eyes", "mira", "close.first", 300, 3000, false, null, 1), new Step("deep", "theo", "close", 700, 5000, false, Wear.RED, 1), new Step("outside", "isla", "close", 700, 5000, false, Wear.TUX, 1) };
+    private static final Step[] STEPS = { new Step("slow", "mira", "slow", 700, 3000, false, null, 2), new Step("wall", "juno", "must.wall", 700, 5000, false, null, 1), new Step("held", "mira", "held", 700, 9000, false, null, 2), new Step("glass", "mira", "glass", 700, 9500, false, null, 1), new Step("slowhim", "theo", "slow", 700, 6000, false, Wear.RED, 2) };
 
     private int t, step = -1, since, shots, lines;
     private boolean asked, over;
@@ -150,12 +150,34 @@ public class Check {
         this.since++;
         Step k = this.step < STEPS.length ? STEPS[this.step] : null;
         if (k == null) {
-            this.film(null);
+            if (this.since == 1) {
+                this.film(null);
+                s.execute(() -> {
+                    // what they notice, with a clock in it
+                    Person f = Town.find(s.overworld(), Who.MIRA);
+                    p.teleportTo(s.overworld(), f.getX() + 1.3, f.getY(), f.getZ(), 90, 0);
+                    Talk.notice(p, 2);
+                });
+            }
+            if (this.since == 14) {
+                shot("noticed");
+            }
+            if (this.since < 24) {
+                return;
+            }
             LOG.info("SBCHECK finished");
             stop(mc);
             return;
         }
         this.film(k.name);
+        where();
+        if (this.scene.equals("kiss.slow")) {
+            // somebody's hand on a touchpad
+            int a = this.aged;
+            float up = a >= 150 && a < 158 ? 3 : a >= 232 && a < 240 ? -3.5f : a >= 256 && a < 264 ? 3 : a >= 372 && a < 382 ? 3 : a >= 440 && a < 450 ? 4 : 0;
+            mc.player.setXRot(mc.player.getXRot() - up);
+            mc.player.setYRot(mc.player.getYRot() + (a >= 290 && a < 300 ? 4 : 0));
+        }
         if (this.since % 60 == 10) {
             shot(k.name);
         }
@@ -297,6 +319,34 @@ public class Check {
                 LOG.error("SBCHECK the film tore", x);
             }
         });
+    }
+
+    private String scene = "";
+    private int aged;
+
+    /** Write down what's being done at which picture, so that the sounds can be put to it afterwards. */
+    private void where() {
+        try {
+            java.lang.reflect.Method m = Class.forName("com.slowburn.client.Stage").getDeclaredMethod("mine");
+            m.setAccessible(true);
+            Object o = m.invoke(null);
+            String n = "";
+            int a = 0;
+            if (o != null) {
+                java.lang.reflect.Field f = o.getClass().getDeclaredField("name"), g = o.getClass().getDeclaredField("age");
+                f.setAccessible(true);
+                g.setAccessible(true);
+                n = (String) f.get(o);
+                a = g.getInt(o);
+            }
+            if (!n.equals(this.scene) || a < this.aged) {
+                LOG.info("SBCHECK sees {} at {} in {} aged {}", n.isEmpty() ? "nothing" : n, (long) (this.ticks * 1.5), this.filming, a);
+            }
+            this.scene = n;
+            this.aged = a;
+        } catch (ReflectiveOperationException e) {
+            LOG.error("SBCHECK can't see", e);
+        }
     }
 
     private volatile boolean moving;

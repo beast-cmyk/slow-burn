@@ -321,6 +321,8 @@ final class Flesh {
         put(M[9], d.lower[2]);
         put(M[10], d.lower[3]);
         float[] at = s.at;
+        // a wrist turns over a little at a time, from the elbow down
+        float palm = v[Pose.PALM] * Mth.DEG_TO_RAD, wrist = v[Pose.WRIST] * Mth.DEG_TO_RAD;
         for (int i : l.places) {
             float x = 0, y = 0, z = 0;
             for (int e = 0; e < 3; e++) {
@@ -332,6 +334,17 @@ final class Flesh {
                 float c = w / 255f;
                 int o = i * 9 + e * 3;
                 float a = at[o], b = at[o + 1], f = at[o + 2];
+                if (palm != 0 && part[i * 3 + e] == 5) {
+                    float r = palm * Mth.clamp((-b - 0.6f) / 3.0f, 0, 1), si = Mth.sin(r), co = Mth.cos(r), a0 = a;
+                    a = a0 * co + f * si;
+                    f = f * co - a0 * si;
+                    r = wrist * Mth.clamp((-b - 3.7f) / 1.1f, 0, 1);
+                    si = Mth.sin(r);
+                    co = Mth.cos(r);
+                    float b0 = b + 4.2f;
+                    b = b0 * co + f * si - 4.2f;
+                    f = f * co - b0 * si;
+                }
                 x += c * (k[0] * a + k[1] * b + k[2] * f + k[3]);
                 y += c * (k[4] * a + k[5] * b + k[6] * f + k[7]);
                 z += c * (k[8] * a + k[9] * b + k[10] * f + k[11]);

@@ -11,6 +11,8 @@ public final class Pair {
     public float sa = 1, sb = 1;
     /** How much they move by themselves, besides what's written down. */
     public float stir;
+    /** Which way the one who's looking has put their head, from -1 to 1. */
+    public float tilt;
 
     /** Both stand where the middle between them is, face to face, each looking along their own +z. */
     public void solve(Clip c, float t, float much) {
@@ -18,8 +20,8 @@ public final class Pair {
         c.over(1, t, much, pb);
         if (this.stir > 0) {
             float k = this.stir * Math.min(1, pa.v[Pose.PUCKER]);
-            pa.v[Pose.HS] += 2.4f * k * Mth.sin(t * 0.052f);
-            pb.v[Pose.HS] += 2.0f * k * Mth.sin(t * 0.052f + 0.9f);
+            pa.v[Pose.HS] += 2.4f * k * Mth.sin(t * 0.052f) + 11 * this.tilt * k;
+            pb.v[Pose.HS] += 11 * this.tilt * k + 2.0f * k * Mth.sin(t * 0.052f + 0.9f);
             pa.v[Pose.HB] += 1.6f * k * Mth.sin(t * 0.083f + 1);
             pb.v[Pose.HB] -= 1.4f * k * Mth.sin(t * 0.083f + 0.6f);
             pa.v[Pose.TB] += 0.9f * k * Mth.sin(t * 0.11f);
@@ -129,6 +131,12 @@ public final class Pair {
                 case "face" -> {
                     own = true;
                     p = me.point(me.head, mine * 1.0f, 1.4f, 4.9f);
+                }
+                case "glass" -> {
+                    // flat against the inside of your screen
+                    own = true;
+                    p = me.point(me.head, mine * 3.3f, 1.0f, 7.4f);
+                    pole.set(mine * 0.5f, -1, 0);
                 }
                 case "heart" -> {
                     own = true;

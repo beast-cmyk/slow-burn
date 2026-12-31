@@ -76,6 +76,12 @@ public final class Hud {
         return near;
     }
 
+    /** Whether this is the moment for it: they've looked at your mouth. */
+    static boolean ripe() {
+        int t = nearFor % 100;
+        return near && nearFor > 24 && t >= 22 && t <= 72;
+    }
+
     static void met() {
         near = false;
         dancing = false;
@@ -179,6 +185,7 @@ public final class Hud {
             g.setColor(1, 1, 1, 1);
         }
         lids(g, w, h, Stage.shut(pt));
+        Wall.draw(g, w, h, pt);
         if (Stage.on() && !Stage.inside) {
             // the dark above and below that a film has
             g.fill(0, 0, w, h / 14, 0xE8000000);

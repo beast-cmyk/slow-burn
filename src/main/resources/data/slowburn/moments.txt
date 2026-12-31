@@ -411,3 +411,52 @@ part: "I," says Oren. "You. That." He gestures at the whole of it, and knocks ov
 part: "I shall have to start again," he says, dazed. "All of it. Everything I ever wrote. It's all WRONG."
 near: His lips are moving. You think it's a poem. You think he's got to the end of the poem, and it hasn't helped.
 hold: He hugs you with a book still in one hand. It digs into your back. It's probably rather a good book.
+
+== kiss.felt
+@0
+{Their} lips close round your lower lip, softly, and hold it, and let it go, and your whole mouth hums.
+Your lips have never had this much to say to you. They're warm, they're tingling, and they want to know where {theirs} went.
+{They} let{s} go by the width of a breath, and the air's cold on your mouth, just for a moment, just where {theirs} was.
+You can feel {them} smile. Not see it: feel it, against your own mouth, at both corners.
+{Their} upper lip slides over yours, and it's so slow that you could count to three in the middle of it. You lose count.
+There's a small, warm weight on your mouth. It comes, and it goes, and each time that it goes you lean after it.
+{Their} breath runs along your top lip before {their} mouth does. It goes all the way down your back.
+It tingles. It starts in the middle of your lower lip, and it goes out to both ends, and then it's in your fingers.
+
+== kiss.slow
+@10
+{They} stop{s} a breath away. Nothing's touching. Your lips know exactly where {theirs} are, all the same.
+{They} do{es}n't kiss you. Not yet. {They} let{s} you feel how near it is.
+@74
+{They} wait{s}. It's in your lips now, the waiting: the lower one first, right in the middle, a small warm hum, as if it had been touched already.
+You hadn't noticed your own lips all day. You notice them now. They've gone warm, and a little heavy, and there's a tingle along the edge of them, just where {theirs} will be.
+@130
+Then {their} lips are on yours. Warm, and soft, and hardly any weight at all, and you feel it in the backs of your knees.
+And then it lands. Softly, softly, the whole warmth of {their} mouth on yours. Everything else goes out.
+@186
+{They} draw{s} back by the width of a breath. The air's cold on your mouth, exactly where {theirs} was, and your lips go looking for it.
+{They} let{s} go, almost. Your lips cling to {theirs} for a moment longer, and then they tingle, and then they're only waiting.
+@212
+{Their} lips close round your lower lip, slowly, and hold it, and let it go. It hums, afterwards. Your whole mouth does.
+Again. Slower. {Their} mouth fits round yours as if somebody had measured, and gives, and so does yours.
+@264
+{They} turn{s} {their} head. {Their} nose slides past yours, and {their} breath runs all along your upper lip, from one corner to the other.
+@290
+You can feel every bit of it: how soft, how warm, where {their} lips end and where yours begin. And then you can't find that place any more.
+@326
+"Close your eyes," {they} say{s}, without taking {their} mouth away. You feel the words before you hear them.
+@562
+It's a while before anybody opens their eyes. {Their} lashes brush your cheek, on the way up.
+@612
+Your lips are still tingling. They'll be at it for a while. They seem to think that {theirs} are still there.
+You press your lips together, to keep it in. It's still there. It's warm, and it's got {their} shape.
+
+== hug.held
+@30
+{Their} arms go round you, all the way, and this time nobody's counting.
+@120
+Your shoulders have been up round your ears all day. Let them down. {They} {has} got it.
+@300
+{Their} hand's flat between your shoulders. You can feel each breath go in under it, and come out again.
+@470
+{Their} heart is going slowly, right up against yours. After a while there's only the one sound.
