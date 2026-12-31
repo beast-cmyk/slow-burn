@@ -34,7 +34,7 @@ public class Check {
     private record Step(String name, String who, String scene, int love, int time, boolean rain, Wear wear, int pick) {
     }
 
-    private static final Step[] STEPS = { new Step("eyes", "mira", "close.first", 300, 3000, false, null, 1), new Step("outside", "cass", "close", 700, 11800, false, Wear.RED, 1), new Step("dance", "juno", "date.dance", 700, 12200, false, Wear.TUX, 1) };
+    private static final Step[] STEPS = { new Step("eyes", "mira", "close.first", 300, 3000, false, null, 1), new Step("deep", "theo", "close", 700, 5000, false, Wear.RED, 1), new Step("outside", "isla", "close", 700, 5000, false, Wear.TUX, 1) };
 
     private int t, step = -1, since, shots, lines;
     private boolean asked, over;

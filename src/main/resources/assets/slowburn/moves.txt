@@ -179,16 +179,20 @@ a 104 lh.collar=1 lh.back=0
 a 123 hs=22 tb=11 lh.collar=0 lh.back=1
 b 123 hs=13 tb=9 rh.waist=1 rh.back=0
 ab 146 pucker=1 meet=1
-ab 156 pucker=0.45 meet=0.9 open=0.4
-ab 167 pucker=1 meet=1 open=0
+a 148 ht=-18
+b 148 ht=18
+ab 158 pucker=0.4 meet=0.72 open=0.4 ht=0 hs=2 tb=9
+ab 171 pucker=1 meet=1 open=0 hs=-17 tb=13
+a 173 ht=18 rh.hair=1
+b 173 ht=-18
 b 169 rh.waist=0 rh.back=1
-a 207 hs=14 tb=8
-b 207 hs=20 tb=13
-a 256 hs=20
-b 256 hs=14
-ab 275 meet=1 pucker=1 lid=1 tb=10
-a 281 ht=-18
-b 281 ht=18
+a 207 hs=-13 tb=11
+b 207 hs=-21 tb=14
+a 256 hs=-21 tb=14
+b 256 hs=-14 tb=11
+ab 275 meet=1 pucker=1 lid=1 tb=12
+a 281 ht=18
+b 281 ht=-18
 ab 293 meet=0.45 pucker=0 open=0.9 hs=4 ht=0 hb=14 z=-7.0
 ab 302 open=0.4
 ab 313 open=0.9 tb=8
@@ -243,13 +247,17 @@ b 75 rh.waist=1 lh.hair=1
 a 75 lh.collar=1 lh.waist=0
 a 85 rh.hair=1
 a 110 lh.collar=0 lh.waist=1
-a 130 hs=12
-b 130 hs=23
-a 180 hs=22
-b 180 hs=13
+a 122 hs=14 ht=-18
+b 122 hs=22 ht=18
+ab 134 pucker=0.4 meet=0.7 ht=0 hs=2
+ab 146 pucker=1 meet=1 hs=-18 tb=14
+a 148 ht=18
+b 148 ht=-18
+a 190 hs=-22
+b 190 hs=-13
 ab 235 meet=1 pucker=1 lid=1
-a 237 ht=-18
-b 237 ht=18
+a 237 ht=18
+b 237 ht=-18
 ab 245 meet=0.3 pucker=0 open=0.9 ht=0 hs=2
 ab 255 lid=0.2 open=0.4
 a 263 gy=0 frown=0.6
