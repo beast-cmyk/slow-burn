@@ -30,10 +30,12 @@ public final class Pair {
         float meet = Math.max(c.at(0, Clip.MEET, t), c.at(1, Clip.MEET, t)) * much;
         if (meet > 0.001f) {
             float ca = 0, cb = 0, ta = 0, tb = 0;
+            // whoever's lips have parted is a little lower, and a little nearer, so that they close over the other's
+            float soft = this.stir * Mth.clamp((Math.min(pa.v[Pose.PUCKER], pb.v[Pose.PUCKER]) - 0.5f) * 2, 0, 1), wa = Live.parts(t, true) * soft, wb = Live.parts(t, false) * soft;
             for (int i = 0; i < 4; i++) {
                 Vector3f ma = mouth(a, pa, sa), mb = mouth(b, pb, sb);
                 // the shorter one goes up on tiptoe, and the taller one gives at the knees for whatever's left
-                float dy = (ma.y - mb.y) * meet;
+                float dy = (ma.y - mb.y + 0.17f * (wa - wb)) * meet;
                 if (dy < 0) {
                     float up = Math.min(-dy, 2.1f - ta);
                     ta += up;
@@ -47,8 +49,8 @@ public final class Pair {
                     pa.v[Pose.Y] -= (dy - up) / sa;
                     ca += (dy - up) / sa;
                 }
-                pa.v[Pose.Z] += (PRESS - ma.z) / sa * meet;
-                pb.v[Pose.Z] += (PRESS - mb.z) / sb * meet;
+                pa.v[Pose.Z] += (PRESS + 0.05f * wa - ma.z) / sa * meet;
+                pb.v[Pose.Z] += (PRESS + 0.05f * wb - mb.z) / sb * meet;
                 // sideways: what's right for one is left for the other
                 float dx = ma.x + mb.x;
                 pa.v[Pose.X] += dx / 2 / sa * meet;
@@ -106,7 +108,7 @@ public final class Pair {
                     pole.set(mine, -0.5f, -0.5f);
                 }
                 case "back" -> {
-                    p = you.point(you.chest, theirs * 1.4f, 0.8f, you.real ? -2.3f : -2.9f);
+                    p = you.point(you.chest, theirs * 1.4f, 0.8f, you.real ? -2.8f : -2.9f);
                     pole.set(mine, -0.35f, 0);
                 }
                 case "shoulder" -> {

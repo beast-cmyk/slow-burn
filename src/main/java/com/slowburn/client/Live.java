@@ -146,13 +146,18 @@ final class Live {
         };
     }
 
+    /** How far lips have parted, from 0 to 1. One closes over the other, softly, and lets go; and then it's the other's turn. */
+    static float parts(float t, boolean first) {
+        return 0.5f + 0.5f * Mth.sin(t * 0.125f + 1.2f * Mth.sin(t * 0.037f) + (first ? 0 : Mth.PI));
+    }
+
     /** Two mouths that have found each other: they press, soften, part a little and close again, and never both at once. */
     static void kiss(Pose q, float t, boolean first) {
         float much = Mth.clamp((q.v[Pose.PUCKER] - 0.35f) / 0.5f, 0, 1);
         if (much <= 0) {
             return;
         }
-        float p = t * 0.145f + 1.4f * Mth.sin(t * 0.037f) + (first ? 0 : 2.4f), w = 0.5f + 0.5f * Mth.sin(p), slow = 0.5f + 0.5f * Mth.sin(t * 0.061f + (first ? 1 : 0));
+        float p = t * 0.125f + 1.2f * Mth.sin(t * 0.037f) + (first ? 0 : Mth.PI), w = parts(t, first), slow = 0.5f + 0.5f * Mth.sin(t * 0.061f + (first ? 1 : 0));
         q.v[Pose.OPEN] += much * 0.44f * w * w * (0.45f + 0.55f * slow);
         q.v[Pose.PRESS] += much * 0.62f * (1 - w) * (1 - w);
         q.v[Pose.TUCK] += much * 0.45f * Math.max(0, Mth.sin(p + 1.9f)) * slow;

@@ -33,7 +33,7 @@ It needs only Forge. Put the jar in your `mods` folder.
 
 ## Through your own eyes
 
-Kisses, hugs, dances and dates are in first person: you see their face come closer until it touches yours, your own hands, and the dark for a moment when your eyes close. Move the mouse to look round a little. Press F5 to see it from outside instead; the mod remembers which you like.
+Kisses, hugs, dances and dates are in first person: you see their face come closer until it touches yours and there's only closed eyes and a cheek, your own hands, and the dark for a moment when your eyes close. Move the mouse to look round a little. Press F5 to see it from outside instead; the mod remembers which you like.
 
 ## The people
 
