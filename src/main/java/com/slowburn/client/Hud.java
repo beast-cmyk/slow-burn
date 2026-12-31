@@ -40,6 +40,15 @@ public final class Hud {
         }
     }
 
+    private static Component note;
+    private static int noteFor;
+
+    /** Something small in the corner, where the chat isn't. */
+    static void note(Component c) {
+        note = c;
+        noteFor = 100;
+    }
+
     private static int dark = -1;
     private static String said = "";
 
@@ -117,6 +126,9 @@ public final class Hud {
         if (shown > 0) {
             shown--;
         }
+        if (noteFor > 0) {
+            noteFor--;
+        }
         if (thinker != null) {
             thinkFor++;
         }
@@ -166,6 +178,10 @@ public final class Hud {
             int s = 18 + Math.round(b * 7);
             blit(g, w / 2 - s / 2, h / 14 + 20 - s / 2, s, 0, 1, 0.35f, 0.45f, 0.95f);
             centre(g, font, Component.translatable("slowburn.near"), w / 2, h / 14 + 36, 0xFFFFDDE4);
+            centre(g, font, Component.translatable("slowburn.near.back"), w / 2, h / 14 + 47, 0x90FFDDE4);
+        }
+        if (noteFor > 4 && note != null) {
+            g.drawString(font, note, w - 8 - font.width(note), h - h / 14 - 14, Math.min(255, noteFor * 12) << 24 | 0xFFDDE4, true);
         }
         int top = h / 14 + 4;
         if (thinker != null && !near && !dancing) {

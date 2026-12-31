@@ -34,8 +34,8 @@ public class Check {
     private record Step(String name, String who, String scene, int love, int time, boolean rain, Wear wear, int pick) {
     }
 
-    private static final Step[] STEPS = { new Step("kiss", "mira", "close.first", 300, 3000, false, null, 1), new Step("kiss2", "cass", "close", 700, 11800, false, Wear.RED, 1), new Step("dance", "juno", "date.dance", 700, 12200, false, Wear.TUX, 1),
-            new Step("stars", "isla", "date.stars", 700, 14000, false, null, 1), new Step("rain", "theo", "date.rain", 700, 5000, true, null, 1), new Step("propose", "raf", "propose", 800, 11000, false, null, 1) };
+    private static final Step[] STEPS = { new Step("kiss2", "cass", "close", 700, 11800, false, Wear.RED, 1), new Step("dance", "juno", "date.dance", 700, 12200, false, Wear.TUX, 1),
+            new Step("home", "dev", "date.dinner", 800, 11500, false, null, 1), new Step("rain", "theo", "date.rain", 700, 5000, true, null, 1), new Step("propose", "raf", "propose", 800, 11000, false, null, 1) };
 
     private int t, step = -1, since, shots, lines;
     private boolean asked, over;
@@ -53,7 +53,8 @@ public class Check {
                 LOG.info("SBCHECK the AI is asked, {} letters, model {}, key {}: {}", q.length(), o.get("model"), x.getRequestHeaders().getFirst("Authorization"), now.replace("\n", " / "));
                 int code = now.contains("too much") ? 429 : now.contains("wrong key") ? 401 : 200;
                 var m = new com.google.gson.JsonObject();
-                m.addProperty("content", "{\"act\":\"She wipes her hands on her apron.\",\"say\":\"Answer number " + n + ". Lemon, always lemon. What's yours?\",\"mood\":\"shy\",\"love\":6,\"heat\":7,\"remember\":\"the player asked about buns\",\"want\":\"" + (now.contains("hold me") ? "hug" : "nothing") + "\",\"answers\":[\"Lemon too, now.\",\"Whichever one you made.\",\"Why lemon?\"],\"young\":false,\"care\":false}");
+String does = now.contains("says to you: \"hold me") ? "hug" : now.contains("says to you: \"kiss me") ? "kiss" : "nothing";
+                m.addProperty("content", "{\"act\":\"She wipes her hands on her apron.\",\"say\":\"Answer number " + n + ". Lemon, always lemon. What's yours?\",\"mood\":\"shy\",\"love\":6,\"heat\":7,\"remember\":\"the player asked about buns\",\"do\":\"" + does + "\",\"pick\":1,\"young\":false,\"care\":false}");
                 var c = new com.google.gson.JsonObject();
                 c.add("message", m);
                 var l = new com.google.gson.JsonArray();
@@ -97,11 +98,11 @@ public class Check {
             });
         }
         switch (t) {
-            case 160 -> type(mc, "What's your favourite bun?");
-            case 190, 330, 470, 560, 760, 900, 1040 -> shot("ai");
-            case 320 -> s.execute(() -> Talk.pick(p, 3));
-            case 460 -> type(mc, "hold me");
-            case 680 -> type(mc, "i want too much");
+            case 150, 250, 400, 470, 540, 610, 700, 790, 900, 1000, 1050 -> shot("ai");
+            case 160 -> type(mc, "What do you want, then?");
+            case 420 -> type(mc, "hold me");
+            case 640 -> type(mc, "What's your favourite bun?");
+            case 740 -> type(mc, "i want too much");
             case 800 -> type(mc, "are you there");
             case 960 -> type(mc, "i have the wrong key");
             case 1060 -> {

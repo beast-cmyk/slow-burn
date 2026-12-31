@@ -38,7 +38,7 @@ public record AskMsg(int what, int value) {
             case NEXT -> Talk.hurry(p);
             case STEP -> Talk.step(p, this.value);
             case KISS -> Talk.kiss(p);
-            case LEAVE -> Talk.leave(p);
+            case LEAVE -> Talk.away(p);
             case DRESS -> Hearts.of(p).dress(p, Wear.at(this.value));
             case DIARY -> Hearts.of(p).diary(p);
             case VIEW -> com.slowburn.love.Duo.watches(p, this.value == 1);

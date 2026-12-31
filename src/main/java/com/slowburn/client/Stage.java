@@ -371,8 +371,8 @@ public final class Stage {
         float lid = q.v[Pose.LID], want = 0;
         closed = lid > 0.72f ? closed + 1 : 0;
         if (closed > 4) {
-            int n = closed % 96;
-            want = kiss ? closed < 24 || n > 78 ? 1 : 0.28f : n > 74 ? 0.9f : 0.2f;
+            int n = closed % 120;
+            want = kiss ? closed < 18 || n > 104 ? 1 : 0.28f : n > 100 ? 0.9f : 0.2f;
         } else if (lid > 0.28f && lid <= 0.72f) {
             want = 0.1f;
         }

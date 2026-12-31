@@ -81,20 +81,35 @@ public final class Duo {
         ServerLevel level = (ServerLevel) this.you.level();
         Vec3 d = this.you.position().subtract(this.them.position());
         float to = d.horizontalDistanceSqr() < 0.01 ? this.you.getYRot() + 180 : (float) (Mth.atan2(d.z, d.x) * Mth.RAD_TO_DEG) - 90;
+        // between the two of you, unless there's a table there
+        boolean outside = OUTSIDE.contains(this.you.getUUID());
         this.at = new Vec3(mid.x, floor(level, mid), mid.z);
-        if (!OUTSIDE.contains(this.you.getUUID())) {
-            this.yaw = to;
-            return;
-        }
+        this.yaw = to;
         double best = -1;
-        for (int i = 0; i < 12; i++) {
-            float turn = to + (i % 2 == 0 ? 1 : -1) * ((i + 1) / 2) * 30;
-            double room = room(level, turn) - ((i + 1) / 2) * 0.12;
-            if (room > best) {
-                best = room;
-                this.yaw = turn;
+        for (Vec3 m : new Vec3[] { mid, this.them.position(), this.you.position() }) {
+            Vec3 on = new Vec3(m.x, floor(level, m), m.z);
+            for (int i = 0; i < 12; i++) {
+                float turn = to + (i % 2 == 0 ? 1 : -1) * ((i + 1) / 2) * 30;
+                Vec3 f = ahead(turn).scale(0.42);
+                if (!free(level, on.add(f)) || !free(level, on.subtract(f))) {
+                    continue;
+                }
+                double room = outside ? room(level, on, turn) - ((i + 1) / 2) * 0.12 : 12 - i;
+                if (room > best) {
+                    best = room;
+                    this.at = on;
+                    this.yaw = turn;
+                }
+            }
+            if (best >= 0) {
+                return;
             }
         }
+    }
+
+    /** Whether somebody could stand there. */
+    private static boolean free(ServerLevel level, Vec3 v) {
+        return level.noCollision(null, new net.minecraft.world.phys.AABB(v.x - 0.27, v.y + 0.05, v.z - 0.27, v.x + 0.27, v.y + 1.75, v.z + 0.27));
     }
 
     private static double floor(ServerLevel level, Vec3 v) {
@@ -103,15 +118,15 @@ public final class Duo {
     }
 
     /** How far away a camera could stand on the side that their faces are turned to. */
-    private double room(ServerLevel level, float yaw) {
+    private static double room(ServerLevel level, Vec3 at, float yaw) {
         // past their heads on both sides, and lower down, where the furniture is
         Vec3 out = side(yaw).scale(3.6), along = ahead(yaw).scale(0.5);
         double least = 3.6, low = 0;
         for (int i = -1; i <= 1; i++) {
-            Vec3 from = this.at.add(along.x * i, 1.45, along.z * i);
+            Vec3 from = at.add(along.x * i, 1.45, along.z * i);
             least = Math.min(least, level.clip(new ClipContext(from, from.add(out), ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, null)).getLocation().distanceTo(from));
         }
-        Vec3 from = this.at.add(0, 0.8, 0);
+        Vec3 from = at.add(0, 0.8, 0);
         low = Math.min(3.6, level.clip(new ClipContext(from, from.add(out), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, null)).getLocation().distanceTo(from));
         return least + low * 0.4;
     }

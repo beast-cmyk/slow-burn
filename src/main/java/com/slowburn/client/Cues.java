@@ -20,6 +20,7 @@ public final class Cues {
             case "wear" -> You.wears(t.getInt("who"), Wear.at(t.getInt("wear")));
             case "ask" -> Hud.answers = t.getInt("n");
             case "asked" -> Hud.answers = 0;
+            case "turn" -> Keys.turn(t.getBoolean("pass"));
             case "near" -> Hud.near(t.getInt("heat"));
             case "beat" -> Hud.beat = 1;
             case "met" -> Hud.met();

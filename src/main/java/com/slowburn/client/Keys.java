@@ -44,7 +44,7 @@ public final class Keys {
                 Stage.flip();
                 ask(AskMsg.VIEW, Stage.inside ? 0 : 1);
                 view(true);
-                mc.gui.setOverlayMessage(Component.translatable(Stage.inside ? "slowburn.view.in" : "slowburn.view.out"), false);
+                Hud.note(Component.translatable(Stage.inside ? "slowburn.view.in" : "slowburn.view.out"));
             }
             // while there's something to answer, the number keys are for that
             if (Hud.answers > 0 && mc.screen == null) {
@@ -95,7 +95,7 @@ public final class Keys {
                 ask(AskMsg.NEXT, 0);
             }
         }
-        if (Stage.on() && !Hud.isNear() && k == GLFW.GLFW_KEY_BACKSPACE) {
+        if (Stage.on() && k == GLFW.GLFW_KEY_BACKSPACE) {
             ask(AskMsg.LEAVE, 0);
         }
     }
@@ -109,6 +109,20 @@ public final class Keys {
         }
     }
 
+    private static int turns;
+
+    /** It's your turn to say something, and you can start typing straight away. */
+    static void turn(boolean pass) {
+        Minecraft mc = Minecraft.getInstance();
+        Hud.answers = 0;
+        if (Ai.open && mc.screen == null) {
+            mc.setScreen(new net.minecraft.client.gui.screens.ChatScreen(""));
+        }
+        if (pass || turns++ < 4) {
+            Hud.note(Component.translatable(pass ? "slowburn.turn.pass" : "slowburn.turn", mc.options.keyChat.getTranslatedKeyMessage()));
+        }
+    }
+
     private static int told;
 
     /** Say, the first times, that it can be seen from outside as well. */
@@ -116,7 +130,7 @@ public final class Keys {
         Minecraft mc = Minecraft.getInstance();
         if (told < 2) {
             told++;
-            mc.gui.setOverlayMessage(Component.translatable("slowburn.view", mc.options.keyTogglePerspective.getTranslatedKeyMessage()), false);
+            Hud.note(Component.translatable("slowburn.view", mc.options.keyTogglePerspective.getTranslatedKeyMessage()));
         }
     }
 

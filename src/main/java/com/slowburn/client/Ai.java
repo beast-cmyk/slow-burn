@@ -48,6 +48,8 @@ public final class Ai {
 
     static String key = "", model = "", url = GROQ;
     static boolean on = true;
+    /** Whether the chat opens by itself when it's the player's turn. */
+    static boolean open = true;
     /** What happened the last time, for the settings. */
     static volatile String last = "";
     static volatile boolean fine;
@@ -75,6 +77,7 @@ public final class Ai {
                 key = p.getProperty("key", "").trim();
                 model = p.getProperty("model", "").trim();
                 url = p.getProperty("url", GROQ).trim();
+                open = !"false".equalsIgnoreCase(p.getProperty("open", "true").trim());
                 on = !"false".equalsIgnoreCase(p.getProperty("on", "true").trim());
             } catch (IOException | IllegalArgumentException e) {
                 SlowBurn.LOG.warn("Couldn't read slowburn-ai.txt");
@@ -87,7 +90,7 @@ public final class Ai {
 
     static void save() {
         String s = "# The AI that answers for the people of Lantern Bay. This file stays on your computer: don't share it, because the key is yours.\n# Get a free key at https://console.groq.com/keys\nkey=" + key
-                + "\n# Leave this empty to use the best one there is. For example: openai/gpt-oss-120b\nmodel=" + model + "\n# Any service that speaks the same language as OpenAI works here too\nurl=" + url + "\non=" + on + "\n";
+                + "\n# Leave this empty to use the best one there is. For example: openai/gpt-oss-120b\nmodel=" + model + "\n# Any service that speaks the same language as OpenAI works here too\nurl=" + url + "\non=" + on + "\n# Whether the chat opens by itself when it's your turn to say something\nopen=" + open + "\n";
         try {
             Files.writeString(file(), s, StandardCharsets.UTF_8);
         } catch (IOException e) {
@@ -151,7 +154,7 @@ public final class Ai {
     /** Say what's wrong, but not every time. */
     private static void trouble(String why) {
         long t = System.currentTimeMillis();
-        if (t - told > 90000) {
+        if (bad || t - told > 90000) {
             told = t;
             Minecraft.getInstance().gui.getChat().addMessage(Component.translatable("slowburn.trouble", why).withStyle(ChatFormatting.GRAY));
         }
