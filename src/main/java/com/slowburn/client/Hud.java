@@ -174,7 +174,15 @@ public final class Hud {
 
     private static final java.util.Set<String> GONE = java.util.Set.of("hotbar", "crosshair", "player_health", "armor_level", "food_level", "air_level", "experience_bar", "item_name", "jump_bar", "mount_health", "potion_icons");
 
-    static void draw(GuiGraphics g, Font font, int w, int h, float pt) {
+    /** What's between you and the world goes under the chat, so that there's something to read when your eyes are shut. */
+    @SubscribeEvent
+    public static void first(RenderGuiEvent.Pre e) {
+        if (Minecraft.getInstance().player != null) {
+            behind(e.getGuiGraphics(), e.getWindow().getGuiScaledWidth(), e.getWindow().getGuiScaledHeight(), e.getPartialTick());
+        }
+    }
+
+    static void behind(GuiGraphics g, int w, int h, float pt) {
         float b = Mth.lerp(pt, beatO, beat), k = Mth.lerp(pt, warmO, warm);
         float rose = near ? 0.25f + heat * 0.2f + Math.min(0.2f, nearFor / 900f) + b * 0.42f : b * 0.4f;
         rose = Math.max(rose, k * 0.75f);
@@ -191,6 +199,10 @@ public final class Hud {
             g.fill(0, 0, w, h / 14, 0xE8000000);
             g.fill(0, h - h / 14, w, h, 0xE8000000);
         }
+    }
+
+    static void draw(GuiGraphics g, Font font, int w, int h, float pt) {
+        float b = Mth.lerp(pt, beatO, beat);
         if (near) {
             int s = 18 + Math.round(b * 7);
             blit(g, w / 2 - s / 2, h / 14 + 20 - s / 2, s, 0, 1, 0.35f, 0.45f, 0.95f);
