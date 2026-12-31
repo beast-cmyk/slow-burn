@@ -50,6 +50,14 @@ public final class Events {
         }
     }
 
+    /** Nothing gets at anybody while they're being held. */
+    @SubscribeEvent
+    public static void struck(net.minecraftforge.event.entity.living.LivingAttackEvent e) {
+        if (e.getEntity() instanceof ServerPlayer p && Duo.busy(p) && !e.getSource().is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            e.setCanceled(true);
+        }
+    }
+
     @SubscribeEvent
     public static void stopped(ServerStoppedEvent e) {
         Talk.clear();

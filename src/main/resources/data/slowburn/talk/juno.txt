@@ -17,7 +17,7 @@ own scent = smoke and roses
 # on
 : Juno Bell. Eight o'clock, every night but Sunday. I'll sing you something. I'll let you guess which one it was.
 !act:sing
-== must.song love>=240 once first=8
+== must.song love>=130 once first=8
 !mood:shy
 * It's after closing. She's sitting on the edge of the stage with her shoes in her hand, and she hasn't winked at you once.
 : I can make eyes at two hundred people. It isn't real, it's just lights. You know that, don't you?
@@ -40,13 +40,13 @@ own scent = smoke and roses
 # tell
 : That it's only three minutes, and that then I can go and find somebody nice to look at. It's been easier lately.
 .
-== talk.city love>=100 once first=3
+== talk.city love>=50 once first=3
 : I was going to be famous. I had posters. I had a man who carried my bags.
 ? "What happened?" | trust+8 love+12 | what
 ? "I'd have liked to see the posters." | love+10 heat+5 mood:smirk | what
 # what
 : I looked down one night, and there were two thousand people out there, and nobody I'd want to have supper with. So I got on the first boat, and it stopped here.
-== talk.duet cool=5 love>=130
+== talk.duet cool=5 love>=65
 * She slides along the piano stool and pats the inch she's left.
 ~ It's a small stool. She takes your finger and puts it on a key, and then plays something round it.
 ? Keep pressing the one note. It's all you've got. | love+12 heat+6 mood:happy |
@@ -65,7 +65,7 @@ own scent = smoke and roses
 ? "That's a terrible line." | love+10 mood:happy |
 ? "Who told you?" | heat+12 love+8 mood:startled |
 : You're not supposed to answer it, honey. Nobody ever answers it.
-== flirt.ribbon cool=4 love>=180
+== flirt.ribbon cool=4 love>=72
 * She turns, lifts her hair off the back of her neck, and hands you the two ends of a necklace over her shoulder.
 : You've got steady hands. Haven't you?
 ~ You haven't. The clasp is the size of a grain of rice, and you can feel her breathing.
@@ -117,3 +117,13 @@ own letter.crush = Sweetheart,\n\nFront row, left-hand side, there's a chair nob
 own note.0 = Juno sings at the tavern and flirts with anything that has a pulse. She missed a note when you walked in.
 own note.1 = Juno saves you the good chair and calls you by your real name.
 own note.2 = Juno winks at everybody. She's stopped winking at you. You think that might be worse. Or better.
+own fl.compliment = Careful, sweetheart. I collect those, and I'm running out of places to put them.
+own fl.stare = See something you like? That's usually my line.
+own fl.whisper = Mm. Do that again and I'll forget my own name. Either of them.
+own fl.dare = I dare you to sing me one line. Any line. I'll keep it for ever.
+own fl.miss = I sang to the back wall last night. It wasn't you. It hasn't got your eyes.
+own fl.lean = You're not supposed to be able to do that to ME.
+own food = Oranges, in the dark, after a show. With my shoes off.
+own fear = An empty front row.
+own laugh = The drummer, when he thinks he's being subtle.
+own today = I was flat all through the second verse. I was looking at the door.

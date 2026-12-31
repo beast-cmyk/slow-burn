@@ -18,7 +18,7 @@ own scent = snow, and the inside of a shell
 : {you}. // * She says it carefully, as if it were made of glass. // You just gave it to me. You really ought to be careful who you give that to. I'll look after it.
 # on
 : I'm Wren. It's a small brown bird. I'm not. But I like how it's so loud for something that size.
-== must.light love>=230 once first=8
+== must.light love>=130 once first=8
 * The lamp in the lighthouse isn't lit. She is. Very faintly, at the edges, like a window with somebody at home behind it.
 !mood:shy
 : You ought to see. Before you decide on anything.
@@ -48,12 +48,12 @@ own scent = snow, and the inside of a shell
 # fav
 : "Stay." It's what you say to dogs. And to people, but then you say it much more quietly.
 .
-== talk.shop love>=80 once first=3
+== talk.shop love>=40 once first=3
 : I went to Mira's. I said "one bread, please". She asked me which one. There was more than ONE. I had to go out again and walk round the square.
 ? "I'll come with you, next time." | love+16 trust+6 mood:warm |
 ? "What did you choose?" | love+12 mood:happy |
 : It's the choosing that's so hard. When you're a light you only ever do the one thing.
-== talk.sleep cool=5 love>=120
+== talk.sleep cool=5 love>=60
 : What's it like? Sleeping. You all go away for hours, and you leave your faces out where anybody could see.
 ? "You have to trust whoever's there." | trust+10 love+14 mood:shy |
 ? "Try it. Close your eyes." | heat+8 love+12 mood:sleepy |
@@ -65,14 +65,14 @@ own scent = snow, and the inside of a shell
 ? "It means I'm happy." | love+14 heat+6 mood:shy |
 ? "It's catching. Look at your hands." They're glowing. | heat+16 love+12 mood:flustered |
 * She hides them behind her back. It shines through a little at the edges.
-== flirt.touch cool=3 love>=80
+== flirt.touch cool=3 love>=32
 : May I? I've been wondering about that.
 ~ One cool finger, down the side of your face, from the temple to the corner of your mouth. She does it as if she were reading.
 ? Hold very still. | heat+20 love+8 mood:shy |
 ? "My turn." | heat+20 love+10 mood:startled |
 ? "What does it say?" | heat+14 love+14 mood:dreamy |
 : It says so much. You all walk about with it just written there.
-== flirt.name cool=4 love>=140
+== flirt.name cool=4 love>=56
 : I've noticed that everybody has a word that they say differently from all their other words. Mira's is "hot". Theo's is "Sam".
 ? "What's mine?" | heat+16 love+12 mood:shy | mine
 ? "What's yours?" | heat+20 love+14 mood:flustered | yours
@@ -146,3 +146,13 @@ own pass.crush = * Every lantern on the street gets a little brighter as you go 
 own pass.love = Four times! // * Wren waves with both arms. // I was just telling the sea about you.
 own note.0 = There's somebody at the lighthouse called Wren. She doesn't get wet. You've decided not to ask yet.
 own note.3 = The lamp turns when you walk past. There's nobody up there. Wren says that it's a coincidence, and glows.
+own fl.compliment = I'm going to keep that. I'm going to keep it next to 'ajar'.
+own fl.stare = You're doing the eyes. I like the eyes. I've been practising it on a gull.
+own fl.whisper = It's gone all quick. In here. Is it supposed to be quick?
+own fl.dare = I dare you to tell me something that nobody's ever told the sea.
+own fl.miss = I looked for you with the big lamp. I'm sorry about the ships.
+own fl.lean = You're very near, and I can hear that you've got one as well. Yours is loud!
+own food = Hot. That's my favourite. Whatever's hot.
+own fear = The dark. I never used to be able to see it.
+own laugh = Ducks. They KNOW.
+own today = I bought one bun, and I said 'good morning', and it WAS.

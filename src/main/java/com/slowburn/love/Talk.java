@@ -63,6 +63,7 @@ public final class Talk {
         this.who = them.who();
         this.bond = Hearts.of(you).with(this.who);
         this.from = you.position();
+        show();
     }
 
     public static Talk of(ServerPlayer p) {
@@ -103,7 +104,7 @@ public final class Talk {
         if (fresh) {
             // what was a fire yesterday is warm today
             if (b.talkDay >= 0) {
-                b.heat(-Math.min(b.heat, 12 * (today - b.talkDay)));
+                b.heat(-Math.min(b.heat, 6 * (today - b.talkDay)));
             }
             b.talks = 0;
         }
@@ -162,6 +163,36 @@ public final class Talk {
         }
         return good.isEmpty() ? null : good.get(this.you.getRandom().nextInt(good.size()));
     }
+
+    /** What was said longest ago, or least often, when there's nothing new: nobody ever runs out of things to say. */
+    private Script.Scene again(String pool) {
+        List<Script.Scene> good = new ArrayList<>();
+        int least = Integer.MAX_VALUE;
+        for (Script.Scene s : Script.all()) {
+            if (s.who != null && s.who != this.who || !s.pool().equals(pool) || s.is("once")) {
+                continue;
+            }
+            boolean fits = true;
+            for (String w : s.when) {
+                fits &= w.startsWith("cool=") || w.startsWith("first=") || is(w);
+            }
+            if (!fits) {
+                continue;
+            }
+            int n = this.often.getOrDefault(s.id, 0);
+            if (n < least) {
+                least = n;
+                good.clear();
+            }
+            if (n == least) {
+                good.add(s);
+            }
+        }
+        return good.isEmpty() ? null : good.get(this.you.getRandom().nextInt(good.size()));
+    }
+
+    /** How many times each scene has come up since they started talking. */
+    private final Map<String, Integer> often = new HashMap<>();
 
     private boolean fits(Script.Scene s, int today) {
         Integer last = this.bond.said.get(s.id);
@@ -255,6 +286,7 @@ public final class Talk {
         this.line = 0;
         this.wait = 6;
         this.bond.said.put(s.id, day(this.you));
+        this.often.merge(s.id, 1, Integer::sum);
     }
 
     /** Go on from a place in the scene, if it has one of that name. */
@@ -289,6 +321,7 @@ public final class Talk {
             finish();
             return;
         }
+        show();
         boolean together = Duo.of(this.you) != null;
         if (!together && this.you.distanceToSqr(this.them) > 90) {
             if (this.scene != null || !this.open.isEmpty()) {
@@ -362,6 +395,9 @@ public final class Talk {
                 this.wait = 16;
                 if (!l.does().isEmpty()) {
                     does(l.does());
+                    if (this.scene != null && this.scene.pool().equals("flirt") && !l.does().contains("mood:")) {
+                        this.them.feel(this.bond.heat >= 40 ? Mood.FLUSTERED : Mood.SHY);
+                    }
                 }
                 if (!l.to().isEmpty() && !jump(l.to())) {
                     this.line = this.scene == null ? 0 : this.scene.lines.size();
@@ -545,7 +581,37 @@ public final class Talk {
             }
         }
         doing();
+        show();
     }
+
+    private int shownLove = -1, shownHeat = -1;
+
+    /** How things stand, in small hearts over the hotbar, whenever it's changed. */
+    private void show() {
+        Bond b = this.bond;
+        if (b.love == this.shownLove && b.heat == this.shownHeat) {
+            return;
+        }
+        boolean first = this.shownLove < 0;
+        this.shownLove = b.love;
+        this.shownHeat = b.heat;
+        if (first) {
+            return;
+        }
+        int full = 0;
+        for (int at : HEARTS) {
+            full += b.love >= at ? 1 : 0;
+        }
+        String how = b.heat >= 75 ? "{their} heart is racing" : b.heat >= 55 ? "{they} can't look away" : b.heat >= 35 ? "{they}'s blushing" : b.heat >= 15 ? "{they}'s smiling at you" : "";
+        MutableComponent c = Component.literal(this.who.first() + "  ").withStyle(style(this.who.colour, false)).append(Component.literal("\u2665".repeat(full)).withStyle(style(0xFF4A6E, false))).append(Component.literal("\u2665".repeat(HEARTS.length - full)).withStyle(style(0x5A4A52, false)));
+        if (!how.isEmpty()) {
+            c.append(Component.literal("   " + fill(how)).withStyle(style(FEEL, true)));
+        }
+        this.you.displayClientMessage(c, true);
+    }
+
+    /** How much love each of the hearts stands for. */
+    public static final int[] HEARTS = { 60, 180, 320, 480, 700 };
 
     /** What's still to happen, up to the next thing that takes a while. */
     private void doing() {
@@ -554,9 +620,11 @@ public final class Talk {
             int i = Math.max(w.indexOf('+'), w.indexOf('-'));
             if (i > 0 && w.indexOf(':') < 0) {
                 int by = Integer.parseInt(w.substring(i + 1)) * (w.charAt(i) == '-' ? -1 : 1);
+                // flirting goes straight to people's heads
+                boolean flirt = by > 0 && this.scene != null && this.scene.pool().equals("flirt");
                 switch (w.substring(0, i)) {
-                    case "love" -> love(by);
-                    case "heat" -> this.bond.heat(by);
+                    case "love" -> love(flirt ? by * 5 / 2 : by);
+                    case "heat" -> this.bond.heat(flirt ? by * 3 / 2 : by);
                     case "trust" -> this.bond.trust = Mth.clamp(this.bond.trust + by, -100, 100);
                     case "hurt" -> this.bond.hurt = Mth.clamp(this.bond.hurt + by, 0, 100);
                     default -> com.slowburn.SlowBurn.LOG.error("There's no such feeling as {}", w);
@@ -741,7 +809,10 @@ public final class Talk {
         if (b.hurt >= 50 || needs != null && !b.flags.contains(needs)) {
             return false;
         }
-        return b.together() || b.kisses > 0 && b.state != Bond.State.EX || b.love >= 260 && b.heat >= 35 || b.love >= 200 && b.heat >= 70 || b.state == Bond.State.EX && b.love >= 380 && b.heat >= 60;
+        if (b.state == Bond.State.EX) {
+            return b.love >= 250 && b.heat >= 40;
+        }
+        return b.together() || b.kisses > 0 || b.love >= 110 && b.heat >= 25 || b.heat >= 65;
     }
 
     private void hold() {
@@ -858,10 +929,10 @@ public final class Talk {
         if (b.kisses == 0) {
             return "first";
         }
-        if (b.love >= 700 && b.together() && b.heat >= 45) {
+        if (b.love >= 500 && b.together() && b.heat >= 35) {
             return "deep";
         }
-        return b.love >= 480 || b.heat >= 60 ? "first" : "peck";
+        return b.love >= 300 || b.heat >= 50 ? "first" : "peck";
     }
 
     static int length(String kind) {
@@ -1031,23 +1102,30 @@ public final class Talk {
     private void menu() {
         this.scene = null;
         this.after = null;
+        // something they've been wanting to say, now that you know each other well enough
+        Script.Scene must = find("must");
+        if (must != null && must.number("first", 0) >= 8) {
+            this.after = this::menu;
+            go(must);
+            return;
+        }
         List<Choice> l = new ArrayList<>();
         Bond b = this.bond;
         ItemStack held = this.you.getMainHandItem();
         l.add(new Choice("Talk for a while.", () -> chat("talk")));
         if (b.state != Bond.State.EX) {
-            l.add(new Choice(b.love < 60 ? "Try your luck. (flirt)" : "Flirt.", () -> chat("flirt")));
+            l.add(new Choice("Flirt.", () -> chat("flirt")));
         }
         if (!held.isEmpty() && Gifts.good(held)) {
             l.add(new Choice("Give {them} " + Gifts.called(held) + ".", () -> Gifts.give(this, held)));
         }
-        if (b.love >= 120 && b.state != Bond.State.EX) {
+        if ((b.love >= 45 || b.heat >= 25) && b.state != Bond.State.EX) {
             l.add(new Choice(b.together() ? "\"Come out with me.\"" : "Ask {them} out.", this::out));
         }
-        if (b.together() || b.love >= 170 && b.heat >= 25) {
+        if (b.together() || b.kisses > 0 || b.love >= 90 || b.heat >= 30) {
             l.add(new Choice("Step closer.", () -> close("")));
         }
-        if (b.love >= 300 || b.state == Bond.State.EX || b.hurt >= 30) {
+        if (b.love >= 180 || b.kisses > 0 || b.state == Bond.State.EX || b.hurt >= 30) {
             l.add(new Choice("Say something serious.", this::serious));
         }
         if (l.size() < 8 && b.state == Bond.State.MARRIED) {
@@ -1072,7 +1150,10 @@ public final class Talk {
 
     /** One of the scenes of this kind, unless they've had enough for today. */
     private void chat(String pool) {
-        Script.Scene s = this.bond.talks >= 6 ? null : find(pool);
+        Script.Scene s = find(pool);
+        if (s == null) {
+            s = again(pool);
+        }
         this.bond.talks++;
         if (s == null) {
             speak("@tired");
@@ -1094,12 +1175,6 @@ public final class Talk {
 
     /** Somewhere to go together, whatever the hour and the weather allow. */
     private void out() {
-        if (this.bond.dateDay == day(this.you) && !this.bond.together()) {
-            speak("@enough");
-            this.after = this::menu;
-            over();
-            return;
-        }
         List<Choice> l = new ArrayList<>();
         for (Script.Scene s : Script.all()) {
             if (s.pool().equals("date") && s.who == null && fits(s, day(this.you)) && l.size() < 7) {
@@ -1139,7 +1214,7 @@ public final class Talk {
         if (b.state == Bond.State.ENGAGED) {
             l.add(new Choice("\"Marry me. Now, with everybody there.\"", () -> one("wedding")));
         }
-        if (b.love >= 300 && !b.flags.contains("said.love") && b.kisses > 0) {
+        if (b.love >= 220 && !b.flags.contains("said.love") && b.kisses > 0) {
             l.add(new Choice("\"I love you.\"", () -> one("iloveyou")));
         }
         if (b.together()) {

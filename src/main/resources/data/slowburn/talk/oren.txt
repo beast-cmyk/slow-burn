@@ -18,7 +18,7 @@ own scent = old paper and cinnamon
 # on
 : Oren. Finch. Oren Finch. I sell books. I also write letters, for people who can't find the words. Love letters, mostly. Threepence.
 !act:read
-== must.letter love>=230 once first=8
+== must.letter love>=130 once first=8
 !mood:flustered
 * You take a book down from the shelf, and an envelope falls out. It's got your name on it. Oren makes a noise like a kettle.
 : That's not... that's a different {you}! That's a very common... please don't read it. Read it. No. Give it here. Oh, God.
@@ -48,7 +48,7 @@ own scent = old paper and cinnamon
 # monster
 : I know. I know! I'm a monster. I've never told anybody. I feel so much better.
 .
-== talk.words love>=80 once first=3
+== talk.words love>=40 once first=3
 : Do you know what's the worst of it? I've married off half this town. Threepence at a time. I was at a christening on Sunday, and they thanked me in the speech.
 ? "Who writes to you?" | trust+10 love+16 mood:sad | who
 ? "How would you start one to me?" | heat+18 love+12 mood:flustered | me
@@ -59,7 +59,7 @@ own scent = old paper and cinnamon
 # me
 : "Dear {you}," I'd put. And then I'd have to go and lie down.
 .
-== talk.shelf cool=4 love>=110
+== talk.shelf cool=4 love>=55
 * You're helping him to shelve. That's to say, you hand him books, and he reads them.
 ~ Your fingers touch on a spine. It's happened six times. You're starting to think that neither of you is very bad at this.
 ? "That's seven." | heat+18 love+10 mood:flustered |
@@ -76,13 +76,13 @@ own scent = old paper and cinnamon
 # else
 : You're like... the last hundred pages. When it's one in the morning, and you know that you ought to stop, and you'd sooner die.
 .
-== flirt.ladder cool=4 love>=120
+== flirt.ladder cool=4 love>=48
 * He's at the top of the ladder. The ladder's got wheels. You're holding it.
 ? Give it the smallest push. | heat+14 love+8 mood:startled |
 ? "I can see right up to H from here." | heat+8 love+8 mood:happy |
 ? Hold it very steady, and hold his ankle too. To be safe. | heat+18 love+10 mood:flustered |
 * He comes down much faster than he meant to. You're underneath. There's a good deal of poetry on the floor, and you're both sitting in it.
-== flirt.ink cool=4 love>=170
+== flirt.ink cool=4 love>=68
 * There's ink on his cheek. There's always ink on his cheek. You've licked your thumb before you've thought about it.
 ? Rub it off. | heat+20 love+8 mood:flustered |
 ? "I've got ink on me too. Just here." You haven't. | heat+22 love+6 mood:startled |
@@ -147,3 +147,13 @@ own pass = Good book? // * Oren walks past, reading, and says good morning to a 
 own pass.crush = * Oren's holding his book upside down. // Oh! I was just thinking about y... yaks. // * Oren sees you, drops eleven books, and bows.
 own note.0 = Oren sells books, falls off things, and writes other people's love letters for threepence.
 own note.2 = Oren stopped in the middle of a sentence today. It was yours, and you were only asking for string.
+own fl.compliment = Oh, that's GOOD. Can I use that? No. No, I'll keep it. That one's mine.
+own fl.stare = I've got it upside down, haven't I? The book. My life. All of it.
+own fl.whisper = I've written that scene. She says something witty. I can't remember one word of it.
+own fl.dare = I dare you to open any book in here, and read me the first line that you see.
+own fl.miss = I re-read the last thing that you said to me. I'd written it down. That's normal. Tell me that it's normal.
+own fl.lean = This is where I'd normally put a row of dots.
+own food = Biscuits, over a book that I'll have to pay for.
+own fear = The last page. I always leave a page. I've got two hundred books that I've never finished.
+own laugh = Footnotes. A really spiteful footnote.
+own today = Somebody came in and asked for 'the blue one'. We were at it for two hours. It was green.

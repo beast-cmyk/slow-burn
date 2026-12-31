@@ -29,7 +29,7 @@ final class FolkRenderer extends EntityRenderer<Person> {
 
     @Override
     public void render(Person p, float yaw, float pt, PoseStack s, MultiBufferSource to, int light) {
-        if (Stage.has(p.getId())) {
+        if (Stage.has(p.getId()) || Stage.between(p.position())) {
             return;
         }
         Who w = p.who();

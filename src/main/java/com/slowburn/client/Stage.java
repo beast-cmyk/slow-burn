@@ -72,6 +72,17 @@ public final class Stage {
         return false;
     }
 
+    /** Whether somebody's standing where the camera looks through. */
+    static boolean between(Vec3 p) {
+        Scene s = eye == null ? null : mine();
+        if (s == null) {
+            return false;
+        }
+        double ax = eye.getX(), az = eye.getZ(), dx = s.at.x - ax, dz = s.at.z - az, l = dx * dx + dz * dz;
+        double t = l < 0.01 ? 0 : Mth.clamp(((p.x - ax) * dx + (p.z - az) * dz) / l, 0, 0.85), qx = ax + dx * t - p.x, qz = az + dz * t - p.z;
+        return qx * qx + qz * qz < 1.3 * 1.3;
+    }
+
     static Scene mine() {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player != null) {

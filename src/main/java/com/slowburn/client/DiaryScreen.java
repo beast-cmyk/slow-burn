@@ -124,7 +124,7 @@ public class DiaryScreen extends Screen {
             return;
         }
         for (int i = 0; i < 5; i++) {
-            boolean full = love >= 100 + i * 200 || love >= 90 && i == 0;
+            boolean full = love >= com.slowburn.love.Talk.HEARTS[i];
             Hud.blit(g, mid - 25 + i * 10, y, 9, full ? 0 : 7, full ? 0.86f : 0.7f, full ? 0.22f : 0.55f, full ? 0.36f : 0.56f, 1);
         }
         if (state >= Bond.State.ENGAGED.ordinal()) {
@@ -217,6 +217,8 @@ public class DiaryScreen extends Screen {
         g.pose().scale(k, -k, k);
         g.pose().mulPose(com.mojang.math.Axis.XP.rotationDegrees(6));
         g.pose().mulPose(com.mojang.math.Axis.YP.rotationDegrees(-16));
+        // the light in menus comes from the other side
+        g.pose().last().normal().scaleLocal(1, 1, -1);
         com.mojang.blaze3d.platform.Lighting.setupForEntityInInventory();
     }
 

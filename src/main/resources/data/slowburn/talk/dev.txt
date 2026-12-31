@@ -19,7 +19,7 @@ own scent = hot iron and sandalwood
 : I'm Dev. I do hinges. And... other things. I do other things but nobody... it's mostly hinges.
 ~ On the shelf behind him, between the horseshoes, there's a tiny silver fox. It's the loveliest thing you've ever seen. He's seen you looking, and he's gone the colour of the forge.
 !act:hammer
-== must.box love>=230 once first=8
+== must.box love>=130 once first=8
 !mood:shy
 * He's got something behind his back. He's had it there for about five minutes.
 : I made. It's not. You don't have to... it's only small.
@@ -48,7 +48,7 @@ own scent = hot iron and sandalwood
 # care
 : I broke a door, when I was twelve. I was only knocking. You learn to... you go gently, after that.
 .
-== talk.nephew love>=80 once first=3
+== talk.nephew love>=40 once first=3
 : My nephew says that I should talk more. He's six. He's written me a list.
 ? "What's on it?" | love+15 mood:happy | list
 ? "I like how you talk." | love+18 heat+8 mood:flustered | like
@@ -59,7 +59,7 @@ own scent = hot iron and sandalwood
 * The hammer comes down on the bench, nowhere near the iron.
 : Do you? Well. That's. I've got LOADS more.
 .
-== talk.fire cool=5 love>=130
+== talk.fire cool=5 love>=65
 : Watch the colour. Red's too soon. Yellow's too soft. There's a moment, just between... there. Now.
 ~ The glow's on his face and his bare arms. You were supposed to be watching the iron.
 ? "I saw it." You didn't. | heat+16 love+6 mood:shy |
@@ -72,14 +72,14 @@ own scent = hot iron and sandalwood
 ? "Would you lift me on to that wall?" | heat+20 love+8 mood:startled |
 * He does something to a horseshoe that horseshoes aren't meant to do.
 : Oh, that's... I'll. I'll straighten that.
-== flirt.scarf cool=4 love>=110
+== flirt.scarf cool=4 love>=44
 * He's knitted you a scarf. HE has. It's four yards long.
 : I didn't know when to stop.
 ? Wind it round both your necks. | heat+20 love+12 mood:flustered |
 ? Put it on. All of it. "It's perfect." | love+20 heat+6 mood:happy |
 ? "Is this what you were hiding on Thursday?" | love+12 heat+8 mood:shy |
 ~ There's a small heart in the corner, in a red that nearly doesn't show. You decide not to say you've found it.
-== flirt.measure cool=5 love>=180
+== flirt.measure cool=5 love>=72
 * He needs to measure your finger. For a hinge. That's what he said.
 ~ A piece of string. He's holding his breath. His thumbs are as wide as two of your fingers and he hasn't once touched you by accident.
 ? "What sort of hinge?" | heat+16 love+10 mood:flustered |
@@ -143,3 +143,13 @@ own pass = Hello! Sorry! // * Dev ducks under a lamp that's a good foot higher t
 own pass.crush = * Dev waves. He's got a horseshoe in that hand, and it goes through a window. // You look. That's. You do look. // I made you some. I'll tell you later!
 own note.0 = Dev is the blacksmith. He's enormous, and he apologised to the door on his way through it.
 own note.2 = Dev's nephew has asked you, formally, what your intentions are.
+own fl.compliment = * Dev walks backwards into the anvil. // Thank you. Ow. Thank you.
+own fl.stare = Have I got something on my... is it all over me? It's usually all over me.
+own fl.whisper = I. You. That's. Can I sit down?
+own fl.dare = I dare you to... oh, I'm no good at these. I dare you to have a nice day.
+own fl.miss = I made you a spoon. I didn't know what else to do. You weren't here, and I had the metal.
+own fl.lean = You've got such a small hand, and I still can't move.
+own food = My nephew's jam sandwiches. He puts the jam on the outside.
+own fear = Breaking something that can't be mended.
+own laugh = My nephew does an impression of me. It's just him walking into a door.
+own today = I fixed the church bell. It says 'dong' now. It used to say 'dunk'.

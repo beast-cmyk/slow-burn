@@ -130,24 +130,25 @@ public final class Hud {
         }
         if (near) {
             int s = 18 + Math.round(b * 7);
-            blit(g, w / 2 - s / 2, h - 66 - s / 2, s, 0, 1, 0.35f, 0.45f, 0.95f);
-            centre(g, font, Component.translatable("slowburn.near"), w / 2, h - 52, 0xFFFFDDE4);
+            blit(g, w / 2 - s / 2, h / 14 + 20 - s / 2, s, 0, 1, 0.35f, 0.45f, 0.95f);
+            centre(g, font, Component.translatable("slowburn.near"), w / 2, h / 14 + 36, 0xFFFFDDE4);
         }
+        int top = h / 14 + 4;
         if (dancing) {
             for (int i = 0; i < stepOf; i++) {
-                g.fill(w / 2 - stepOf * 5 + i * 10, h - 50, w / 2 - stepOf * 5 + i * 10 + 7, h - 48, i < steps - 1 ? 0xFFFFD28A : i == steps - 1 ? 0xFFFFFFFF : 0x60FFFFFF);
+                g.fill(w / 2 - stepOf * 5 + i * 10, top + 38, w / 2 - stepOf * 5 + i * 10 + 7, top + 40, i < steps - 1 ? 0xFFFFD28A : i == steps - 1 ? 0xFFFFFFFF : 0x60FFFFFF);
             }
             float t = whole == 0 ? 0 : left / (float) whole;
             if (left > 0) {
                 int s = 26;
-                blit(g, w / 2 - s / 2, h - 82, s, 1 + dir, 1, 0.92f, 0.8f, 1);
-                g.fill(w / 2 - 20, h - 54, w / 2 - 20 + Math.round(40 * t), h - 53, 0xFFFF9DB6);
+                blit(g, w / 2 - s / 2, top + 4, s, 1 + dir, 1, 0.92f, 0.8f, 1);
+                g.fill(w / 2 - 20, top + 33, w / 2 - 20 + Math.round(40 * t), top + 35, 0xFFFF9DB6);
             }
             if (good > 0) {
-                blit(g, w / 2 - 14, h - 84 - Math.round((1 - good) * 10), 28, 0, 1, 0.5f, 0.6f, good);
+                blit(g, w / 2 - 14, top + 3 - Math.round((1 - good) * 4), 28, 0, 1, 0.5f, 0.6f, good);
             }
             if (bad > 0) {
-                centre(g, font, Component.translatable("slowburn.oops"), w / 2, h - 74, (int) (bad * 255) << 24 | 0xB8B0C0);
+                centre(g, font, Component.translatable("slowburn.oops"), w / 2, top + 14, (int) (bad * 255) << 24 | 0xB8B0C0);
             }
         }
         if (dark >= 0) {

@@ -68,14 +68,14 @@
 * {who} thinks about it for longer than it deserves.
 : Ask me again in a year.
 .
-== talk.dream cool=6 love>=100
+== talk.dream cool=6 love>=40
 * You sit on the nearest wall for a while and watch people go by.
 : @dream
 ? "Tell me the rest." | love+8 trust+4 mood:warm |
 ? "Was I in it?" | heat+10 love+4 mood:flustered |
 ? "I never remember mine." | love+5 |
 : @dream.2
-== talk.hands cool=8 love>=220
+== talk.hands cool=8 love>=80
 * You're both leaning on the same rail. {Their} little finger is next to yours.
 ~ Next to it, and then against it.
 !heat+8
@@ -94,13 +94,13 @@
 ? "Do you always stand like that, or is it for me?" | heat+7 love+2 mood:smirk |
 ? "Say something so I'll stop staring." | heat+9 love+4 mood:flustered |
 : @flirt.look
-== flirt.name cool=5 love>=80
+== flirt.name cool=5 love>=30
 : @name
 ? Say {their} name again, slower. | heat+12 love+4 mood:flustered |
 ? "I could get used to saying it." | heat+8 love+6 mood:shy |
 ? "I'll think of a better one." | heat+4 love+2 mood:smirk |
 ~ You didn't know a name could do that to a person's breathing.
-== flirt.close cool=4 love>=180
+== flirt.close cool=4 love>=60
 * You both reach for the same door, and then neither of you opens it.
 ~ {They} smells of {scent}. You are near enough to know that now.
 !heat+8 mood:shy
@@ -108,7 +108,7 @@
 ? Don't move. | heat+14 love+6 mood:flustered |
 ? "Funny. I was going to say the same thing." | heat+7 love+5 mood:warm |
 : @flirt.close
-== flirt.collar cool=6 love>=260 heat>=20
+== flirt.collar cool=6 love>=80 heat>=20
 * Your collar is crooked. {who} sees it. {who} tries, visibly, to leave it alone.
 !clip:brush wait:36
 ~ Fingers at your neck, putting it straight. It takes much longer than it needs to.
@@ -123,6 +123,100 @@
 ? "You've had me since the first day." | heat+8 love+10 mood:love |
 ? "Say it again. I wasn't listening. I was looking." | heat+12 love+8 mood:flustered |
 ~ It still works on you. You're beginning to think it always will.
+
+== flirt.compliment cool=1
+? "Nobody ought to be allowed to look like that before breakfast." | heat+10 love+6 mood:flustered |
+? "I like your laugh. I'd do a lot to hear it again." | heat+8 love+9 mood:shy |
+? "I've been trying to think of something clever to say. You keep getting in the way." | heat+11 love+6 mood:flustered |
+: @fl.compliment
+== flirt.stare cool=1
+: @fl.stare
+? "First one to look away loses." | heat+12 love+5 mood:smirk | game
+? "I was looking at your mouth. Sorry. I'm not sorry." | heat+15 love+5 mood:startled | mouth
+? "I'm learning you by heart." | heat+10 love+9 mood:shy | mouth
+# game
+* Five seconds. Ten. Neither of you blinks.
+~ You've both stopped smiling. You couldn't say who's winning.
+!heat+6 mood:flustered
+* {who} looks away first, and then straight back again.
+.
+# mouth
+* {They} forgets what {they} was holding, and puts it down on nothing.
+== flirt.whisper cool=2 love>=15
+* You lean in as if you'd got a secret.
+~ {scent}. That's what the side of {their} neck smells of.
+? "I haven't got one. I only wanted to be over here." | heat+15 love+7 mood:flustered |
+? "You're blushing." | heat+13 love+5 mood:shy |
+? "Meet me later. I don't care where." | heat+14 love+8 mood:startled |
+: @fl.whisper
+== flirt.dare cool=2
+: @fl.dare
+? Do it. | heat+13 love+9 mood:happy |
+? "You first." | heat+12 love+7 mood:smirk |
+? "What do I get if I do?" | heat+15 love+6 mood:flustered |
+* {who} is trying very hard not to smile. It isn't working at all.
+== flirt.hand cool=2 love>=25
+? Hold out your hand, palm up, and wait. | heat+13 love+8 | wait
+? "Let me see your hand. I can tell fortunes." | heat+12 love+8 mood:warm | fortune
+? Bow, and kiss the back of {their} hand. | heat+8 love+6 clip:kiss.hand wait:70 stop mood:flustered | end
+# fortune
+* You run one finger slowly down the longest line on {their} palm. You haven't got the faintest idea what it means.
+: What does it say?
+~ That your heart's going like a drum. But that's yours, and not {theirs}.
+!heat+8 mood:shy
+.
+# wait
+* {They} looks at it. {They} looks at you. And then, as if it weighed a great deal, {they} puts {their} hand in yours.
+!clip:hands wait:60 stop heat+8 mood:shy
+~ Neither of you lets go first.
+# end
+== flirt.miss cool=2 love>=30
+? "I thought about you all night." | heat+13 love+8 mood:flustered |
+? "I walked past here four times today. You only saw one of them." | heat+10 love+10 mood:shy |
+? "It's quiet when you're not there. I don't like it." | heat+8 love+12 mood:warm |
+: @fl.miss
+== flirt.lean cool=2 love>=20
+* {who} is leaning on the wall. You lean on it too, one hand beside {their} shoulder.
+~ {They} could move. {They} doesn't move.
+? "Am I in your way?" | heat+16 love+5 mood:flustered |
+? "You've got the loveliest eyes in this town. I've checked." | heat+13 love+8 mood:shy |
+? Say nothing. Let {them} look. | heat+18 love+4 mood:startled |
+: @fl.lean
+
+== talk.food cool=2
+: @food
+? "I'll cook it for you some time." | love+9 heat+4 mood:warm |
+? "That's terrible. I love it." | love+9 mood:happy |
+? "Save me some." | love+7 heat+3 |
+== talk.fear cool=3 love>=20
+? "What are you afraid of?" | love+8 trust+5 | fear
+? "What makes you laugh?" | love+9 | laugh
+# fear
+: @fear
+!love+4 mood:shy
+.
+# laugh
+: @laugh
+!love+4 mood:happy
+== talk.lies cool=3
+: Two truths and one lie. Go on. I'm good at this.
+? "I've swum with a dolphin, I hate cake, and I like you." | heat+8 love+8 mood:startled | cake
+? "I can juggle, I've been struck by lightning, and I don't care what you think of me." | heat+7 love+9 mood:smirk | care
+# cake
+* {who} narrows {their} eyes.
+: The cake. Nobody hates cake. So then the other one's... oh.
+!heat+6 mood:flustered
+.
+# care
+: The last one. That's the lie.
+* {They} says it quite quietly. {They}'s right.
+!heat+6 mood:shy
+== talk.today cool=1
+* You ask how the day's been. Most people would say "fine".
+: @today
+? Listen to all of it. | love+10 trust+3 mood:warm |
+? "You work too hard." | love+8 heat+3 mood:warm |
+? "It's better now, though." | love+7 heat+7 mood:shy |
 
 == close.first
 * You take one step. {who} doesn't take one back.
@@ -256,8 +350,8 @@
 ? "I want every ordinary day there is, and I want them with you." | love+20 wait:30 | asked
 # asked
 !wait:20
-? [love<700] Wait for the answer. || no
-? [love>=700] Wait for the answer. || yes
+? [love<420] Wait for the answer. || no
+? [love>=420] Wait for the answer. || yes
 # yes
 : @propose.yes
 !clip:ring take state:engaged chime mood:love wait:80 hearts sparks
@@ -531,7 +625,7 @@ own title.newyear = Wait for midnight and the fireworks.
 !love+20 tune:off stop wear:day
 .
 
-== date.rooftop late dry often love>=250
+== date.rooftop late dry often love>=120
 : @yes
 !fade:The_watchtower go:rooftop tune:night wait:24 clip:sit
 * All the roofs are below you, and all the lamps. The sea is one long breath, in and out.
@@ -558,7 +652,7 @@ own title.newyear = Wait for midnight and the fireworks.
 !love+28 tune:off stop mood:love
 .
 
-== date.kitchen often love>=300
+== date.kitchen often love>=120
 : @yes
 !fade:Your_kitchen go:kitchen wait:24 tune:tender
 * You're making soup. At least, that's what it was going to be.
@@ -591,7 +685,7 @@ own title.newyear = Wait for midnight and the fireworks.
 !love+22 give:minecraft:mushroom_stew tune:off stop mood:love
 .
 
-== date.fire night often love>=200
+== date.fire night often love>=90
 : @yes
 !fade:Your_fireside go:fire wait:24 clip:sit tune:night
 * Rain or no rain, there's a fire, one blanket and one good rug.
@@ -618,7 +712,7 @@ own title.newyear = Wait for midnight and the fireworks.
 !kiss:goodnight love+22 tune:off
 .
 
-== date.newyear late dry often love>=150
+== date.newyear late dry often love>=60
 : @yes
 !fade:Midnight go:pier wear:evening tune:tender wait:30 late:17600
 * The whole town has come down to the water with blankets and bad wine. Somebody's counting, too early.
@@ -648,7 +742,7 @@ own title.newyear = Wait for midnight and the fireworks.
 !love+20 tune:off stop wear:day mood:love
 .
 
-== date.doorway evening often love>=160
+== date.doorway evening often love>=60
 : @yes
 !fade:The_long_way_home go:doorway wait:24
 * You weren't supposed to be in the manor garden. Now there are lanterns coming, and one doorway, and it's very narrow.
@@ -813,3 +907,13 @@ own letter.morning.2 = You looked so peaceful that I left the house on tiptoe an
 own letter.morning.3 = Things I'd rather be doing than going to work: you know perfectly well.||Back soon. Keep my side warm.
 own letter.ex = {you},\n\nI wrote this four times. This is the shortest one.\n\nI still set out two cups.||I'm not asking for anything. I only thought that somebody ought to know.
 own letter.crush = {you},\n\nYou haven't been by. I'm sure you're busy. I've been busy too. I reorganised a shelf.||It was already a tidy shelf.\n\nCome and say hello. Any day. {day} would do.
+own fl.compliment = You can't just say things like that. I'll start believing them.
+own fl.stare = What? What are you looking at?
+own fl.whisper = Oh. That's... yes. Good secret.
+own fl.dare = I dare you to dance. Right here, in front of everyone, for ten seconds.
+own fl.miss = Did you? I didn't... I mean, so did I. A bit. A lot.
+own fl.lean = I had a whole sentence ready. It's gone.
+own food = Hot potatoes in your coat pockets. You keep your hands warm all the way home, and then you eat them.
+own fear = Being the last one awake.
+own laugh = Geese. They're so angry, and nobody's told them that they're geese.
+own today = Long. Somebody shouted at me about a hat.

@@ -90,9 +90,16 @@ public final class Duo {
 
     /** How far away a camera could stand on the side that their faces are turned to. */
     private double room(ServerLevel level, float yaw) {
-        Vec3 from = this.at.add(0, 1.45, 0), side = side(yaw).scale(3.6);
-        HitResult r = level.clip(new ClipContext(from, from.add(side), ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, null));
-        return Math.min(3.6, r.getLocation().distanceTo(from));
+        // past their heads on both sides, and lower down, where the furniture is
+        Vec3 out = side(yaw).scale(3.6), along = ahead(yaw).scale(0.5);
+        double least = 3.6, low = 0;
+        for (int i = -1; i <= 1; i++) {
+            Vec3 from = this.at.add(along.x * i, 1.45, along.z * i);
+            least = Math.min(least, level.clip(new ClipContext(from, from.add(out), ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, null)).getLocation().distanceTo(from));
+        }
+        Vec3 from = this.at.add(0, 0.8, 0);
+        low = Math.min(3.6, level.clip(new ClipContext(from, from.add(out), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, null)).getLocation().distanceTo(from));
+        return least + low * 0.4;
     }
 
     /** Their left, for somebody who looks this way. */
@@ -140,7 +147,7 @@ public final class Duo {
     public static void tick() {
         for (Duo d : new ArrayList<>(ALL)) {
             d.age++;
-            if (d.you.isRemoved() || d.them.isRemoved() || !d.them.isAlive() || !d.you.isAlive() || d.you.level() != d.them.level() || d.you.hurtTime > 0 && d.age > 2) {
+            if (d.you.isRemoved() || d.them.isRemoved() || !d.them.isAlive() || !d.you.isAlive() || d.you.level() != d.them.level()) {
                 d.end();
                 continue;
             }

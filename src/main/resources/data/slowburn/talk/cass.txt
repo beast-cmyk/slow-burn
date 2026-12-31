@@ -16,7 +16,7 @@ own scent = ink and cold air
 : Cassian Thorne. I own the land on both sides of you, and I mean to have the middle. I'm told I'm impossible. I find that it saves time.
 ~ You've never disliked anybody so quickly. You think about him the whole way home.
 !act:crossed
-== must.papers love>=220 once first=8
+== must.papers love>=130 once first=8
 !mood:calm
 * He puts a sheaf of papers on the wall between you, squares the edges, and then doesn't seem to know what to do with his hands.
 : The offer for your house. All four copies.
@@ -47,7 +47,7 @@ own scent = ink and cold air
 # horse
 : Knights. They're called... no. Fine. Horses. Sit down. I'll show you what the horses do.
 .
-== talk.house love>=90 once first=3
+== talk.house love>=45 once first=3
 : That manor has forty windows. I've never known what to do with all the evenings.
 ? "You could open one." | love+12 trust+5 mood:calm | open
 ? "It sounds lonely, for somebody who likes being alone." | trust+12 love+10 | lonely
@@ -58,7 +58,7 @@ own scent = ink and cold air
 * He does up a button that was already done up.
 : People leave. Houses don't. I thought it was a perfectly sound investment.
 .
-== talk.brother love>=300 once first=3
+== talk.brother love>=150 once first=3
 !mood:sad
 : I had a brother. He drew boats. He was going to live in your cottage, when we were small. That was the plan. I was to be next door.
 * He says it to the sea and not to you.
@@ -80,19 +80,19 @@ own scent = ink and cold air
 ? "Your collar's crooked." It isn't. | heat+10 love+6 mood:startled |
 * He's stopped talking. He's looking at your mouth. He notices that he is.
 : ...of knowing. Good afternoon.
-== flirt.glove cool=4 love>=140
+== flirt.glove cool=4 love>=56
 * He's lost a glove. It's in your hand. You've no memory of picking it up.
 ? Hold it out just far enough that he has to come and get it. | heat+16 love+6 mood:flustered |
 ? "Finder's fee." | heat+10 love+6 mood:smirk |
 ? Give it back, warm. | heat+8 love+12 mood:shy |
 ~ His fingers close on the glove and on yours. He's colder than you'd thought. He's slower to let go.
-== flirt.compliment cool=3 love>=80
+== flirt.compliment cool=3 love>=32
 : If you've something to say to me, say it.
 ? "You've got very beautiful hands, for such an unpleasant man." | heat+16 love+6 mood:startled |
 ? "You looked for me at the market. I saw you." | heat+14 love+8 mood:flustered |
 ? "I like you better when you lose." | heat+8 love+8 mood:smirk |
 * He takes out his watch, looks at it, and puts it away again without having read it.
-== flirt.fight cool=5 love>=250 heat>=30
+== flirt.fight cool=5 love>=100 heat>=30
 !mood:cross
 : You can't simply walk into a man's life and... and MOVE things!
 ? "Then tell me to go." | heat+25 flag:fight mood:flustered |
@@ -178,3 +178,13 @@ own note.1 = Cassian insulted you for only half as long as usual. You think you 
 own note.2 = You argued with Cassian for an hour. You couldn't say what it was about. You could draw the shape of his mouth from memory.
 own note.3 = Cassian has walked past your gate nine times this week. He says it's exercise.
 own note.4 = You kissed Cassian Thorne, or he kissed you. You've both agreed to keep on disagreeing about it.
+own fl.compliment = That's quite untrue. ... In what sense, exactly?
+own fl.stare = Is there something on my face? Then I fail to see what's so interesting.
+own fl.whisper = Kindly don't do that. I'd got to the end of a sentence, and now I don't know which.
+own fl.dare = I dare you to be polite to me for one entire minute.
+own fl.miss = I did not notice that you weren't here. I noticed at ten, at noon, and at a quarter past four.
+own fl.lean = You're in my light. ... I didn't ask you to move.
+own food = Toast. Cut into triangles. I'm not a savage.
+own fear = Being ordinary. Being forgotten. Moths.
+own laugh = I don't laugh. I'm told I exhaled sharply, once, in the spring.
+own today = Intolerable. Nobody argued with me until you got here.

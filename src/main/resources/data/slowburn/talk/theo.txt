@@ -19,7 +19,7 @@ own scent = salt and pine tar
 # on
 : Theo. You're Odile's. She used to bring me soup and tell me I was too thin. I wasn't. It was good soup.
 !act:fish
-== must.brother love>=230 once first=8
+== must.brother love>=130 once first=8
 !mood:sad
 * The boat's pulled up on the sand. There's a name on it under the paint, an old one, that he's never quite painted over.
 : Sam. My brother. Six years this week.
@@ -45,7 +45,7 @@ own scent = salt and pine tar
 # good
 : Huh. // * From Theo, that's a parade.
 .
-== talk.sea love>=80 once first=3
+== talk.sea love>=40 once first=3
 : People ask if I get lonely out there. I don't. It's coming back in that's lonely. You see all the windows.
 ? "Which one do you look for?" | heat+10 love+12 mood:shy | which
 ? "I'll put a lamp in mine." | love+20 trust+6 mood:flustered | lamp
@@ -56,7 +56,7 @@ own scent = salt and pine tar
 * He mends the same bit of net three times.
 : That'd be good. That'd be all right.
 .
-== talk.joke cool=5 love>=140
+== talk.joke cool=5 love>=70
 : What did the fish say when it swam into a wall?
 ? "What?" | love+10 | end
 ? "Dam." | love+16 mood:happy | dam
@@ -73,14 +73,14 @@ own scent = salt and pine tar
 ? "There's a fish on your hat." | love+8 mood:happy |
 ? "So are you." | heat+12 love+8 mood:shy |
 * He goes slowly, thoroughly red, from the collar up.
-== flirt.sweater cool=4 love>=100
+== flirt.sweater cool=4 love>=40
 * You're shivering. Without a word he pulls his jersey off over his head and puts it on you.
 ~ It comes down past your hands. It's still warm. It smells of {scent}, and you're never giving it back.
 ? "How do I look?" | heat+12 love+8 mood:flustered |
 ? "Now you'll be cold." | love+12 mood:warm |
 ? Put your nose in the collar. He sees you do it. | heat+18 love+8 mood:startled |
 : Keep it. Suits you. // * He clears his throat. // Everything does.
-== flirt.arms cool=4 love>=180
+== flirt.arms cool=4 love>=72
 * The rope's jammed. He reaches round you from behind to show you, one arm on each side.
 : Pull. No. Like this.
 ~ You both seem to have lost interest in the rope.
@@ -153,3 +153,13 @@ own pass = Third plank. // * Theo lifts one finger off the rope. It's a wave. //
 own pass.crush = * Theo sees you and drops a bucket. // Was just thinking... no. Nothing. Hello. // * Theo smiles at the sea. It's meant for you.
 own note.0 = Theo fishes off the end of the pier. He's said about eleven words to you. Four of them were "mind the third plank".
 own note.3 = You put a lamp in your window. Theo's boat has started coming in the long way round, past it.
+own fl.compliment = Hm. // * His ears are bright red. // Hm.
+own fl.stare = I've got something in my beard, haven't I?
+own fl.whisper = That's... aye. That's a good secret, that.
+own fl.dare = Dare you to hold this fish.
+own fl.miss = Left a space on the pier. Where you sit. Told a gull off for it.
+own fl.lean = I'll just stand here, then. If it's all the same to you.
+own food = Bread and dripping. In the boat. When the sun comes up.
+own fear = Fog. Not for me. For who's waiting.
+own laugh = Seals. They look at you like you owe them money.
+own today = Caught one boot. Been looking for the other one, for company.
