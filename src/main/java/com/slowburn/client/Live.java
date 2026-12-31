@@ -152,11 +152,13 @@ final class Live {
         if (much <= 0) {
             return;
         }
-        float p = t * 0.17f + 1.4f * Mth.sin(t * 0.037f) + (first ? 0 : 2.4f), w = 0.5f + 0.5f * Mth.sin(p), slow = 0.5f + 0.5f * Mth.sin(t * 0.061f + (first ? 1 : 0));
-        q.v[Pose.OPEN] += much * 0.30f * w * w * (0.5f + 0.5f * slow);
-        q.v[Pose.PRESS] += much * 0.55f * (1 - w) * (1 - w);
+        float p = t * 0.145f + 1.4f * Mth.sin(t * 0.037f) + (first ? 0 : 2.4f), w = 0.5f + 0.5f * Mth.sin(p), slow = 0.5f + 0.5f * Mth.sin(t * 0.061f + (first ? 1 : 0));
+        q.v[Pose.OPEN] += much * 0.44f * w * w * (0.45f + 0.55f * slow);
+        q.v[Pose.PRESS] += much * 0.62f * (1 - w) * (1 - w);
         q.v[Pose.TUCK] += much * 0.45f * Math.max(0, Mth.sin(p + 1.9f)) * slow;
         q.v[Pose.WIDE] += much * 0.22f * Mth.sin(p * 0.5f);
+        // lips are put forward and drawn in again, never quite the same way twice
+        q.v[Pose.PUCKER] = Mth.clamp(q.v[Pose.PUCKER] - much * 0.26f * w * (0.4f + 0.6f * slow), 0, 1);
         q.v[Pose.BROW] += much * (0.22f + 0.25f * slow);
         q.v[Pose.FROWN] -= much * 0.42f * slow;
     }

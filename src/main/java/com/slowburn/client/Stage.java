@@ -311,6 +311,17 @@ public final class Stage {
             at = head.add(off.lengthSqr() < 1.0E-4 ? new Vec3(0, 0.37, 0) : off.normalize().scale(0.37));
             to = face.subtract(at).normalize();
         }
+        if (kiss(s) && !s.name.equals("kiss.forehead")) {
+            // when lips meet, so do faces: you're right where your own is, and there's nothing between you
+            Vec3 my_ = world(s, me.head.transformPosition(Flesh.mouth(me.who, 1)), mine, my), your_ = world(s, you.head.transformPosition(Flesh.mouth(you.who, 1)), theirs, your);
+            double w = Mth.clamp((0.30 - my_.distanceTo(your_)) / 0.24, 0, 1);
+            w = w * w * (3 - 2 * w);
+            Vec3 on = ahead.subtract(turn(you.head.transformDirection(new Vector3f(0, 0, 1)).normalize(), your)).normalize(), over = up.subtract(on.scale(up.dot(on))).normalize();
+            Vec3 near_ = my_.add(your_).scale(0.5).subtract(on.scale(0.108 + 0.009 * Mth.sin(s.age * 0.17f))).add(over.scale(0.058)), eyes = world(s, you.point(you.head, 0, 2.8f, 3.6f), theirs, your);
+            at = at.add(near_.subtract(at).scale(w));
+            to = face.add(eyes.subtract(face).scale(w)).subtract(at).normalize();
+            return new Sight(at, to, up);
+        }
         if (s.name.startsWith("hug")) {
             // over their shoulder, with their hair at the edge of it
             Vec3 on = turn(new Vector3f(0, 0, 1), my), right = on.cross(new Vec3(0, 1, 0));
@@ -372,7 +383,7 @@ public final class Stage {
         rollO = roll;
         roll += (lean - roll) * 0.35f;
         wideO = wide;
-        wide += ((kiss ? 62 : Hud.isNear() ? 58 - Math.min(8, s.age * 0.02f) : 66) - wide) * 0.08f;
+        wide += ((kiss ? 69 : Hud.isNear() ? 58 - Math.min(8, s.age * 0.02f) : 66) - wide) * 0.08f;
         lids(s, q, kiss);
         flipped = false;
     }

@@ -569,7 +569,7 @@ final class Flesh {
             }
         }
         t = to.getBuffer(RenderType.entityTranslucent(Painter.folk("face")));
-        if (Mth.clamp(v[Pose.LID], 0, 1) < 0.85f) {
+        if (Mth.clamp(v[Pose.LID], 0, 1) < 0.45f) {
             shine(t, -1);
             shine(t, 1);
         }
