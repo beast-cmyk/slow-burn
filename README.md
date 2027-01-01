@@ -67,7 +67,8 @@ You lead it, and they answer. Pick "Kiss them your own way.", type *let me kiss 
 | **Hold left click** | your lips close on theirs, and let go when you do. A light click is a small kiss |
 | **Hold right click** | theirs close on yours, for as long as you hold it |
 | **W / S** | closer, or back. Draw back and wait, and they come to you |
-| **A / D** | tilt your head, and they tilt theirs the other way |
+| **A / D** | tilt your head |
+| **G** | who moves. *Only you:* they stay as they are, and your mouth goes where you slide. *Together:* their lips stay on yours, and whatever you do, you both do. Slide sideways to turn round with them, up and down to tip your heads, W and S to sway |
 | **Shift + slide** | your right hand: along a cheek, behind an ear, through their hair, to the back of their head |
 | **Ctrl + slide** | your left hand, on the other side. Both, and you've got their face in your hands |
 | **...and hold left click** | that hand holds on, gently |
@@ -76,7 +77,7 @@ You lead it, and they answer. Pick "Kiss them your own way.", type *let me kiss 
 | **Space** | finish |
 | **H** | show or hide this list in the game |
 
-Your hands stay where you leave them while you kiss. They turn a cheek to your mouth, lean into your palm, kiss you back a moment after you do, and kiss you by themselves if you've stopped. Their hair moves with your fingers, and you can hear it.
+Your hands stay where you leave them while you kiss. They lean into your palm, kiss you back a moment after you do, and kiss you by themselves if you've stopped. Their hair moves with your fingers, and you can hear it.
 
 ## Through the glass
 
@@ -124,6 +125,7 @@ Good to know:
 * What you type to people goes to Groq, together with your player name and what has happened in the game. Don't type private things.
 * Groq's free plan has a limit for every minute and every day. When it's reached, you get answers to pick from until the AI is back, which happens by itself.
 * On an evening out you can also press Space, to say nothing and let it go on.
+* What they do is what you see. The AI chooses from things that the game can show: lean in, whisper in your ear, take your hands, tuck your hair back, straighten your collar, laugh, shrug, hide a smile, and so on. If it writes that they kiss or hug you, that happens as well.
 * If you don't want the line to open by itself, write `open=false` in that file.
 * The mod uses the largest model Groq offers for this and moves on to others when that one is busy. To choose one yourself, write its name after `model=` in the file. Other services that work the same way as OpenAI's can be used with `url=`.
 * The same limits hold for the AI as for the rest of the mod: a kiss is as far as it goes. If you say that you're under 18, everybody in town is your friend and nothing more.

@@ -458,6 +458,137 @@ You draw back, smiling. {They} follow{s} your mouth with {their} eyes shut, and 
 You lean away just as {they} lean{s} in. {They} stay{s} like that for a second. Then {they} open{s} one eye.
 You take your mouth away at the very last moment. {They} make{s} a small, cheated sound.
 
+== deed.whisper
+@0
+{They} come{s} round beside your face, and says it into your ear. {Their} breath's warm.
+{They} lean{s} in until {their} cheek's nearly against yours, and talks straight into your ear.
+{Their} hand's on your shoulder, and {their} mouth's an inch from your ear.
+
+== deed.hair
+@0
+{They} tuck{s} a strand of hair behind your ear. {Their} fingertips go all the way round.
+{They} put{s} a bit of your hair back where it belongs, and take{s} {their} time over it.
+There's a strand across your face. Then {their} fingers are there, and there isn't.
+
+== deed.collar
+@0
+{They} straighten{s} your collar. It was straight already.
+Both {their} hands are on your collar. {They} look{s} at it very hard, and then up at you.
+{They} put{s} your collar right, and then {they} do{es}n't let go of it.
+
+== deed.cheek
+@0
+{They} lay{s} {their} hand along your cheek.
+{Their} palm's on your cheek. {Their} thumb moves, once, under your eye.
+{They} touch{es} your face, as if {they} {has} been meaning to all day.
+
+== deed.forehead
+@0
+{They} put{s} {their} forehead against yours, and close{s} {their} eyes.
+{Their} forehead comes to rest on yours.
+
+== deed.hands
+@0
+{They} take{s} both your hands. {Their} fingers go in between yours.
+{Their} fingers find yours, and close.
+{They} hold{s} out {their} hands, and then {they} {has} got yours.
+
+== deed.shoulder
+@0
+{They} put{s} a hand on your shoulder, and leave{s} it there.
+{Their} hand lands on your shoulder. It's heavier than you'd have thought, and warm.
+
+== deed.lean
+@0
+{They} take{s} a step, and lean{s} in.
+{They} lean{s} closer. You can see the colour of {their} eyes change.
+{They} come{s} nearer than {they} need{s} to, to say it.
+
+== deed.hide
+@0
+{They} put{s} a hand over {their} mouth. It doesn't hide very much.
+{They} hide{s} behind {their} hand.
+
+== deed.heart
+@0
+{They} put{s} a hand on {their} heart.
+{Their} hand goes to {their} heart, and stays there.
+
+== deed.neck
+@0
+{They} rub{s} the back of {their} neck.
+{Their} hand goes up to the back of {their} neck.
+
+== deed.think
+@0
+{They} put{s} a finger to {their} chin, and think{s} about it.
+{They} look{s} up, as if it were written on the sky.
+
+== deed.laugh
+@0
+{They} laugh{s}.
+{They} laugh{s} out loud, and can't stop straight away.
+It takes {them} a second, and then {they} {is} laughing.
+
+== deed.shrug
+@0
+{They} shrug{s}.
+{They} turn{s} up both {their} hands.
+
+== deed.no
+@0
+{They} shake{s} {their} head.
+{They} shake{s} {their} head slowly.
+
+== deed.nod
+@0
+{They} nod{s}.
+{They} nod{s}, twice.
+
+== deed.tilt
+@0
+{They} put{s} {their} head on one side.
+{They} tilt{s} {their} head, and look{s} at you.
+
+== deed.crossed
+@0
+{They} cross{es} {their} arms.
+{They} fold{s} {their} arms, and wait{s}.
+
+== deed.hips
+@0
+{They} put{s} {their} hands on {their} hips.
+
+== deed.wave
+@0
+{They} wave{s}.
+
+== deed.sigh
+@0
+{They} let{s} out a long breath.
+{They} sigh{s}, all the way down.
+
+== deed.down
+@0
+{They} look{s} down. {They} {has} gone pink.
+{They} can't quite look at you. {Their} ears are red.
+
+== deed.shy
+@0
+{They} do{es}n't know what to do with {their} hands.
+{They} fidget{s} with {their} fingers.
+
+== deed.look
+@0
+{They} look{s} round, to see who's listening.
+{They} glance{s} one way down the street, and then the other.
+
+== deed.smile
+@0
+{They} smile{s}.
+{They} smile{s} at you, slowly.
+The corner of {their} mouth goes up.
+
 == yours.almost
 @0
 You stop an inch away. {They} lean{s} after you, before {they} {has} thought about it.

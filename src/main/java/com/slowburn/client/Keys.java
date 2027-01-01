@@ -103,6 +103,9 @@ public final class Keys {
         if (k == GLFW.GLFW_KEY_H && leads()) {
             Lead.help();
         }
+        if (k == GLFW.GLFW_KEY_G && leads()) {
+            Lead.change();
+        }
         if (Stage.on() && k == GLFW.GLFW_KEY_BACKSPACE) {
             ask(AskMsg.LEAVE, 0);
         }

@@ -2,6 +2,7 @@ package com.slowburn.love;
 
 import com.slowburn.net.Net;
 import com.slowburn.person.Person;
+import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -27,6 +28,8 @@ public final class Duo {
     public int age;
     private int idle;
     private boolean over;
+    /** Where they'll stand when they get up from a table. */
+    private Vec3 back;
 
     private Duo(ServerPlayer you, LivingEntity them) {
         this.you = you;
@@ -62,6 +65,33 @@ public final class Duo {
     /** Begin, or go on to something else. */
     public static Duo play(ServerPlayer you, LivingEntity them, String clip, float spin) {
         Duo d = of(you);
+        boolean dine = clip.startsWith("dine");
+        if (dine && (d == null || !d.clip.startsWith("dine"))) {
+            BlockPos t = table((ServerLevel) you.level(), you.blockPosition());
+            if (t == null) {
+                // nowhere to sit down
+                return play(you, them, "hands", spin);
+            }
+            if (d != null) {
+                d.end();
+            }
+            d = new Duo(you, them);
+            d.back = you.position().add(them.position()).scale(0.5);
+            d.at = new Vec3(t.getX() + 0.5, t.getY(), t.getZ() + 0.5);
+            boolean east = chair((ServerLevel) you.level(), t.offset(1, 0, 0));
+            float to = east ? 90 : 0;
+            Vec3 s = you.position().subtract(them.position());
+            d.yaw = s.dot(ahead(to)) < 0 ? to + 180 : to;
+            ALL.add(d);
+        } else if (d != null && d.back != null && !dine) {
+            // up from the table
+            Vec3 b = d.back;
+            d.end();
+            them.moveTo(b.x, b.y, b.z, them.getYRot(), 0);
+            d = new Duo(you, them);
+            d.place(b);
+            ALL.add(d);
+        }
         if (d == null || d.them != them) {
             if (d != null) {
                 d.end();
@@ -106,6 +136,33 @@ public final class Duo {
                 return;
             }
         }
+    }
+
+    /** Turned round to here, unless there's something in the way. */
+    void face(float to) {
+        Vec3 f = ahead(to).scale(0.42);
+        ServerLevel level = (ServerLevel) this.you.level();
+        if (free(level, this.at.add(f)) && free(level, this.at.subtract(f))) {
+            this.yaw = to;
+        }
+    }
+
+    /** The nearest table with a chair on both sides of it. */
+    private static BlockPos table(ServerLevel level, BlockPos near) {
+        BlockPos best = null;
+        double least = 99;
+        for (BlockPos p : BlockPos.betweenClosed(near.offset(-6, -1, -6), near.offset(6, 1, 6))) {
+            double d = p.distSqr(near);
+            if (d < least && !chair(level, p) && !level.getBlockState(p).isAir() && (chair(level, p.offset(1, 0, 0)) && chair(level, p.offset(-1, 0, 0)) || chair(level, p.offset(0, 0, -1)) && chair(level, p.offset(0, 0, 1))) && level.getBlockState(p.above(2)).isAir()) {
+                least = d;
+                best = p.immutable();
+            }
+        }
+        return best;
+    }
+
+    private static boolean chair(ServerLevel level, BlockPos p) {
+        return level.getBlockState(p).is(net.minecraft.tags.BlockTags.STAIRS) && level.getBlockState(p.above()).isAir();
     }
 
     /** Whether somebody could stand there. */
@@ -192,8 +249,9 @@ public final class Duo {
             }
             d.yaw += d.spin;
             Vec3 f = ahead(d.yaw).scale(0.42);
-            hold(d.them, d.at.subtract(f), d.yaw);
-            hold(d.you, d.at.add(f), d.yaw + 180);
+            boolean own = d.clip.equals("kiss.yours");
+            hold(d.them, d.at.subtract(f), d.yaw, false);
+            hold(d.you, d.at.add(f), d.yaw + 180, own);
             if (d.them instanceof Person p) {
                 p.held = true;
             }
@@ -204,12 +262,17 @@ public final class Duo {
         }
     }
 
-    private static void hold(LivingEntity e, Vec3 at, float yaw) {
+    private static void hold(LivingEntity e, Vec3 at, float yaw, boolean own) {
         e.setDeltaMovement(Vec3.ZERO);
         e.fallDistance = 0;
         if (e.position().distanceToSqr(at) > 0.02) {
             if (e instanceof ServerPlayer p) {
-                p.connection.teleport(at.x, at.y, at.z, yaw, 0);
+                if (!own) {
+                    p.connection.teleport(at.x, at.y, at.z, yaw, 0);
+                    return;
+                }
+                // their hand is busy, and it's telling us things
+                p.connection.teleport(at.x, at.y, at.z, 0, 0, java.util.EnumSet.of(net.minecraft.world.entity.RelativeMovement.X_ROT, net.minecraft.world.entity.RelativeMovement.Y_ROT));
             } else {
                 e.moveTo(at.x, at.y, at.z, yaw, 0);
             }

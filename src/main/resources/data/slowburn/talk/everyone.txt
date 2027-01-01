@@ -785,7 +785,7 @@ own title.newyear = Wait for midnight and the fireworks.
 
 == date.dinner evening often
 : @yes
-!fade:The_Kettle_and_Crow go:terrace wear:evening tune:tender wait:30 clip:hands
+!fade:The_Kettle_and_Crow go:terrace wear:evening tune:tender wait:30 clip:dine
 * One candle. Two chairs. The rest of the terrace has been mysteriously cleared, and there are three faces at the tavern window.
 ~ Candlelight ought to be against the law, on some people.
 : @dinner.1
@@ -799,10 +799,11 @@ own title.newyear = Wait for midnight and the fireworks.
 : @nobody
 -> on
 # hand
+!clip:dine.hands wait:30
 ~ A thumb, moving slowly over your knuckles, one at a time. You lose track of what was on your plate.
 : @hand
 # on
-!wait:30
+!clip:dine.hands wait:40
 * The candle's burnt down to nothing. You haven't noticed anybody take the plates.
 : @dinner.2
 !heat+10
@@ -1103,7 +1104,7 @@ own title.doorway = Take the long way home. (a little trespassing)
 
 == date.cafe day city often
 : @yes
-!fade:The_café_on_the_corner go:cafe wait:24 tune:tender clip:hands
+!fade:The_café_on_the_corner go:cafe wait:24 tune:tender clip:dine
 * Two cups, one slice of the lemon one, two forks. The whole city's going past the window in a hurry, and none of it's any of your business.
 : @cafe.1
 ? Take the bigger half, and then swap the plates behind {their} back. | love+14 mood:warm | swap
@@ -1118,7 +1119,7 @@ own title.doorway = Take the long way home. (a little trespassing)
 # ladder
 * You decide that he's called Bernard, that it's the wrong window, and that she'll come down anyway.
 # on
-!clip:hands wait:70
+!clip:dine.hands wait:70
 : @cafe.2
 * The coffee's cold. Neither of you has noticed, or neither of you is going to be the one to say it.
 !heat+8
