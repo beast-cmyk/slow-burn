@@ -14,7 +14,7 @@ import java.util.List;
 
 /** One line to say something on, and nothing else in front of their face; unless you'd like some ideas. */
 final class SayScreen extends Screen {
-    private static final int ENTER = 257, KEYPAD_ENTER = 335, TAB = 258, UP = 265, DOWN = 264, ROW = 12;
+    private static final int ENTER = 257, KEYPAD_ENTER = 335, TAB = 258, UP = 265, DOWN = 264;
     private final String who, last;
     private final int colour;
     private final boolean pass;
@@ -64,14 +64,43 @@ final class SayScreen extends Screen {
         Keys.ask(AskMsg.IDEA, i + 1);
     }
 
-    /** Where the first of the lines is. */
-    private int top() {
-        return this.box.getY() - 16 - this.ideas.size() * ROW;
+    /** How wide the list is: it stands at the side, where it's in front of nobody's face and nobody's words. */
+    private int wide() {
+        int w = 60;
+        for (String s : this.ideas) {
+            w = Math.max(w, this.font.width(s) + 26);
+        }
+        return Math.min(w, Math.max(120, this.width / 2 - 12));
+    }
+
+    private List<FormattedCharSequence> lines(int i) {
+        return this.font.split(Component.literal(this.ideas.get(i)), wide() - 24);
+    }
+
+    /** Where each of them begins, and where the last one ends. */
+    private int[] tops() {
+        int n = this.ideas.size();
+        int[] y = new int[n + 1];
+        for (int i = 0; i < n; i++) {
+            y[i + 1] = y[i] + lines(i).size() * 10 + 3;
+        }
+        int up = this.height - 26 - y[n];
+        for (int i = 0; i <= n; i++) {
+            y[i] += up;
+        }
+        return y;
     }
 
     private int under(double x, double y) {
-        int i = (int) Math.floor((y - top()) / ROW);
-        return list() && x >= this.box.getX() && x < this.box.getX() + this.box.getWidth() && i >= 0 && i < this.ideas.size() ? i : -1;
+        if (list() && x >= this.width - wide() - 4 && x < this.width - 4) {
+            int[] t = tops();
+            for (int i = 0; i < this.ideas.size(); i++) {
+                if (y >= t[i] && y < t[i + 1]) {
+                    return i;
+                }
+            }
+        }
+        return -1;
     }
 
     @Override
@@ -138,24 +167,22 @@ final class SayScreen extends Screen {
     public void render(GuiGraphics g, int mx, int my, float pt) {
         int x = this.box.getX(), w = this.box.getWidth(), y = this.box.getY(), up = y - 14;
         if (list()) {
-            int t = top(), over = under(mx, my);
-            // what was said is still on the screen, underneath
-            g.pose().pushPose();
-            g.pose().translate(0, 0, 50);
-            g.fill(x - 1, t - 4, x + w + 1, y - 13, 0xFF5A2A3A);
-            g.fill(x, t - 3, x + w, y - 14, 0xF21A0E16);
-            for (int i = 0; i < this.ideas.size(); i++) {
-                int yy = t + i * ROW;
+            int[] t = tops();
+            int over = under(mx, my), lw = wide(), lx = this.width - lw - 4, n = this.ideas.size();
+            g.fill(lx - 1, t[0] - 4, lx + lw + 1, t[n] + 2, 0xC05A2A3A);
+            g.fill(lx, t[0] - 3, lx + lw, t[n] + 1, 0xC81A0E16);
+            for (int i = 0; i < n; i++) {
                 boolean on = i == over || over < 0 && i == this.at;
                 if (on) {
-                    g.fill(x, yy - 1, x + w, yy + ROW - 1, 0x60FF9DB6);
+                    g.fill(lx, t[i] - 1, lx + lw, t[i + 1] - 1, 0x60FF9DB6);
                 }
-                g.drawString(this.font, String.valueOf(i + 1), x + 6, yy + 1, 0xFF000000 | this.colour, true);
-                String s = this.ideas.get(i);
-                g.drawString(this.font, this.font.width(s) > w - 26 ? this.font.plainSubstrByWidth(s, w - 34) + "..." : s, x + 18, yy + 1, on ? 0xFFFFFFFF : 0xFFFFD28A, true);
+                g.drawString(this.font, String.valueOf(i + 1), lx + 6, t[i] + 1, 0xFF000000 | this.colour, true);
+                int yy = t[i] + 1;
+                for (FormattedCharSequence l : lines(i)) {
+                    g.drawString(this.font, l, lx + 18, yy, on ? 0xFFFFFFFF : 0xFFFFD28A, true);
+                    yy += 10;
+                }
             }
-            g.pose().popPose();
-            up = t - 5;
         }
         // by now the chat has faded, and it's hard to answer what you can't read any more
         if (this.age > 170 && !this.last.isEmpty()) {

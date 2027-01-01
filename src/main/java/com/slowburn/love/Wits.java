@@ -333,6 +333,7 @@ final class Wits {
             }
             s = s.substring(m.end());
         }
+        s = s.replaceFirst("^to (?=\\w+ )", "");
         s = turned(ENDS.matcher(s).replaceAll("").trim());
         return s.isEmpty() || s.length() > 42 || s.split(" ").length > 7 || Mind.tooFar(s) ? "" : s.replaceAll("\\bi\\b", "I");
     }
@@ -400,7 +401,7 @@ final class Wits {
             }
         }
         for (String[] a : THINGS) {
-            if (s.trim().matches(a[1])) {
+            if (s.trim().replaceAll("[?.!]+$", "").matches("(what('s| is) |what about |and )?(" + a[1] + ")")) {
                 return new Said(get("about"), ABOUT.get(a[0]), "");
             }
         }
@@ -498,7 +499,7 @@ final class Wits {
 
     // ------------------------------------------------------------------ and all of it together
 
-    private static final Set<String> SOFT = Set.of("mylike", "myhate", "myhave", "myfrom", "mydid"), SWEET = Set.of("likeme", "missyou", "didyoumiss", "blush", "jealousq", "staring", "look", "waitme", "heartbeat", "flirty", "eyes", "smile", "hair", "voice", "clothes", "scent", "beauty", "special", "iloveyou", "closer", "flirtme", "single"), FAIR = Set.of("colour", "secret", "fear", "family", "eyes", "smile", "hair", "voice", "clothes", "scent", "kindness", "clever", "beauty", "special", "flirty", "book", "music", "season", "place", "pet", "food", "dream", "job", "real", "reading"), PLAYS = Set.of("joke", "pet", "book", "food", "fear", "laugh", "howday", "dream");
+    private static final Set<String> SOFT = Set.of("mylike", "myhate", "myhave", "myfrom", "mydid"), SWEET = Set.of("imean", "withyou", "lookme", "kisstalk", "callyou", "losing", "likeme", "missyou", "didyoumiss", "blush", "jealousq", "staring", "look", "waitme", "heartbeat", "flirty", "eyes", "smile", "hair", "voice", "clothes", "scent", "beauty", "special", "iloveyou", "closer", "flirtme", "single"), FAIR = Set.of("colour", "secret", "fear", "family", "eyes", "smile", "hair", "voice", "clothes", "scent", "kindness", "clever", "beauty", "special", "flirty", "book", "music", "season", "place", "pet", "food", "dream", "job", "real", "reading"), PLAYS = Set.of("joke", "pet", "book", "food", "fear", "laugh", "howday", "dream");
     private static final Pattern ME = Pattern.compile("\\b(you|your|you're|you've|yours|u)\\b"), BID = Pattern.compile("^(please |just |now |then |and |ok |okay |hey |come )*(can you |could you |would you |will you |i want you to |i'd like you to )?(please |just )*(and )?(whisper|murmur|touch|stroke|caress|tuck|fix|straighten|lean|rest|put|pull|lay|smile|laugh|wave|nod|shrug|look (at me|into|in)|hide|tilt|place|press|brush|play with|bring|cup|run|wrap)\\b");
 
     private static final Pattern QUESTION = Pattern.compile("\\S+ \\S+ \\S+.*\\?$|^(and |so |but )?(where|what|who|why|how|when|which|do you|are you|can you|would you|could you|did you|have you|will you|am i|may i|can i|is it|is there|should i|was it|what's|who's|where's)\\b");
@@ -601,6 +602,10 @@ final class Wits {
             deed = d == null ? "" : d.word();
         } else {
             m = first;
+        }
+        if (m == null && asked.isEmpty() && s.matches("^(what('s| is)|what about) .*")) {
+            a = about(t, s);
+            m = a == null ? null : a.meant;
         }
         if (again && m == null) {
             a = said(t, "same", "");

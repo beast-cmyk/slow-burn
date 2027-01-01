@@ -93,6 +93,10 @@
 : Your hands are empty. Is it a very small present?
 : I don't see it. Hold it up, so that I can be surprised.
 
+== kids love+2 heat+2 mood:startled
+/ \b(kids|children|babies|a baby)\b.*\b(want|have|like|us|we|our|together|many)\b|\b(want|have|like|us|we|our|together|many)\b.*\b(kids|children|babies|a baby)\b
+: Steady! I've only just learnt how you take your tea.
+: You do skip ahead. Let's start with a plant. We'll see how the plant gets on.
 == marry do:propose
 / \b(marry me|will you marry|be my (wife|husband)|marry you|let's get married|get engaged|propose)\b
 : What?
@@ -193,7 +197,7 @@
 == go.no mood:shy
 : @notnow
 == out do:out love+2 heat+2 mood:happy
-/ \b(go (out|on a date|somewhere|for a walk|on an adventure)|a date|take (you|me) (out|somewhere|on a date)|ask (you|me) out|come out with me|spend (time|the day|the evening) (together|with (you|me))|where (should|shall|can|do) we go|what (should|shall|can|do) we do|let's (go|do something)|hang ?out|come (out|outside))\b
+/ \b(go (out|on a date|somewhere|for a walk|on an adventure)|a date|take (you|me) (out|there|somewhere|on a date)|show me (it|around|the (town|city))|ask (you|me) out|come out with me|spend (time|the day|the evening) (together|with (you|me))|where (should|shall|can|do) we go|what (should|shall|can|do) we do|let's (go|do something)|hang ?out|come (out|outside))\b
 : Yes. Where? No, you choose. I'd only say yes to all of them.
 : I'd love to. Where shall we go?
 : With you? Yes. I don't mind where. What did you have in mind?
@@ -223,7 +227,7 @@
 : Good. That's settled, then.
 : Do you? ... Well. That's made my whole day.
 == missyou love+5 heat+5 mood:shy
-/ \b(i('ve)?|i have|i was) (really |so |been )*(miss(ed|ing)?|thinking (about|of)|thought (about|of)|dream(ed|t|ing)? (about|of)) (you|u)\b|\bcan't stop thinking about you\b|\b(you're|you are) (always )?(on|in) my (mind|head)\b
+/ \b(i('ve)?|i have|i was) (really |so |been )*(miss(ed|ing)?|thinking (about|of)|thought (about|of)|dream(ed|t|ing)? (about|of)) (you|u)\b|\bcan't stop thinking about you\b|\b(you're|you are) (always )?(on|in) my (mind|head)\b|\bdreams? (about|of) you\b
 : @fl.miss
 : Did you? What was I doing? Was I being interesting?
 : [heat>=40] Don't say that and stand over there. Come and say it here.
@@ -308,6 +312,24 @@
 : I had something clever ready for if you ever said that. It's gone.
 
 // ---------------------------------------------------------------- about them
+== imean love+4 heat+4 mood:shy
+/ ^(but |and )?(always|forever|for ever|never|every (single )?(day|night|time|minute)|all the time|i (do )?mean (it|that)|i (swear|promise)|so much|all of (it|them|you)|everything|no matter what)[.!]*$
+: I know you do. That's what's got into my knees.
+: Don't say that and then go home. ... I know that you've got to go home. I'm only saying.
+: I believe you. It's a very odd feeling. I'm going to sit in it for a bit.
+== withme love+3 heat+4 mood:warm
+/ ^(and |but |even )?(with|to|for|about|by|because of) me[?!.]*$
+: You. Who else did you think I meant? There's nobody behind you. I've looked.
+: Yes, you. I'd have thought that it was written all over me.
+== againq love+2 heat+3 mood:smirk
+/ ^(and )?(again|once more|one more( time)?|say (it|that) again|another( one)?)( please)?[.!]*$
+: Again? You'll wear it out. ... No, you won't. All right. Again.
+: Greedy. I like that in a person.
+== lookme love+3 heat+6 mood:flustered
+/ \b(look (at me|into my eyes)|don't look away|eyes on me|stop looking away)\b
+: I am. I've been doing it since you came in. Hadn't you noticed?
+: If I look at you any harder I'll fall in.
+: I'm looking. I'm not very good at stopping, that's the trouble.
 == withyou love+4 heat+4 mood:shy
 / ^(it's |just |only |probably |maybe |and |with |because of |for |about )*(with |because of |for |about )?you( (too|silly|dummy|idiot|of course|obviously))?[.!]*$
 : With me? I'd pack a bag. I'd pack a very small bag, so as not to hold you up.
@@ -444,7 +466,7 @@
 / \b(it's|today is|its) my birthday\b
 : Today? And you came HERE? Happy birthday! I haven't got you anything. I've got this. It's a button. Happy birthday.
 == myname love+2 mood:warm
-/ \bmy name('s| is) (\w+)\b|\bcall me (\w+)\b|\bdo you (know|remember) (my name|me|who i am)\b
+/ \bmy name('s| is) (\w+)\b|\bcall me (\w+)\b|\bdo you (know|remember) (my name|me|who i am)\b|\bsay my name\b
 : {you}. I know. I've been saying it to myself, to see how it sounds.
 == mylike love+3 mood:happy keep:like
 / ^(?:well |and |yes |but |honestly |actually )*i (?:really |also |just |still |absolutely |do )*(?:like|love|enjoy|adore) (?!you\b|u\b|it\b|that\b|this\b|when\b|how\b|to be\b|your\b|being\b)(.{3,40})$
@@ -468,6 +490,11 @@
 / \b(the )?weather\b|\b(raining|snowing|sunny|windy|stormy)\b|\b(cold|hot|warm|nice|lovely) (out|outside|today|tonight|out here)\b|\b(the (moon|sunset|sunrise|sky|stars|sea)) (is|are|looks?|'s)\b
 : @weather
 : I hadn't looked up. Now I have. You're right.
+== mydo love+2 mood:warm
+/ ^(?:well |and |yes |so |but |right now |these days )*i(?:'m| am)? (?:(?:also |always |usually |just |often )?(?:play|build|make|collect|study|practise|practice|write|draw|paint|cook|bake|sing|dance)|(?:building|making|playing|learning|studying|writing|drawing|painting|cooking|working on|reading|watching|planning|trying to|collecting)) .{2,60}$
+: Do you? Show me, some time. I'll stand well back.
+: Tell me about it. I like how you look when you're telling me about things.
+: I'd like to see that. I'd like to see you doing that.
 == mydid love+2 mood:warm
 / ^(?:well |and |yes |so |but |today |yesterday )*i (went|saw|found|built|made|cooked|baked|caught|killed|fought|mined|bought|sold|read|watched|walked|ran|played|met|heard|learned|broke|fixed|planted|ate|drank|got|had)\b (.{3,60})$
 : You did? All by yourself? I'd have liked to see that.
