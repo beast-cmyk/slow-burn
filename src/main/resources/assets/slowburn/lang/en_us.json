@@ -92,7 +92,7 @@
  "slowburn.yours.only": "G: only you move [now]",
  "slowburn.yours.both": "G: you move together [now]",
  "slowburn.yours.only.on": "They stay still. Only you move",
- "slowburn.yours.both.on": "You move together. Their lips stay on yours",
+ "slowburn.yours.both.on": "You move together. Their lips stay on yours. W: sway more, S: less",
  "slowburn.view": "Press %s to see it from outside",
  "slowburn.view.in": "Through your own eyes",
  "slowburn.view.out": "From outside",

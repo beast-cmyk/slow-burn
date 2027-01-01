@@ -21,6 +21,8 @@ public final class Pair {
     public float swish;
     /** What time it is for the two of them, if that isn't how far into it they are. */
     public float clock = -1;
+    /** Only to see where they'll be in a moment: nothing of it is remembered. */
+    boolean peek;
     /** How far to that side hands have gone that hold each other. */
     private float drift;
 
@@ -109,6 +111,9 @@ public final class Pair {
             }
             touch(g);
             float now = this.clock >= 0 ? this.clock : t;
+            if (this.peek) {
+                return;
+            }
             a.steady(pa, now, 0);
             b.steady(pb, now, 0);
             Solid x = new Solid(a, sa, false), y = new Solid(b, sb, true);

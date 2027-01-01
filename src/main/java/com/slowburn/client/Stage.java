@@ -512,7 +512,9 @@ public final class Stage {
         }
         boolean first = s.a == mc.player.getId(), kiss = kiss(s), dance = s.name.startsWith("dance") || s.name.equals("spin");
         // where everything will be when the next picture is drawn
+        s.now.peek = s.was.peek = true;
         solve(s, a, b, s.age + 1, 1);
+        s.now.peek = s.was.peek = false;
         // side by side: at the view, and at them, and at the view again. Always at them when they're speaking
         boolean view = s.name.equals("sit") || s.name.equals("lean");
         float want = !view || Live.talks(first ? s.b : s.a) ? 1 : s.age < 60 ? 0 : 0.5f - 0.5f * Mth.cos((s.age - 60) * 0.026f);
@@ -755,7 +757,7 @@ public final class Stage {
             k = k * k * (3 - 2 * k);
             n.a.from(o.a, o.pa, n.pa, k);
             n.b.from(o.b, o.pb, n.pb, k);
-        } else if (t >= BLEND) {
+        } else if (t >= BLEND && !n.peek) {
             s.old = null;
         }
     }
