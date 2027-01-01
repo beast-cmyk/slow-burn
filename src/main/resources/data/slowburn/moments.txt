@@ -74,10 +74,14 @@ First {their} lips over yours, then yours over {theirs}. You've found out how it
 @178
 You both turn your heads the other way. Your noses brush. {They} pull{s} you in again.
 You come apart for half a breath, and the air's cool, and then it's warm again.
+{They} say{s} something into the kiss. It might be your name. You don't let {them} finish it.
+{They} kiss{es} you until you've lost count, and then {they} start{s} again from one.
 {They} change{s} sides. {Their} hair falls against your cheek. Your heart's going hard enough that {they} must feel it.
 @246
 {Their} fingers go into your hair at the back, and stay there. The skin on your arms prickles.
 Your thumb's on {their} jaw. You can feel it move when {they} kiss{es} you.
+You pull {them} in by the waist, and {they} come{s} as if {they}'d been waiting for you to.
+{Their} breath catches, and you feel it on your lips before you hear it.
 You stop to breathe, and {they} do{es}n't go anywhere, and you start again.
 You can feel {their} heart through {their} shirt. It's as fast as yours.
 {They} laugh{s} a little, out of breath, with {their} mouth still touching yours.
@@ -91,6 +95,40 @@ It gets softer. Short ones now, with gaps between them, and in the gaps you can 
 @362
 "..." {who} starts to say something, and doesn't.
 {They} touch{es} {their} own lip with one finger. Yours are tingling as well.
+
+== kiss.sudden
+@6
+{They} get{s} hold of your collar, and whatever {they} {was} going to say, {they} do{es}n't.
+In the middle of a word {they} stop{s}, and {their} mouth's on yours.
+You see {them} decide. Then there isn't any room left between you.
+@42
+There's nothing careful about it. {Their} lips press hard against yours, and you've already got hold of {them}.
+You take half a step back with the force of it, and {they} come{s} with you.
+You hear yourself breathe in. You'd forgotten to, for a while.
+@96
+{They} kiss{es} you as if somebody had just told {them} that there's only a minute left.
+{Their} hands go from your collar to your face, and from your face into your hair, as if they couldn't make up their minds.
+You're both leaning so hard that it's the only thing holding either of you up.
+@160
+{They} break{s} off, half an inch, to breathe. {Their} eyes are very dark. Neither of you has finished.
+"I was saying something," {they} say{s}, against your mouth. {They} {has} no idea what.
+You're both out of breath. You can feel {theirs}, warm and quick, on your lips.
+@206
+Then again, and slower this time, and that's worse, because now you can feel all of it.
+You pull {them} back in. {They} make{s} it very easy.
+{Their} hand closes in the hair at the back of your head, and {they} do{es}n't let you go anywhere.
+@262
+Your heart's knocking so hard that it must be going through both your coats.
+{Their} hands are shaking. So are yours. You hold on to each other until it stops. It doesn't.
+@306
+When {they} let{s} go, {they} keep{s} hold of your shoulders. In case.
+Your mouth's still warm, and your knees aren't to be relied on. {They} laugh{s}, with no breath in it.
+
+== deed.pull
+@0
+{They} put{s} an arm round your waist, and pull{s} you in until your coats touch.
+One hand at your back, and you're standing so close that you can feel {them} breathe.
+{They} take{s} hold of you by the waist, and there isn't any air between you any more.
 
 == kiss.rain
 @14

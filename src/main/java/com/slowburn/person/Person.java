@@ -760,7 +760,7 @@ public class Person extends PathfinderMob {
                     this.beside = at > 0 ? 1 : -1;
                 }
                 if (this.tickCount % 4 == 0) {
-                    Vec3 to = p.position().add(side.scale(1.25 * this.beside)).add(f.scale(0.9 + this.going.length() * 7));
+                    Vec3 to = p.position().add(side.scale(1.25 * this.beside)).add(f.scale(1.5 + this.going.length() * 8));
                     BlockPos b = BlockPos.containing(to);
                     if (!level.getBlockState(b).getCollisionShape(level, b).isEmpty() || !level.getBlockState(b.above()).getCollisionShape(level, b.above()).isEmpty()) {
                         // there isn't room for two: then you first

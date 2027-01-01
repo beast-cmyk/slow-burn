@@ -311,6 +311,143 @@
 ? "Say it again. I wasn't listening. I was looking." | heat+12 love+8 mood:flustered || * {They} goes pink to the ears, and says it again, much worse.
 ~ It still works on you. You're beginning to think it always will.
 
+== flirt.burn.words cool=3 love>=110 heat>=45
+* {They} starts a sentence, looks at your mouth, and can't find the end of it.
+: What was I... No. It's gone.
+? "You were looking at my mouth." | heat+12 love+6 mood:flustered | end | I was. I am. It's very hard to stop, once you've started.
+? Take one step closer, and say nothing. | heat+14 love+6 mood:flustered | step
+? "Take your time. I like watching you lose it." | heat+12 love+5 mood:smirk | end | Then you'd better help me look for it.
+# step
+!clip:near.lean wait:30
+~ {They} has stopped breathing. You're close enough to tell.
+: That isn't helping. // Don't go back.
+!heat+6 wait:40 stop
+# end
+== flirt.burn.pull cool=4 love>=200 heat>=55 kisses>=1
+* You turn to go, and there's a hand round your wrist. Not tight.
+: Not yet.
+? Let yourself be pulled back. | heat+14 love+8 mood:flustered | back
+? "Give me one good reason." | heat+12 love+6 mood:smirk | reason
+? "I'll be late." | heat+4 love+3 mood:warm | end | Then be late. ... No. Go on. I'll be here, being unreasonable.
+# reason
+: I've got several. They're all the same one.
+# back
+!clip:near.pull wait:50
+~ {Their} arm's round your waist, and there's nowhere to look that isn't {them}.
+: @burn.close
+!nearly:
+# kissed
+!after:
+# tease
+.
+# parted
+!stop
+.
+# end
+== flirt.burn.ear cool=3 love>=150 heat>=50
+* There's too much noise, or {who} says that there is.
+!clip:near.whisper wait:24 heat+10
+: @burn.ear
+~ Every hair on that side of your neck stands up.
+? "Say it again. I didn't catch it." | heat+12 love+5 mood:smirk | again
+? Turn your head, slowly, until you're face to face. | heat+16 love+6 mood:flustered | turn
+? "That's not fair." | heat+8 love+3 mood:smirk | end | No. I didn't mean it to be.
+# again
+: You did. You only want me to do that again. // * {They} does it again.
+-> end
+# turn
+!clip:near.lean wait:20
+~ Neither of you had reckoned with how close that would be.
+: ... I've forgotten the rest of it.
+!heat+6 wait:40
+# end
+!stop
+== flirt.burn.collar cool=4 love>=160 heat>=50
+* {who} puts your collar up against the wind. There isn't any wind.
+!clip:near.collar wait:50 heat+10
+: There. Now you can't catch cold. // * {They} doesn't let go of it.
+? "And how do I get away?" | heat+12 love+4 mood:smirk | end | You don't. That's how it works.
+? Look at {their} hands, and then at {them}. | heat+14 love+5 mood:flustered | end | Don't. If you look at me like that I'll do something about it, here, in the middle of the street.
+? [kisses>=1] "You'd have let go by now, if you were going to." | heat+18 love+8 | caught
+# caught
+!kiss:sudden
+!clip:forehead wait:40
+: @after.deep
+# end
+!wait:20 stop
+== flirt.burn.jealous cool=5 love>=250 state=dating,engaged,married
+* Somebody across the way has been smiling at you. {who} has noticed. {who} has noticed that you've noticed.
+: @burn.jealous
+? "Jealous?" | heat+14 love+4 mood:smirk | close
+? "I only see one person here." | heat+16 love+10 mood:flustered | end | Then look at that one. Don't stop.
+? Take {their} hand, where everybody can see it. | heat+12 love+12 mood:love | hand
+# close
+: Me? No.
+!clip:near.pull wait:60
+: ... Yes. A bit. Stay there.
+-> end
+# hand
+!clip:hands wait:50
+* {They} looks straight across the way, and smiles, very sweetly.
+# end
+!wait:20 stop
+== flirt.burn.argue cool=5 love>=200 heat>=50 kisses>=1
+* You've been arguing about nothing for ten minutes, and you're both enjoying it far too much.
+: You're wrong, and you're stubborn, and you're standing much too close for somebody who's as wrong as that.
+? "Then make me take it back." | heat+18 love+6 | caught
+? "I'm right, and you know it." | heat+12 love+4 mood:smirk | right
+? "Say 'stubborn' again. I like your mouth when you say it." | heat+14 love+6 mood:flustered | end | Stub... No. I can't, now. Look what you've done.
+# right
+!clip:near.lean wait:24
+: I do know it. I just hadn't finished looking at you being right.
+!heat+6 wait:40 stop
+-> end
+# caught
+!kiss:sudden
+!clip:forehead wait:40
+: ... What were we arguing about?
+~ Neither of you has the slightest idea.
+!wait:20 stop
+# end
+== flirt.burn.night night cool=5 love>=180 heat>=45
+* It's late. You've said goodnight four times.
+: Goodnight.
+? "Goodnight." Don't move. | heat+14 love+6 mood:flustered | still
+? "That's five." | heat+10 love+6 mood:smirk | end | I know how many it is. I'm putting off six.
+? Catch {them} by the front of the coat. | heat+16 love+8 mood:startled | coat
+# coat
+!clip:near.pull wait:40
+# still
+~ Nobody goes. You can see {their} pulse going, just under {their} jaw.
+: If you stay there for one more second I'm not going to be able to be sensible.
+!heat+8
+!near:night
+# kissed
+!after:
+# parted
+!stop
+.
+# end
+== flirt.burn.cup cool=4 love>=130 heat>=45
+* You both reach for the same cup, and neither of you lets go of it.
+~ {Their} fingers are over yours. They're warm, and they stay.
+: Yours, or mine?
+? "Yours." | heat+10 love+6 mood:flustered || Then why are you still holding it? ... I didn't say stop.
+? Slide your fingers between {theirs}. | heat+16 love+8 clip:hands wait:70 stop mood:flustered || I've forgotten what was in it. I've forgotten what it's for.
+? "I don't want the cup." | heat+15 love+6 mood:startled || No. // * {They} puts it down without looking, and misses the table. // Neither do I.
+== flirt.burn.still cool=4 love>=240 heat>=60 kisses>=2
+: Don't say anything. Just stand there. I want to see how long I can look at you before I do something stupid.
+? Stand there. | heat+16 love+6 mood:flustered | stand
+? "How stupid?" | heat+14 love+5 mood:smirk | close
+? "I give you four seconds." | heat+12 love+6 mood:smirk | stand
+# close
+!clip:near.pull wait:40
+# stand
+* One. Two. Three.
+!kiss:sudden
+!clip:forehead wait:40
+: Three. I was hoping for ten.
+!wait:20 stop
 == flirt.compliment cool=1
 ? "Nobody ought to be allowed to look like that before breakfast." | heat+10 love+6 mood:flustered |
 ? "I like your laugh. I'd do a lot to hear it again." | heat+8 love+9 mood:shy |
@@ -1436,6 +1573,9 @@ own wall.back = You're back. Everything stopped, just now. The gulls stopped in 
 own wall.late = It's {clock}, where you are. I'd keep you until breakfast, but I like you better rested. Go to bed. I'm not going anywhere, I promise. || Do you know that it's {clock}, out there? Sleep. I'll be here, and I'll be exactly this pleased to see you.
 own wall.numbers = What's all that writing in front of your face? Is that... is that how tall I am? || You've got numbers all over you. Is that what I look like, from out there? Sums?
 own wall.still = You've gone very still. Have you put me down to make tea? Good. Have some water as well. || Are you still there? You needn't say anything. I'll just stand here with you.
+own burn.close = I had a whole speech. It doesn't matter. Just stay there.
+own burn.ear = You've no idea what you do to me, standing there like that.
+own burn.jealous = Do you know them? You don't have to tell me. Do you, though?
 own dare = Closer. A bit closer. ... There. Stop there.
 own tease = That's not fair. I'd shut my eyes.
 own yours.1 = Go on, then. I won't do a thing. Well. I'll try not to.

@@ -461,6 +461,11 @@ public final class Talk {
             this.idle++;
         }
         tellOn();
+        // when it's like that between you, you can hear it in your own ears, even while you're only talking
+        if (this.near < 0 && this.bond.heat >= 55 && !Hearts.of(this.you).young && this.bond.hurt < 40 && this.you.distanceToSqr(this.them) < 12 && this.you.tickCount % Math.max(17, 42 - this.bond.heat / 4) == 0) {
+            this.you.playNotifySound(Reg.HEART.get(), SoundSource.PLAYERS, 0.10f + (this.bond.heat - 55) * 0.004f, 1);
+            Net.to(this.you, "beat");
+        }
         if (this.near >= 0) {
             hold();
             return;
@@ -1345,7 +1350,8 @@ public final class Talk {
             return "first";
         }
         if (b.love >= 500 && b.together() && b.heat >= 35) {
-            return this.you.getRandom().nextInt(5) < 2 ? "slow" : "deep";
+            int n = this.you.getRandom().nextInt(10);
+            return b.heat >= 60 && n < 4 ? "sudden" : n < 7 ? "deep" : "slow";
         }
         return b.love >= 300 || b.heat >= 50 ? "first" : "peck";
     }
@@ -1355,6 +1361,7 @@ public final class Talk {
             case "first" -> 250;
             case "peck" -> 86;
             case "deep" -> 380;
+            case "sudden" -> 330;
             case "rain" -> 299;
             case "fight" -> 275;
             case "dip" -> 274;
@@ -1384,6 +1391,7 @@ public final class Talk {
                 case "rain" -> "you kissed in the rain";
                 case "fight" -> "you kissed in the middle of an argument";
                 case "deep" -> "a long, breathless kiss";
+                case "sudden" -> "a kiss that started in the middle of a sentence, because neither of you could wait";
                 case "dip" -> "a kiss where one of you was dipped, like in a story";
                 case "goodnight" -> "a goodnight kiss";
                 case "slow" -> "a very slow kiss, that neither of you will forget";
@@ -1394,7 +1402,7 @@ public final class Talk {
             Net.to(this.you, "swell");
         }
         love(lips ? 14 : 8);
-        this.bond.heat(kind.equals("deep") || kind.equals("slow") ? -25 : 6);
+        this.bond.heat(kind.equals("deep") || kind.equals("slow") || kind.equals("sudden") ? -25 : 6);
         this.wait = length(kind);
         this.them.feel(Mood.LOVE);
     }
@@ -2204,6 +2212,7 @@ public final class Talk {
                     case "collar", "hands" -> 60;
                     case "hair", "whisper" -> 80;
                     case "cheek" -> 100;
+                    case "pull" -> 260;
                     default -> 150;
                 };
                 ok &= !young && b.hurt < 40 && b.state != Bond.State.EX && (b.together() || b.love >= love || b.heat >= Math.min(60, love * 2 / 3));
@@ -2248,9 +2257,30 @@ public final class Talk {
         }
     }
 
+    /** Whether they can't wait for the end of their own sentence. Only somebody who's with you, whose heart's going that hard; and not every day. */
+    private boolean bursts(Mind.Reply r) {
+        Bond b = this.bond;
+        if (!b.together() || b.kisses < 2 || b.heat < 70 || b.hurt >= 15 || this.kept != null || this.coming || Hearts.of(this.you).young || r.care() || r.young() || r.love() < 3 || NO.matcher(r.say()).find() || r.say().split("\\s+").length < 6 || !r.does().isEmpty() && !r.does().equals("nothing") && !r.does().equals("kiss")) {
+            return false;
+        }
+        String today = "" + day(this.you);
+        if (today.equals(b.mem.get("burstday")) || this.you.getRandom().nextInt(100) >= 30) {
+            return false;
+        }
+        b.mem.put("burstday", today);
+        return true;
+    }
+
+    /** As far as they got. */
+    private static String cut(String s) {
+        String[] w = s.trim().split("\\s+");
+        int n = Math.max(3, Math.min(w.length - 2, (int) (w.length * 0.6)));
+        return String.join(" ", java.util.Arrays.copyOf(w, n)).replaceAll("[.,;:!?]+$", "") + " -";
+    }
+
     /** Something that they've as good as said they'd do. */
     private String wants = "";
-    private static final java.util.regex.Pattern NO = java.util.regex.Pattern.compile("(?i)\\b(not (yet|now|here|today|like)|no\\b|don't|can't|won't|wait|later|stop|slow down|patience)");
+    private static final java.util.regex.Pattern NO = java.util.regex.Pattern.compile("(?i)^\\W*(no|not|don't|stop|wait|later|nope)\\b|\\b(not (yet|now|here|today|like this)|slow down|another time|maybe later|ask me (again|later))\\b|\\bi (can't|won't|shouldn't)\\b(?!.{0,14}\\b(wait|stop|say no|help|resist|think|breathe|believe|look away)\\b)");
     private static final java.util.regex.Pattern P_HANDS = java.util.regex.Pattern.compile("(?i)\\b(hold|take|give me|squeeze)\\b.{0,12}\\b(hands?)\\b"), P_HUG = java.util.regex.Pattern.compile("(?i)\\b(hug|cuddle|hold (you|me)|come here)\\b"), P_DANCE = java.util.regex.Pattern.compile("(?i)\\b(dance)\\b"), P_KISS = java.util.regex.Pattern.compile("(?i)\\bkiss\\b");
 
     /** What the player has asked for, if it's one of those things, and it can happen. */
@@ -2271,7 +2301,29 @@ public final class Talk {
         boolean own = !r.care() && can.containsKey(r.does()) && Set.of("steady", "back", "propose", "wedding", "iloveyou", "break", "gift").contains(r.does());
         if (!own) {
             deed(r.act());
-            speak(r.say().startsWith("@") ? r.say().substring(1) : r.say());
+            String line = r.say().startsWith("@") ? r.say().substring(1) : r.say();
+            if (bursts(r)) {
+                // there was more of that sentence, and it'll have to wait
+                speak(cut(line));
+                this.wait = Math.min(this.wait, 16);
+                this.next = () -> {
+                    this.last = "sudden";
+                    kissed("sudden");
+                    this.next = () -> {
+                        // what they were going to say is gone for good
+                        does("clip:forehead wait:50");
+                        speak("@after.deep");
+                        does("stop");
+                        this.next = this::back;
+                    };
+                };
+                if (!r.remember().isEmpty()) {
+                    this.bond.fact(day(this.you), r.remember());
+                }
+                love(Math.max(0, r.love()) * 2);
+                return;
+            }
+            speak(line);
             Duo d = Duo.of(this.you);
             if (d != null && d.clip.equals("near.whisper")) {
                 // and then you can see their face again

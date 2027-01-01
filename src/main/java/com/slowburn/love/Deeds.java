@@ -31,6 +31,7 @@ final class Deeds {
             two("cheek", "near.cheek", "lay your hand on their cheek", "\\b(hand|palm|fingers?|fingertips|thumb|cup|cups|touch|touches|caress\\w*|stroke\\w*|brush\\w*|trace\\w*)\\b.{0,36}\\b(cheek|cheekbone|face|jaw|chin)\\b"),
             two("forehead", "forehead", "rest your forehead against theirs", "\\bforeheads?\\b.{0,30}\\b(against|to|on|together|touch\\w*|rest\\w*)\\b|\\b(rest|lean|press|touch)\\w*\\b.{0,16}\\bforeheads?\\b"),
             two("hands", "hands", "take both their hands, with your fingers between theirs", "\\b(take|hold|reach|squeeze|lace|thread|interlac|intertwin|slip|grab|catch|find|link)\\w*\\b.{0,30}\\b(hands?|fingers?|palms?)\\b|\\b(hands?|fingers?|fingertips)\\b.{0,30}\\byour (hands?|fingers?|palm|knuckles)\\b"),
+            two("pull", "near.pull", "put an arm round their waist and pull them in close, until you're nearly nose to nose", "\\b(pull|draw|tug|drag|bring|gather)\\w*\\b.{0,16}\\b" + YOU + "\\b.{0,20}\\b(close|closer|in|against|towards?|by)\\b|\\b(arm|hand|hands)\\b.{0,20}\\bwaist\\b"),
             two("shoulder", "near.shoulder", "put your hand on their shoulder", "\\b(hand|palm|touch\\w*|pat\\w*|squeez\\w*|nudg\\w*|bump\\w*)\\b.{0,24}\\b(shoulder|arm|sleeve|elbow)\\b"),
             two("lean", "near.lean", "step closer and lean in, and look at them", "\\b(lean|bend|inch|edge|shift|step|move|come|draw|drift|scoot|sway)\\w*\\b.{0,16}\\b(in|closer|nearer|forward|towards? " + YOU + ")\\b|\\bclos(e|es|ing) the (gap|distance|space)\\b"),
             one("hide", "one.hide", 70, "hide your smile behind your hand", "\\b(cover|hide|bur(y|ies)|hand (over|to|in front of))\\w*\\b.{0,24}\\b(face|mouth|eyes|smile|grin|blush)\\b"),
@@ -52,7 +53,7 @@ final class Deeds {
             one("smile", "one.smile", 70, "smile at them", "\\b(smil|grin|beam|smirk)\\w*\\b|\\bcorners? of\\b.{0,16}\\bmouth\\b"));
 
     /** Things that belong to what can happen next, and not to what goes with a sentence. */
-    static final Pattern KISS = Pattern.compile("(?i)\\bkiss\\w*\\b"), HUG = Pattern.compile("(?i)\\b(hug|embrac|arms (around|round)|pulls? (you|them|him|her) (close|in|into)|holds? (you|them) (close|tight))\\w*\\b"), DANCE = Pattern.compile("(?i)\\b(danc|twirl|waltz|spins? you)\\w*\\b");
+    static final Pattern KISS = Pattern.compile("(?i)\\bkiss\\w*\\b"), HUG = Pattern.compile("(?i)\\b(hug|embrac|arms (around|round)|pulls? (you|them|him|her) into|holds? (you|them) (close|tight))\\w*\\b"), DANCE = Pattern.compile("(?i)\\b(danc|twirl|waltz|spins? you)\\w*\\b");
 
     /** The one that's called this, or that's meant by this. Nothing, if there's nothing to be seen of it. */
     static Deed of(String s, List<Deed> can) {

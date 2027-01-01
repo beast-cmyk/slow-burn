@@ -34,7 +34,7 @@ public class Check {
     private record Step(String name, String who, String scene, int love, int time, boolean rain, Wear wear, int pick) {
     }
 
-    private static final Step[] STEPS = { new Step("deeds", "mira", "flirt.stare", 700, 3000, false, null, 0), new Step("dinner", "mira", "date.dinner", 700, 12600, false, null, 3), new Step("beside", "theo", "", 700, 3000, false, null, 0) };
+    private static final Step[] STEPS = { new Step("still", "mira", "flirt.burn.still", 700, 3000, false, null, 2), new Step("pull", "raf", "flirt.burn.argue", 700, 12400, false, null, 1), new Step("hold", "isla", "flirt.burn.cup", 700, 3000, false, null, 2) };
 
     /** From this moment to that one: how far a hand slides, and what it holds down. */
     private static final String HANDS = "20 30 0 0 W | 34 50 0 0 L | 60 70 2.4 -0.9 - | 74 90 0 0 L | 96 106 -4.6 1.0 - | 110 126 0 0 L | 132 142 2.4 0 - | 146 162 0 0 L | 176 196 0 0 L | 200 236 3.5 0 L | 240 262 -4.5 -1.0 L | 270 296 -2.0 1.6 L | 300 318 0 0 S | 318 336 0 0 W | 340 362 4 -0.5 O | 370 400 0 0 L";

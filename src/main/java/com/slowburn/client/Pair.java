@@ -328,7 +328,7 @@ public final class Pair {
                     own = true;
                     // palm to palm, and each finger goes in between two of theirs
                     boolean dine = c.at(role, Clip.TABLE, t) > 0.5f;
-                    p = you.real ? new Vector3f(mine * (dine ? 4.0f : 4.9f) + 0.14f, dine ? 19.4f : 18.6f, -0.25f).div(sm) : new Vector3f(mine * 6.2f, 13.2f, 0);
+                    p = you.real ? new Vector3f(mine * (dine ? 4.0f : 4.7f) + 0.14f, dine ? 19.4f : 21.8f, -0.25f).div(sm) : new Vector3f(mine * 6.2f, 13.2f, 0);
                     pole.set(mine * 0.35f, -1, -0.15f);
                     in = new Vector3f(0, -0.12f, 1);
                     to = new Vector3f(-mine * 0.12f, 1, 0.16f);

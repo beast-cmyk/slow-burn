@@ -445,6 +445,11 @@ public final class Stage {
             default -> 0;
         });
         Vec3 look = ahead.scale(1 - k).add(to.scale(k)).normalize();
+        if (s.name.equals("hands")) {
+            // at them, and at what your hands are doing
+            Vec3 held = s.at.add(0, 21.8f * FolkRenderer.SIZE, 0).subtract(at).normalize();
+            look = look.add(held.subtract(look).scale(0.18 + 0.12 * Mth.sin(s.age * 0.035f))).normalize();
+        }
         if (s.name.startsWith("near.")) {
             // it's their face that you look at
             look = new Vec3(look.x, Math.max(look.y, -0.2), look.z).normalize();
