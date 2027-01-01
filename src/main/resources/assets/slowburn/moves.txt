@@ -477,12 +477,12 @@ b 110 ht=-30
 b 140 ht=0 hb=2
 ab 160 tb=8
 clip forehead 120 loop
-a 0 z=-6.9 tb=9 hb=14 lid=1 smile=0.4 blush=0.9 rh.cheek=1 lh.shoulder=1 open=0.4
-b 0 z=-6.9 tb=9 hb=14 lid=1 smile=0.4 blush=0.8 rh.shoulder=1 lh.hair=1
-ab 30 tb=8 open=0
-ab 60 tb=10 open=0.4
-ab 90 tb=8 open=0
-ab 120 tb=9 open=0.4
+a 0 onto=1 z=-6.5 tb=7 hb=15 lid=1 smile=0.4 blush=0.9 rh.cheek=1 lh.shoulder=1 open=0.4
+b 0 onto=1 z=-6.5 tb=7 hb=15 lid=1 smile=0.4 blush=0.8 rh.shoulder=1 lh.cheek=1
+ab 30 tb=6 open=0
+ab 60 tb=8 open=0.4
+ab 90 tb=6 open=0
+ab 120 tb=7 open=0.4
 clip one.crossed 10
 a 0 raf=38 re=96 rao=-22 rat=-20 laf=44 le=100 lao=-20 lat=-20
 clip one.hips 10

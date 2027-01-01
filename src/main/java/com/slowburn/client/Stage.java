@@ -381,6 +381,12 @@ public final class Stage {
             to = face.add(eyes.subtract(face).scale(w)).subtract(at).normalize();
             return new Sight(at, to, up);
         }
+        if (s.name.equals("forehead")) {
+            // so near that there's nothing but their closed eyes
+            Vec3 on = turn(new Vector3f(0, 0, 1), my), eyes = world(s, you.point(you.head, 0, 3.5f, 3.4f), theirs, your);
+            at = eyes.subtract(on.scale(0.19)).add(0, 0.045, 0);
+            return new Sight(at, eyes.subtract(at).normalize(), up);
+        }
         if (s.name.startsWith("hug")) {
             // over their shoulder, with their hair at the edge of it
             Vec3 on = turn(new Vector3f(0, 0, 1), my), right = on.cross(new Vec3(0, 1, 0));
