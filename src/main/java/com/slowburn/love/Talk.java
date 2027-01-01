@@ -1230,7 +1230,10 @@ public final class Talk {
         Duo d = Duo.play(this.you, this.them, "kiss." + kind, 0);
         d.age = 0;
         tell("kiss." + kind);
-        Gossip.seen(this.you, this.them, "kiss");
+        if (!kind.equals("slow")) {
+            // nobody else is there, for that one
+            Gossip.seen(this.you, this.them, "kiss");
+        }
         boolean lips = !kind.equals("hand") && !kind.equals("forehead");
         if (lips) {
             this.bond.kisses++;

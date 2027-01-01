@@ -5,6 +5,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.util.Mth;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 
@@ -30,7 +31,8 @@ final class Tunes {
                     stop();
                 }
             } else {
-                this.volume = Math.min(0.75f, this.volume + 0.015f);
+                // there are quieter things to listen to
+                this.volume += Mth.clamp((Wall.quiet() ? 0.2f : 0.75f) - this.volume, -0.02f, 0.015f);
             }
         }
 

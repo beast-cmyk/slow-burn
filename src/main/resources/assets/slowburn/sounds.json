@@ -110,5 +110,85 @@
     "stream": false
    }
   ]
+ },
+ "touch": {
+  "sounds": [
+   {
+    "name": "slowburn:touch",
+    "stream": false
+   }
+  ]
+ },
+ "cross": {
+  "sounds": [
+   {
+    "name": "slowburn:cross",
+    "stream": false
+   }
+  ]
+ },
+ "hair": {
+  "sounds": [
+   {
+    "name": "slowburn:hair",
+    "stream": false
+   }
+  ]
+ },
+ "fingers": {
+  "sounds": [
+   {
+    "name": "slowburn:fingers",
+    "stream": false
+   }
+  ]
+ },
+ "closer": {
+  "sounds": [
+   {
+    "name": "slowburn:closer",
+    "stream": false
+   }
+  ]
+ },
+ "round": {
+  "sounds": [
+   {
+    "name": "slowburn:round",
+    "stream": false
+   }
+  ]
+ },
+ "rub": {
+  "sounds": [
+   {
+    "name": "slowburn:rub",
+    "stream": false
+   }
+  ]
+ },
+ "kiss": {
+  "sounds": [
+   {
+    "name": "slowburn:kiss_1",
+    "stream": false
+   },
+   {
+    "name": "slowburn:kiss_2",
+    "stream": false
+   },
+   {
+    "name": "slowburn:kiss_3",
+    "stream": false
+   },
+   {
+    "name": "slowburn:kiss_4",
+    "stream": false
+   },
+   {
+    "name": "slowburn:kiss_5",
+    "stream": false
+   }
+  ]
  }
 }

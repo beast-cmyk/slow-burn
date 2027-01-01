@@ -6,7 +6,7 @@ license="All rights reserved"
 modId="slowburn"
 version="${version}"
 displayName="Slow Burn"
-credits="Bodies, faces and eyes from MakeHuman (CC0), www.makehumancommunity.org"
+credits="Bodies, faces and eyes from MakeHuman (CC0), www.makehumancommunity.org. Sounds placed with the KEMAR head measurements by Gardner and Martin, MIT Media Lab"
 authors="beast-cmyk"
 description='''
 A small town by the sea, and ten people in it who are worth getting to know. Talk, flirt, give them flowers, take them
