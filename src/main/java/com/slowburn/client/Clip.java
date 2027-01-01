@@ -13,18 +13,22 @@ import java.util.Map;
 /** Something two bodies do together, or one does by itself, as it's written down in moves.txt. */
 public final class Clip {
     /** What a hand can hold on to, on the other one's body or on its own. */
-    public static final String[] HOLDS = { "cheek", "waist", "back", "shoulder", "hair", "chest", "low", "high", "collar", "face", "heart", "knee", "glass", "round", "lips", "under", "ear" };
+    public static final String[] HOLDS = { "cheek", "waist", "back", "shoulder", "hair", "chest", "low", "high", "collar", "face", "heart", "knee", "glass", "round", "lips", "under", "ear", "beside" };
     /** After the joints: how far their lips have found each other, then where each hand is, how far a mouth has found a forehead, and what's left between two mouths that haven't quite met. */
-    public static final int MEET = Pose.N, RIGHT = MEET + 1, LEFT = RIGHT + HOLDS.length, ONTO = LEFT + HOLDS.length, GAP = ONTO + 1, TABLE = GAP + 1, ALL = TABLE + 1;
+    public static final int MEET = Pose.N, RIGHT = MEET + 1, LEFT = RIGHT + HOLDS.length, ONTO = LEFT + HOLDS.length, GAP = ONTO + 1, TABLE = GAP + 1, SWAY = TABLE + 1, ALL = SWAY + 1;
 
     private static Map<String, Clip> all;
     public final int ticks;
     public final boolean loop;
     private final float[][][] track;
 
-    private Clip(int ticks, boolean loop, int roles) {
+    /** Where it goes back to when it's over, if that isn't the beginning: what happens before that only happens once. */
+    private final int from;
+
+    private Clip(int ticks, boolean loop, int from, int roles) {
         this.ticks = ticks;
         this.loop = loop;
+        this.from = from;
         this.track = new float[roles][ALL][];
     }
 
@@ -44,7 +48,7 @@ public final class Clip {
                         continue;
                     }
                     if (w[0].equals("clip")) {
-                        c = new Clip(Integer.parseInt(w[2]), Arrays.asList(w).contains("loop"), 2);
+                        c = new Clip(Integer.parseInt(w[2]), w.length > 3 && w[3].equals("loop"), w.length > 4 ? Integer.parseInt(w[4]) : 0, 2);
                         all.put(w[1], c);
                         continue;
                     }
@@ -74,6 +78,9 @@ public final class Clip {
         }
         if (n.equals("table")) {
             return TABLE;
+        }
+        if (n.equals("sway")) {
+            return SWAY;
         }
         if (n.equals("gap")) {
             return GAP;
@@ -113,8 +120,8 @@ public final class Clip {
         if (k == null) {
             return 0;
         }
-        if (this.loop) {
-            t %= this.ticks;
+        if (this.loop && t >= this.ticks) {
+            t = this.from + (t - this.from) % (this.ticks - this.from);
         }
         int n = k.length;
         if (t <= k[0]) {

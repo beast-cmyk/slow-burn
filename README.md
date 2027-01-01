@@ -75,7 +75,7 @@ You lead it, and they answer. Pick "Kiss them your own way.", type *let me kiss 
 | **Hold right click** | theirs close on yours, for as long as you hold it |
 | **W / S** | closer, or back. Draw back and wait, and they come to you |
 | **A / D** | tilt your head |
-| **G** | who moves. *Only you:* they stay as they are, and your mouth goes where you slide. *Together:* their lips stay on yours, and whatever you do, you both do. Slide sideways to turn round with them, up and down to tip your heads, W and S to sway |
+| **G** | who moves. *Only you:* they stay as they are, and your mouth goes where you slide. *Together:* their lips stay on yours, and whatever you do, you both do. Slide sideways to turn round with them, up and down to tip your heads. You sway from foot to foot while you kiss: **W** for more of it, **S** for less |
 | **Shift + slide** | your right hand: along a cheek, behind an ear, through their hair, to the back of their head |
 | **Ctrl + slide** | your left hand, on the other side. Both, and you've got their face in your hands |
 | **...and hold left click** | that hand holds on, gently |

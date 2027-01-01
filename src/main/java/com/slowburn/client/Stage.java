@@ -142,6 +142,7 @@ public final class Stage {
         if (s.clip != null && !moved) {
             s.old = s.clip;
             s.oldAge = s.age;
+            s.was.recall(s.now);
         }
         s.led = s.lead;
         if (s.lead != null) {
@@ -511,7 +512,9 @@ public final class Stage {
         }
         boolean first = s.a == mc.player.getId(), kiss = kiss(s), dance = s.name.startsWith("dance") || s.name.equals("spin");
         // where everything will be when the next picture is drawn
+        s.now.peek = s.was.peek = true;
         solve(s, a, b, s.age + 1, 1);
+        s.now.peek = s.was.peek = false;
         // side by side: at the view, and at them, and at the view again. Always at them when they're speaking
         boolean view = s.name.equals("sit") || s.name.equals("lean");
         float want = !view || Live.talks(first ? s.b : s.a) ? 1 : s.age < 60 ? 0 : 0.5f - 0.5f * Mth.cos((s.age - 60) * 0.026f);
@@ -646,8 +649,8 @@ public final class Stage {
         float mine = Mth.lerp(pt, s.leanO, s.lean), theirs = Mth.lerp(pt, s.followO, s.follow);
         boolean first = own(a);
         // both of them count from where you are towards them
-        slide(p, yaw + (first ? 0 : 180), first ? mine : theirs, () -> put(a, s.now.a, s.now.pa, s.now.sa, s, p, to, c, yaw, light, sway));
-        slide(p, yaw + (first ? 0 : 180), first ? theirs : mine, () -> put(b, s.now.b, s.now.pb, s.now.sb, s, p, to, c, yaw + 180, light, sway));
+        slide(p, yaw + (first ? 0 : 180), first ? mine : theirs, () -> put(a, s.now.a, s.now.pa, s.now.sa, s, p, to, c, yaw, light, sway + 0.55f * s.now.swish));
+        slide(p, yaw + (first ? 0 : 180), first ? theirs : mine, () -> put(b, s.now.b, s.now.pb, s.now.sb, s, p, to, c, yaw + 180, light, sway - 0.55f * s.now.swish));
     }
 
     /** Eyes that find each other, or look at a mouth; and lips that aren't still when they're kissed. */
@@ -754,7 +757,7 @@ public final class Stage {
             k = k * k * (3 - 2 * k);
             n.a.from(o.a, o.pa, n.pa, k);
             n.b.from(o.b, o.pb, n.pb, k);
-        } else if (t >= BLEND) {
+        } else if (t >= BLEND && !n.peek) {
             s.old = null;
         }
     }
@@ -766,6 +769,7 @@ public final class Stage {
         n.b.slim = slim(b);
         shape(n.a, a);
         shape(n.b, b);
+        n.clock = t;
         breathe(n.pa, a, t);
         breathe(n.pb, b, t);
     }

@@ -55,6 +55,9 @@ final class Flesh {
 
     static void forget() {
         RELIEF.clear();
+        DOTS.clear();
+        Hand.forget();
+        Solid.forget();
         ALL.clear();
         cloth = null;
     }
@@ -353,6 +356,46 @@ final class Flesh {
     }
 
     private static final float[][] M = new float[11][12];
+    private static final float[] P = new float[3];
+
+    private static final Map<String, float[]> DOTS = new HashMap<>();
+
+    /** Places all over somebody's head and neck, in the space of the head, three numbers for each: enough of them to know when it runs into something. */
+    static float[] dots(String id) {
+        return DOTS.computeIfAbsent(id, n -> {
+            Someone s = get(n);
+            java.util.HashSet<Long> been = new java.util.HashSet<>();
+            float[] o = new float[3000];
+            int c = 0;
+            for (int i = 0; s != null && i < places && i * 9 < s.at.length && c < o.length; i++) {
+                for (int e = 0; e < 3; e++) {
+                    if (part[i * 3 + e] == 2 && (much[i * 3 + e] & 255) > 190) {
+                        float x = s.at[i * 9 + e * 3], y = s.at[i * 9 + e * 3 + 1], z = s.at[i * 9 + e * 3 + 2], g = z > 1.5f && Math.abs(x) < 2.4f ? 0.42f : 0.8f;
+                        if (x * x / 16 + (y - 3.4f) * (y - 3.4f) / 42 + z * z / 34 > 0.3f && been.add(Math.round(x / g) * 1000003L + Math.round(y / g) * 1009L + Math.round(z / g))) {
+                            o[c++] = x;
+                            o[c++] = y;
+                            o[c++] = z;
+                        }
+                    }
+                }
+            }
+            return java.util.Arrays.copyOf(o, c);
+        });
+    }
+
+    /** The skin of a right forearm and a right hand, in its own space; nothing where there's something else. */
+    static float[][] forearm(String id) {
+        Someone s = get(id);
+        float[][] o = new float[places][];
+        for (int i = 0; s != null && i < places && i * 9 < s.at.length; i++) {
+            for (int e = 0; e < 3; e++) {
+                if (part[i * 3 + e] == 5 && (much[i * 3 + e] & 255) > 120) {
+                    o[i] = new float[] { s.at[i * 9 + e * 3], s.at[i * 9 + e * 3 + 1], s.at[i * 9 + e * 3 + 2] };
+                }
+            }
+        }
+        return o;
+    }
 
     private static void put(float[] o, Matrix4f m) {
         o[0] = m.m00();
@@ -383,7 +426,9 @@ final class Flesh {
         put(M[10], d.lower[3]);
         float[] at = s.at;
         // a wrist turns over a little at a time, from the elbow down
-        float palm = v[Pose.PALM] * Mth.DEG_TO_RAD, wrist = v[Pose.WRIST] * Mth.DEG_TO_RAD, right = v[Pose.RGRIP] * Mth.DEG_TO_RAD, left = v[Pose.LGRIP] * Mth.DEG_TO_RAD;
+        float palm = v[Pose.PALM] * Mth.DEG_TO_RAD, wrist = v[Pose.WRIST] * Mth.DEG_TO_RAD;
+        Hand hand = Hand.of(s.id);
+        float[][] right = d.fingers(0, v), left = d.fingers(1, v);
         for (int i : l.places) {
             float x = 0, y = 0, z = 0;
             for (int e = 0; e < 3; e++) {
@@ -407,27 +452,16 @@ final class Flesh {
                     f = f * co - b0 * si;
                 }
                 int p = part[i * 3 + e];
-                if (b < -4.7f && (p == 5 && right != 0 || p == 6 && left != 0)) {
-                    float s = p == 5 ? 1 : -1, r = p == 5 ? right : left, a0 = a * s;
-                    // a thumb has its own ideas
-                    if (a0 > 0.5f && b > -5.9f && f > 0.45f && a0 - 0.5f > (-5.6f - b) * 1.4f) {
-                        // it comes round over whatever's in the hand
-                        float g = Mth.clamp((a0 - 0.5f) / 0.35f, 0, 1) * Math.max(0, r) * 0.5f, si = Mth.sin(g), co = Mth.cos(g), a1 = a0 - 0.5f, f1 = f - 0.78f;
-                        a = (a1 * co + f1 * si * 0.6f + 0.5f) * s;
-                        f = f1 * co - a1 * si + 0.78f;
-                    } else if (b < -5.3f) {
-                        // fingers bend where they've got joints: first in the middle, and then at the knuckle
-                        float g = Mth.clamp((-6.0f - b) / 0.34f, 0, 1) * r * 0.62f, si = Mth.sin(g), co = Mth.cos(g), a1 = a0 - 0.42f, b1 = b + 6.0f;
-                        a0 = a1 * co - b1 * si + 0.42f;
-                        float b2 = b1 * co + a1 * si - 6.0f;
-                        g = Mth.clamp((-5.3f - b) / 0.42f, 0, 1) * r * 0.74f;
-                        si = Mth.sin(g);
-                        co = Mth.cos(g);
-                        a1 = a0 - 0.16f;
-                        b1 = b2 + 5.45f;
-                        a = (a1 * co - b1 * si + 0.16f) * s;
-                        b = b1 * co + a1 * si - 5.45f;
-                    }
+                if (b < -4.2f && (p == 5 || p == 6)) {
+                    // every finger bends where it's got joints
+                    float s = p == 5 ? 1 : -1;
+                    P[0] = a * s;
+                    P[1] = b;
+                    P[2] = f;
+                    hand.skin(P, p - 5, i, p == 5 ? right : left);
+                    a = P[0] * s;
+                    b = P[1];
+                    f = P[2];
                 }
                 if ((p == 5 || p == 6) && d.swing[p - 5] != null) {
                     float r = d.twist[p - 5] * Mth.clamp((-b - 0.6f) / 3.0f, 0, 1), si = Mth.sin(r), co = Mth.cos(r), a0 = a, j = Mth.clamp((-b - 3.6f) / 1.0f, 0, 1);
