@@ -220,6 +220,18 @@ ab 688 meet=0 pucker=0 hs=0 ht=0 open=0.1
 ab 706 z=-5.4 tb=6 hb=3 smile=0.45 open=0
 a 724 rh.cheek=1 lh.shoulder=1
 b 724 rh.waist=1 lh.back=1
+# this one's led by whoever's playing: see Lead. Here's only how they stand, and where hands are until they go somewhere else
+clip kiss.yours 400 loop
+ab 0 z=-5.4 tb=8 raf=4 laf=4 re=10 le=10 rao=3 lao=3 blush=0.8
+a 0 lh.shoulder=1 rh.waist=1
+b 0 rh.waist=1 lh.back=1
+a 150 rh.waist=1 rh.back=0 lh.shoulder=1 lh.back=0
+a 200 rh.back=1 rh.waist=0
+a 210 lh.back=1 lh.shoulder=0
+a 350 rh.back=1 rh.waist=0 lh.back=1 lh.shoulder=0
+a 400 lh.back=0 lh.shoulder=1 rh.back=0 rh.waist=1
+ab 200 tb=8.8
+ab 400 tb=8
 clip kiss.peck 86
 ab 0 z=-9 raf=4 laf=4 re=10 le=10 rao=3 lao=3 blush=0.4 meet=0 pucker=0
 a 0 smile=0.4

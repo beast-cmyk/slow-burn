@@ -220,3 +220,5 @@ own slow.1 = Slowly. Yes. I have been told that I do everything too quickly and 
 own slow.2 = I had a remark prepared. I appear to have left it on your mouth.
 own glass.2 = So that is where you end. I had wondered. ... Leave it there a while. I'm not finished being surprised.
 own wall.photo = I do not pose. ... Was it any good? || You might have told me. I'd have looked colder. It's expected of me.
+own yours.1 = I am not accustomed to being led. ... Proceed.
+own yours.2 = I had intended to remain composed. I should like it noted that I intended to.

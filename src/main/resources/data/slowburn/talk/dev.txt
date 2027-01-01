@@ -185,3 +185,5 @@ own slow.1 = Slow's good. I'm good at slow. I'll be. // * He takes your face bet
 own slow.2 = I forgot to be frightened. I noticed it, in the middle. I wasn't. At all.
 own glass.2 = My hand's too big. It goes right off the edge. // * He makes it smaller, somehow. // There. That's you, in the middle.
 own wall.photo = I smiled! I never smile in time! || Was I in it? All of me? Usually it's only my shoulder.
+own yours.1 = I won't move. I might. I'll try not to. // * He puts his hands behind his back, and then he doesn't know what to do with them.
+own yours.2 = You touched my face. // * He puts his own hand there, where yours was. // I'm going to remember which bit.

@@ -167,3 +167,5 @@ own slow.1 = Slowly. Good. The best things all want time. Hush, now, and keep st
 own slow.2 = I could taste sugar. That was you. I haven't had any sugar.
 own glass.2 = You're warm. You're WARM. Oh, look at me, crying on the inside of a window like a lost cat.
 own wall.photo = I've got flour on my nose, haven't I? You took a picture of me with flour on my nose. || Send one to my mother. I haven't got a mother. Somebody forgot to write me one. Keep it yourself, then.
+own yours.1 = You want to do it? Well, my hands are all over flour, so somebody'd better.
+own yours.2 = You're good at that. You've got baker's hands. Warm, and not in a hurry.

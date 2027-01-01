@@ -195,3 +195,5 @@ own slow.1 = At the slow march, then. // * She takes off her gloves. She has nev
 own slow.2 = I lost my bearings. I don't lose my bearings. ... Which way's the wall?
 own glass.2 = Hand recognised. // * Her voice isn't quite steady. // Pass, friend.
 own wall.photo = Who authorised that? ... Was I standing straight? || That's going in a file. My file. The one with only you in it.
+own yours.1 = You have the command. // * She stands at ease. She isn't at ease at all.
+own yours.2 = I've never handed over a post before. // * She's pink to the ears. // You may have it again.

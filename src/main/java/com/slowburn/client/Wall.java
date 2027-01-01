@@ -60,6 +60,9 @@ public final class Wall {
 
     /** The same thing in any kiss: in the others it comes and goes as their lips do. And in all of them, it's half up to you. */
     static float press(Stage.Scene s, float t) {
+        if (s.lead != null) {
+            return s.lead.warm();
+        }
         float near = Mth.clamp((s.clip.at(0, Pose.PUCKER, Math.min(t, s.clip.ticks)) - 0.6f) / 0.4f, 0, 1), you = Stage.given(s) * near * (Stage.given(s) > 0 ? 2.6f : 1.5f);
         // they never do quite all of it: the last quarter is yours
         return Mth.clamp((s.name.equals("kiss.slow") ? press(t) : theirs(near, t)) * 0.76f + you, 0, 1);
@@ -71,24 +74,19 @@ public final class Wall {
     }
 
     private static float pressed, held;
-    private static int landed, breathed, parted;
+    private static int breathed, parted;
     private static boolean side;
 
     /** What it does to you, at the moment when it lands and at the moment when it lets go. */
     private static void kissed(Stage.Scene s) {
         float k = press(s, s.age);
         boolean slow = s.name.equals("kiss.slow");
-        landed++;
         breathed++;
         parted++;
-        if (k > 0.15f && pressed <= 0.15f && landed > 14) {
-            landed = 0;
-            sound(Reg.PRESS.get(), slow ? 1 : 1.06f, slow ? 0.3f : 0.2f);
-        }
         if (k > 0.6f && pressed <= 0.6f) {
-            beat(0.9f, slow ? 0.5f : 0.45f);
+            beat(0.9f, 0.3f);
         } else if (k > 0.6f && s.age % 24 == 0) {
-            beat(0.3f + 0.3f * k, 0.12f + 0.3f * k);
+            beat(0.3f + 0.3f * k, 0.08f + 0.18f * k);
         }
         float near = Mth.clamp(s.clip.at(0, Pose.PUCKER, Math.min(s.age, s.clip.ticks)), 0, 1);
         if ((k < 0.4f && pressed >= 0.4f || near < 0.6f && held >= 0.6f) && parted > 16) {
@@ -134,7 +132,7 @@ public final class Wall {
     private static SoundInstance going;
     private static String during = "";
 
-    private static void sound(SoundEvent e, float pitch, float loud) {
+    static void sound(SoundEvent e, float pitch, float loud) {
         Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(e, pitch, loud));
     }
 
@@ -206,6 +204,10 @@ public final class Wall {
     static void tick(Minecraft mc, Stage.Scene s) {
         quiet = s != null && (s.name.equals("hug.held") || s.name.startsWith("kiss") || s.name.equals("glass"));
         title(mc, s);
+        if (quiet && s.age < 3) {
+            // the game's own music can wait
+            mc.getMusicManager().stopPlaying();
+        }
         if (s == null || !s.name.equals(during)) {
             hush();
         }
@@ -216,7 +218,19 @@ public final class Wall {
         int t = s.age;
         his = mc.level.getEntity(mc.player != null && s.a == mc.player.getId() ? s.b : s.a) instanceof Person p && !p.who().her;
         around(s, t);
-        if (Stage.kiss(s) && !s.name.equals("kiss.forehead")) {
+        if (s.lead != null) {
+            // they breathe, whatever you do
+            int u = t % 92;
+            if (u == 20) {
+                sound(who(Reg.NEAR_IN, Reg.HIS_NEAR_IN), 1, 0.6f);
+            } else if (u == 50) {
+                side = !side;
+                sound(side ? who(Reg.NEAR_LEFT, Reg.HIS_LEFT) : who(Reg.NEAR_RIGHT, Reg.HIS_RIGHT), 1, 0.7f);
+            }
+            if (s.lead.warm() > 0.4f && t % 22 == 0) {
+                beat(0.3f + 0.3f * s.lead.warm(), 0.2f);
+            }
+        } else if (Stage.kiss(s) && !s.name.equals("kiss.forehead")) {
             if (s.name.equals("kiss.slow") && t > 4) {
                 int u = ((t - FIRST) % EACH + EACH) % EACH;
                 if (u == 0) {
@@ -237,14 +251,14 @@ public final class Wall {
             // your heart finds out that there's no hurry
             if (t == 1 || t >= next || next - t > 60) {
                 next = t + 17 + Math.min(11, t / 45);
-                beat(0.35f, 0.5f - Math.min(0.15f, t * 0.0003f));
+                beat(0.35f, 0.32f - Math.min(0.1f, t * 0.0002f));
             }
         } else if (s.name.equals("glass") && t % 26 == 0) {
-            beat(0.4f, 0.4f);
+            beat(0.4f, 0.28f);
         }
     }
 
-    private static void beat(float seen, float heard) {
+    static void beat(float seen, float heard) {
         Hud.beat = Math.max(Hud.beat, seen);
         sound(Reg.HEART.get(), 0.95f, heard);
     }
@@ -276,7 +290,7 @@ public final class Wall {
             return;
         }
         switch (s.getSource()) {
-            case WEATHER, BLOCKS, NEUTRAL, AMBIENT -> e.setSound(null);
+            case WEATHER, BLOCKS, NEUTRAL, AMBIENT, MUSIC -> e.setSound(null);
             default -> {
             }
         }

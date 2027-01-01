@@ -47,6 +47,8 @@ public final class Stage {
         float sway, swayO;
         // a kiss answers: how far you've leant into it, and how far they've come after you. In sixteenths, towards them
         float lean, leanO, follow, followO, tilt, tiltO;
+        // and one that's yours, and the one that it was until a moment ago
+        Lead lead, led;
 
         Scene(int a, int b) {
             this.a = a;
@@ -138,8 +140,14 @@ public final class Stage {
             s.old = s.clip;
             s.oldAge = s.age;
         }
+        s.led = s.lead;
+        if (s.lead != null) {
+            s.lead.over();
+        }
+        boolean was = s.name != null && s.name.startsWith("kiss");
         s.clip = c;
         s.name = t.getString("clip");
+        s.lead = s.name.equals("kiss.yours") && s == mine() ? new Lead(was) : null;
         s.age = 0;
         s.turned = 0;
     }
@@ -172,10 +180,21 @@ public final class Stage {
     }
 
     static void end(int a, int b) {
-        ALL.removeIf(s -> s.a == a || s.b == b || s.a == b || s.b == a);
+        ALL.removeIf(s -> {
+            boolean it = s.a == a || s.b == b || s.a == b || s.b == a;
+            if (it && s.lead != null) {
+                s.lead.over();
+            }
+            return it;
+        });
     }
 
     static void forget() {
+        ALL.forEach(s -> {
+            if (s.lead != null) {
+                s.lead.over();
+            }
+        });
         ALL.clear();
         leave(Minecraft.getInstance());
     }
@@ -222,6 +241,12 @@ public final class Stage {
             Keys.outside();
         }
         out++;
+        if (s.lead != null) {
+            s.lead.tick(mc);
+            s.lead.taught();
+            wasX = mc.player.getYRot();
+            wasY = mc.player.getXRot();
+        }
         if (inside) {
             inside(mc, s);
             return;
@@ -330,6 +355,9 @@ public final class Stage {
         float mine = first ? s.now.sa : s.now.sb, theirs = first ? s.now.sb : s.now.sa, my = first ? yaw : yaw + 180, your = my + 180;
         Vec3 at = world(s, me.point(me.head, 0, 4.1f, 0), mine, my), face = world(s, you.point(you.head, 0, 3.3f, 3.6f), theirs, your);
         Vec3 ahead = turn(me.head.transformDirection(new Vector3f(0, 0, 1)).normalize(), my), up = turn(me.head.transformDirection(new Vector3f(0, 1, 0)).normalize(), my), to = face.subtract(at);
+        if (s.lead != null) {
+            return yours(s, me, you, mine, theirs, my, your, ahead, up);
+        }
         // from where eyes really are, a face that's this close is nothing but a nose
         double near = to.length(), back = Mth.clamp((kiss(s) ? 0.34 : 0.39) - near, 0, 0.26);
         to = to.normalize();
@@ -380,6 +408,40 @@ public final class Stage {
         return new Sight(at, ahead.scale(1 - k).add(to.scale(k)).normalize(), up);
     }
 
+    /** Your eyes are where your mouth has taken them. */
+    private static Sight yours(Scene s, Doll me, Doll you, float mine, float theirs, float my, float your, Vec3 ahead, Vec3 up) {
+        float[] l = s.now.lead;
+        Vec3 mouth = world(s, me.head.transformPosition(Flesh.mouth(me.who, 1)), mine, my), eyes = world(s, you.point(you.head, 0, 3.9f, 3.4f), theirs, your), lips = world(s, you.point(you.head, 0, 1.9f, 4.2f), theirs, your);
+        Vec3 over = up.subtract(ahead.scale(up.dot(ahead))).normalize();
+        float press = Lead.on(l) * l[Lead.LIPS], near = Mth.clamp(1.3f - l[Lead.GAP] * 0.5f, 0, 1), off = Mth.clamp((float) Math.hypot(l[Lead.X], l[Lead.Y]) / 2.4f, 0, 1);
+        Vec3 at = mouth.subtract(ahead.scale(0.112 - 0.016 * press)).add(over.scale(0.094 - 0.005 * press));
+        // not through their hair, or into the bridge of their nose
+        Vec3 head = world(s, you.point(you.head, 0, 3.6f, 0), theirs, your), away = at.subtract(head);
+        double least = 0.245;
+        if (away.length() < least) {
+            at = head.add(away.normalize().scale(least));
+        }
+        // what you look at: their eyes, or their mouth when there's something between you, or whatever of them you're kissing
+        Vec3 spot = world(s, you.head.transformPosition(new Vector3f(l[Lead.X] * 0.55f, 3.7f + l[Lead.Y] * 0.35f + 2.4f * Mth.clamp(l[Lead.Y] / 1.5f - 2, 0, 1), 3.2f)), theirs, your), face = eyes.add(lips.subtract(eyes).scale(0.45 * (1 - near)));
+        Vec3 to = face.add(spot.subtract(face).scale(off * near));
+        return new Sight(at, to.subtract(at).normalize(), up);
+    }
+
+    /** Where on the screen the place is that your mouth would go to. */
+    static float[] seen(Lead by, float[] l, float pt, int w, int h) {
+        Scene s = mine();
+        if (s == null || s.lead != by || eye == null || s.now.lead == null) {
+            return null;
+        }
+        boolean first = s.a == Minecraft.getInstance().player.getId();
+        Doll you = first ? s.now.b : s.now.a;
+        float y = Flesh.mouth(you.who, 0.3f).y + l[Lead.Y], yaw = Mth.lerp(pt, eye.yRotO, eye.getYRot()) * Mth.DEG_TO_RAD, pitch = Mth.lerp(pt, eye.xRotO, eye.getXRot()) * Mth.DEG_TO_RAD, lean = Mth.lerp(pt, rollO, roll) * Mth.DEG_TO_RAD;
+        Vec3 at = new Vec3(Mth.lerp(pt, eye.xo, eye.getX()), Mth.lerp(pt, eye.yo, eye.getY()), Mth.lerp(pt, eye.zo, eye.getZ())), p = world(s, you.head.transformPosition(new Vector3f(l[Lead.X], y, Flesh.relief(you.who, l[Lead.X], y)[0])), first ? s.now.sb : s.now.sa, first ? s.yaw + 180 : s.yaw).subtract(at);
+        Vec3 f = new Vec3(-Mth.sin(yaw) * Mth.cos(pitch), -Mth.sin(pitch), Mth.cos(yaw) * Mth.cos(pitch)), r = f.cross(new Vec3(0, 1, 0)).normalize(), u = r.cross(f);
+        double z = p.dot(f), x = p.dot(r), v = p.dot(u), k = h / 2.0 / Math.tan(Math.toRadians(Mth.lerp(pt, wideO, wide)) / 2), c = Mth.cos(lean), n = Mth.sin(lean);
+        return z < 0.05 ? null : new float[] { (float) (w / 2.0 + (x * c - v * n) / z * k), (float) (h / 2.0 - (v * c + x * n) / z * k) };
+    }
+
     private static Vec3 turn(Vector3f v, float yaw) {
         v.rotateY(-yaw * Mth.DEG_TO_RAD);
         return new Vec3(v.x, v.y, v.z);
@@ -411,7 +473,7 @@ public final class Stage {
             lookX = Mth.clamp(lookX + dx, -55, 55);
             lookY = Mth.clamp(lookY + dy, -35, 35);
         }
-        boolean lips = kiss && !s.name.equals("kiss.forehead");
+        boolean lips = kiss && !s.name.equals("kiss.forehead") && s.lead == null;
         answer(s, out > 6 && Math.abs(dx) < 45 ? dx : 0, out > 6 ? dy : 0, lips);
         if (lips) {
             // here it isn't your eyes that move, and there's always room for your hand to go on
@@ -439,7 +501,7 @@ public final class Stage {
         rollO = roll;
         roll += (lean - roll) * 0.35f;
         wideO = wide;
-        wide += ((kiss ? 69 : s.name.equals("glass") || s.name.equals("look") ? 60 : Hud.isNear() ? 58 - Math.min(8, s.age * 0.02f) : 66) - wide) * 0.08f;
+        wide += ((s.lead != null ? 69 - 11 * Mth.clamp(s.now.lead[Lead.GAP] * 0.4f, 0, 1) : kiss ? 69 : s.name.equals("glass") || s.name.equals("look") ? 60 : Hud.isNear() ? 58 - Math.min(8, s.age * 0.02f) : 66) - wide) * 0.08f;
         lids(s, q, kiss);
         flipped = false;
     }
@@ -447,6 +509,13 @@ public final class Stage {
     /** Your eyes close when you're kissed, and open again for a moment, because you want to see it. */
     private static void lids(Scene s, Pose q, boolean kiss) {
         float lid = q.v[Pose.LID], want = 0;
+        if (s.lead != null) {
+            // only as much as they'd do by themselves
+            want = 0.04f + 0.20f * s.lead.warm();
+            shutO = shut;
+            shut += (want - shut) * 0.15f;
+            return;
+        }
         closed = lid > 0.72f ? closed + 1 : 0;
         if (closed > 4) {
             int n = closed % 120;
@@ -534,7 +603,7 @@ public final class Stage {
                 Vector3f p = you.point(you.head, q.v[Pose.GY] < -0.5f ? 0 : i == 0 ? -1.2f : 1.2f, q.v[Pose.GY] < -0.5f ? 1.5f : 4, 4);
                 Live.look(q, me.head, new Vector3f(-p.x * theirs / mine, p.y * theirs / mine, -p.z * theirs / mine), 0.92f);
             }
-            if (kiss) {
+            if (s.lead == null && kiss) {
                 Live.kiss(q, t, i == 0);
                 float g = given(s) * (e instanceof Person ? 1 : 0);
                 if (g > 0) {
@@ -573,13 +642,29 @@ public final class Stage {
         p.scale(k, k, k);
         float swing = sway * 1.4f;
         if (e instanceof Person w) {
+            Locks.combs = s.lead == null ? null : hands(s.now.lead);
             Painter.folk(w.who(), w.wear(), d, q, p, to, light, OverlayTexture.NO_OVERLAY, swing, 0, sway);
+            Locks.combs = null;
         } else if (e instanceof AbstractClientPlayer y) {
             // nobody sees their own head
             boolean yours = own(y);
             You.draw(y, d, q, p, to, light, OverlayTexture.NO_OVERLAY, swing, 0, sway, !yours, !yours);
         }
         p.popPose();
+    }
+
+    /** What your hands do to their hair. */
+    static float[][] hands(float[] l) {
+        int n = 0;
+        float[][] o = new float[2][];
+        for (int h = 0; h < 2; h++) {
+            float k = l[Lead.THERE + h * Lead.HAND];
+            if (k > 0.05f) {
+                Vector3f p = Lead.hand(l, h), g = Lead.drag(l, h);
+                o[n++] = new float[] { p.x * 0.97f, p.y, p.z * 0.97f, g.x * k, g.y * k, g.z * k, 2.3f, k * (0.10f + 0.30f * l[Lead.GRIP + h * Lead.HAND]) };
+            }
+        }
+        return n == 0 ? null : java.util.Arrays.copyOf(o, n);
     }
 
     private static float size(Entity e) {
@@ -595,6 +680,10 @@ public final class Stage {
         n.stir = s.was.stir = kiss(s) ? 1 : 0;
         n.tilt = s.was.tilt = Mth.lerp(Math.min(1, pt), s.tiltO, s.tilt);
         ready(n, a, b, t);
+        boolean first = s.a == Minecraft.getInstance().player.getId();
+        n.lead = s.lead == null ? null : s.lead.at(Math.min(1, pt));
+        n.leads = s.was.leads = first;
+        s.was.lead = s.led == null ? null : s.led.at(1);
         n.solve(s.clip, s.clip.loop ? t : Math.min(t, s.clip.ticks), 1);
         if (s.old != null && t < BLEND) {
             Pair o = s.was;

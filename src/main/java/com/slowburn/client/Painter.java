@@ -124,18 +124,30 @@ public final class Painter {
         Locks near = Locks.get(name + size), fall = Locks.get(name + ".fall" + size);
         if (near != null) {
             Doll.at(p, d.head);
-            near.draw(p, v, light, over);
+            near.draw(p, v, light, over, Locks.combs);
             p.popPose();
         }
         if (fall != null) {
             // it hangs from where it begins, which for a tail is high up behind
             float jy = tail ? 1 : -2, jz = tail ? -7.6f : -4;
             Matrix4f m = new Matrix4f(d.head).translate(0, jy, jz);
-            Doll.at(p, mix(m, new Matrix4f(d.chest), 0.62f));
+            Matrix4f hung = mix(m, new Matrix4f(d.chest), 0.62f);
+            float[][] by = null;
+            if (Locks.combs != null) {
+                // the same hands, as they are for what hangs
+                Matrix4f to = new Matrix4f(hung).translate(0, -jy, -jz).invertAffine().mul(d.head);
+                by = new float[Locks.combs.length][];
+                for (int i = 0; i < by.length; i++) {
+                    float[] c = Locks.combs[i].clone();
+                    org.joml.Vector3f at = to.transformPosition(new org.joml.Vector3f(c[0], c[1], c[2])), go = to.transformDirection(new org.joml.Vector3f(c[3], c[4], c[5]));
+                    by[i] = new float[] { at.x, at.y, at.z, go.x, go.y, go.z, c[6], c[7] };
+                }
+            }
+            Doll.at(p, hung);
             p.mulPose(com.mojang.math.Axis.XP.rotationDegrees(Mth.clamp(-swayZ * 5, -14, 10)));
             p.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(Mth.clamp(-swayX * 5, -12, 12)));
             p.translate(0, -jy, -jz);
-            fall.draw(p, v, light, over);
+            fall.draw(p, v, light, over, by);
             p.popPose();
         }
     }

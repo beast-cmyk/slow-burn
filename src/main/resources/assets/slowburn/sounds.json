@@ -63,14 +63,6 @@
    }
   ]
  },
- "press": {
-  "sounds": [
-   {
-    "name": "slowburn:press",
-    "stream": false
-   }
-  ]
- },
  "breath_in": {
   "sounds": [
    {
@@ -335,6 +327,22 @@
   "sounds": [
    {
     "name": "slowburn:cross_m",
+    "stream": false
+   }
+  ]
+ },
+ "comb": {
+  "sounds": [
+   {
+    "name": "slowburn:comb",
+    "stream": false
+   }
+  ]
+ },
+ "skin": {
+  "sounds": [
+   {
+    "name": "slowburn:skin",
     "stream": false
    }
   ]

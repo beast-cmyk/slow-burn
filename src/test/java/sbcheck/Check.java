@@ -34,7 +34,39 @@ public class Check {
     private record Step(String name, String who, String scene, int love, int time, boolean rain, Wear wear, int pick) {
     }
 
-    private static final Step[] STEPS = { new Step("peck", "theo", "close.first", 700, 3000, false, null, 1) };
+    private static final Step[] STEPS = { new Step("yours", "mira", "yours", 700, 3000, false, null, 1), new Step("held", "theo", "held", 700, 9000, false, null, 2) };
+
+    /** From this moment to that one: how far a hand slides, and what it holds down. */
+    private static final String HANDS = "20 34 0 0 R | 34 44 1.2 -0.5 R | 44 56 -1.5 0.4 R | 56 64 0.2 -0.3 R | 64 74 0 0 W | 78 92 0 0 L | 108 126 0 0 L | 150 178 0 0 O | 190 216 1.6 -0.6 R | 216 228 -1.3 0.4 R | 228 242 1.5 -0.2 R | 242 262 0 0 RL | 270 288 0 0 L | 308 318 2.6 -1.0 - | 322 336 0 0 L | 346 358 -2.15 -3.7 - | 362 378 0 0 L | 388 398 0 3.6 - | 402 413 0 0 L | 420 426 0 2.3 - | 428 446 0 0 S | 448 458 -4.2 1.5 R | 458 470 0 0 R | 470 484 0.3 -0.2 B | 484 494 -0.5 0.3 B | 496 508 0 0 W | 510 530 0 0 L | 548 562 0 0 L";
+
+    private void hands(Minecraft mc) {
+        boolean on = this.scene.equals("kiss.yours");
+        String held = "";
+        for (String h : HANDS.split(" \\| ")) {
+            String[] w = h.split(" ");
+            if (on && this.aged >= Integer.parseInt(w[0]) && this.aged < Integer.parseInt(w[1])) {
+                mc.player.setYRot(mc.player.getYRot() + Float.parseFloat(w[2]));
+                mc.player.setXRot(mc.player.getXRot() + Float.parseFloat(w[3]));
+                held = w[4];
+            }
+        }
+        mc.options.keyShift.setDown(held.contains("R"));
+        mc.options.keySprint.setDown(held.contains("B"));
+        mc.options.keyAttack.setDown(held.contains("L"));
+        mc.options.keyUse.setDown(held.contains("O"));
+        mc.options.keyUp.setDown(held.contains("W"));
+        mc.options.keyDown.setDown(held.contains("S"));
+        if (on && (this.aged == 184 || this.aged == 294) && this.turned != this.aged) {
+            this.turned = this.aged;
+            net.minecraft.client.KeyMapping.click(mc.options.keyTogglePerspective.getKey());
+        }
+        if (on && this.aged == 640 && this.turned != 640) {
+            this.turned = 640;
+            com.slowburn.net.Net.CHANNEL.sendToServer(new com.slowburn.net.AskMsg(com.slowburn.net.AskMsg.NEXT, 0));
+        }
+    }
+
+    private int turned;
 
     private int t, step = -1, since, shots, lines;
     private boolean asked, over;
@@ -171,7 +203,8 @@ public class Check {
         }
         this.film(k.name);
         where();
-        if (this.since % 60 == 10) {
+        hands(mc);
+        if (this.since % 40 == 10) {
             shot(k.name);
         }
         if (k.name.equals("outside") && this.since == 130 || k.name.equals("dance") && this.since == 640) {

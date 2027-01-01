@@ -20,7 +20,9 @@ public final class Pose {
     public static final int WIDE = 35, ROUND = 36, PRESS = 37, TUCK = 38;
     /** the right hand turned round, so that its palm is towards you, and bent back at the wrist */
     public static final int PALM = 39, WRIST = 40;
-    public static final int N = 41;
+    /** fingers that close, on the right hand and on the left */
+    public static final int RGRIP = 41, LGRIP = 42;
+    public static final int N = 43;
 
     public final float[] v = new float[N];
 
@@ -69,5 +71,5 @@ public final class Pose {
     }
 
     private static final String[] NAMES = { "x", "y", "z", "yaw", "pitch", "roll", "tb", "tt", "ts", "hb", "ht", "hs", "raf", "rao", "rat", "re", "laf", "lao", "lat", "le", "rlf", "rlo", "rk", "llf", "llo", "lk",
-            "lid", "gx", "gy", "brow", "frown", "smile", "open", "pucker", "blush", "wide", "round", "press", "tuck", "palm", "wrist" };
+            "lid", "gx", "gy", "brow", "frown", "smile", "open", "pucker", "blush", "wide", "round", "press", "tuck", "palm", "wrist", "rgrip", "lgrip" };
 }

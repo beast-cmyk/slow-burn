@@ -212,6 +212,10 @@ public final class Hud {
         if (noteFor > 4 && note != null) {
             g.drawString(font, note, w - 8 - font.width(note), h - h / 14 - 14, Math.min(255, noteFor * 12) << 24 | 0xFFDDE4, true);
         }
+        Stage.Scene yours = Stage.on() ? Stage.mine() : null;
+        if (yours != null && yours.lead != null) {
+            yours.lead.draw(g, font, w, h, pt);
+        }
         int top = h / 14 + 4;
         if (thinker != null && !near && !dancing) {
             String s = thinker + " " + ".".repeat(1 + thinkFor / 7 % 3);
