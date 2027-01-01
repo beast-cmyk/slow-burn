@@ -13,9 +13,9 @@ import java.util.Map;
 /** Something two bodies do together, or one does by itself, as it's written down in moves.txt. */
 public final class Clip {
     /** What a hand can hold on to, on the other one's body or on its own. */
-    public static final String[] HOLDS = { "cheek", "waist", "back", "shoulder", "hair", "chest", "low", "high", "collar", "face", "heart", "knee", "glass", "round" };
-    /** After the joints: how far their lips have found each other, then where each hand is. */
-    public static final int MEET = Pose.N, RIGHT = MEET + 1, LEFT = RIGHT + HOLDS.length, ALL = LEFT + HOLDS.length;
+    public static final String[] HOLDS = { "cheek", "waist", "back", "shoulder", "hair", "chest", "low", "high", "collar", "face", "heart", "knee", "glass", "round", "lips", "under" };
+    /** After the joints: how far their lips have found each other, then where each hand is, and how far a mouth has found a forehead. */
+    public static final int MEET = Pose.N, RIGHT = MEET + 1, LEFT = RIGHT + HOLDS.length, ONTO = LEFT + HOLDS.length, ALL = ONTO + 1;
 
     private static Map<String, Clip> all;
     public final int ticks;
@@ -71,6 +71,9 @@ public final class Clip {
     private static int joint(String n) {
         if (n.equals("meet")) {
             return MEET;
+        }
+        if (n.equals("onto")) {
+            return ONTO;
         }
         if (n.startsWith("rh.") || n.startsWith("lh.")) {
             for (int i = 0; i < HOLDS.length; i++) {

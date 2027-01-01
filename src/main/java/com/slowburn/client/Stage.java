@@ -254,8 +254,8 @@ public final class Stage {
         shut = shutO = roll = rollO = 0;
         s.lean = s.leanO = s.follow = s.followO = s.tilt = s.tiltO = 0;
         boolean kiss = s.name.startsWith("kiss") && !s.name.equals("kiss.hand"), dance = s.name.startsWith("dance") || s.name.equals("spin"), low = s.name.equals("sit") || s.name.equals("lean") || s.name.equals("gaze") || s.name.equals("sleep");
-        float wantFar = kiss ? 1.95f : s.name.equals("close") || s.name.equals("gaze") ? 2.25f - Math.min(0.45f, s.age * 0.0016f) : s.name.equals("forehead") ? 1.9f : dance ? 3.3f : s.name.equals("kneel") ? 3.4f : 2.8f;
-        float wantHigh = kiss ? 1.46f : low ? 1.12f : 1.5f;
+        float wantFar = s.lead != null ? 1.5f : kiss ? 1.95f : s.name.equals("close") || s.name.equals("gaze") ? 2.25f - Math.min(0.45f, s.age * 0.0016f) : s.name.equals("forehead") ? 1.9f : dance ? 3.3f : s.name.equals("kneel") ? 3.4f : 2.8f;
+        float wantHigh = s.lead != null ? 1.54f : kiss ? 1.46f : low ? 1.12f : 1.5f;
         far += (wantFar - far) * 0.045f;
         high += (wantHigh - high) * 0.06f;
         // slowly from one side of them to the other, but always where their faces can be seen
@@ -405,7 +405,12 @@ public final class Stage {
             case "sleep" -> 0.3;
             default -> 0;
         });
-        return new Sight(at, ahead.scale(1 - k).add(to.scale(k)).normalize(), up);
+        Vec3 look = ahead.scale(1 - k).add(to.scale(k)).normalize();
+        if (s.name.equals("kiss.forehead")) {
+            // into their hair, and not down past it
+            look = new Vec3(look.x, Math.max(look.y, -0.16), look.z).normalize();
+        }
+        return new Sight(at, look, up);
     }
 
     /** Your eyes are where your mouth has taken them. */

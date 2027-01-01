@@ -72,10 +72,39 @@ public final class Pair {
             a.solve(pa);
             b.solve(pb);
         }
+        if (this.lead == null) {
+            onto(c.at(0, Clip.ONTO, t) * much, a, b, pa, pb, sa, sb);
+            onto(c.at(1, Clip.ONTO, t) * much, b, a, pb, pa, sb, sa);
+        }
         for (int h = 0; h < 2; h++) {
             hand(c, 0, t, h, a, b, sa, sb, much, this.lead != null && this.leads ? this.lead : null);
             hand(c, 1, t, h, b, a, sb, sa, much, this.lead != null && !this.leads ? this.lead : null);
         }
+    }
+
+    /** A mouth on a forehead. */
+    private static void onto(float k, Doll me, Doll you, Pose q, Pose o, float mine, float theirs) {
+        if (k <= 0.001f || !me.real || !you.real) {
+            return;
+        }
+        float up = 0, sink = 0, y = Flesh.mouth(you.who, 0).y + 4.5f;
+        for (int i = 0; i < 4; i++) {
+            Vector3f to = you.head.transformPosition(new Vector3f(0, y, Flesh.relief(you.who, 0, y)[0] + 0.05f)).mul(theirs), m = mouth(me, q, mine);
+            float dy = (to.y - m.y) * k, high = Mth.clamp(dy, -sink * mine, (2.2f - up) * mine) / mine;
+            q.v[Pose.X] += (m.x + to.x) * k / mine;
+            q.v[Pose.Z] += (-to.z - m.z) * k / mine;
+            if (dy > 0) {
+                // up on your toes
+                up += high;
+                q.v[Pose.Y] += high;
+            } else {
+                sink -= dy / mine;
+                q.v[Pose.Y] += dy / mine;
+            }
+            me.solve(q);
+        }
+        crouch(q, sink);
+        me.solve(q);
     }
 
     /** Lips are soft: each goes a little further than where they'd only just touch. */
@@ -164,6 +193,16 @@ public final class Pair {
         return (d.real ? d.head.transformPosition(Flesh.mouth(d.who, out)) : d.point(d.head, 0, 1.55f, 4.0f + Painter.LIP * out)).mul(s);
     }
 
+    /** From where a hand would like to be on somebody's back or shoulder, to where it goes if that's too far: the place, what the palm looks at, and where the fingers point. */
+    private static Vector3f[] round(String hold, float f, float side, int h) {
+        if (hold.equals("shoulder")) {
+            return new Vector3f[] { new Vector3f(side * Mth.lerp(f, 3.5f, 3.7f), Mth.lerp(f, 5.45f, 4.7f), Mth.lerp(f, 0.2f, 1.5f)), new Vector3f(-side * 0.3f, Mth.lerp(f, -1, -0.3f), -0.8f * f), new Vector3f(side * 0.1f, Mth.lerp(f, 0.1f, 1), Mth.lerp(f, -1, -0.15f)) };
+        }
+        boolean back = hold.equals("back");
+        float a = Mth.lerp(f, back ? 25 : -9, 90) * Mth.DEG_TO_RAD, s = Mth.sin(a), c = Mth.cos(a), y = Mth.lerp(f, back ? 0.8f : h == 0 ? 3.0f : 0.4f, back ? -0.4f : h == 0 ? 1.0f : -0.4f);
+        return new Vector3f[] { new Vector3f(side * 3.35f * s, y, 0.2f - (back ? 3.3f : 2.75f) * c), new Vector3f(-side * s, 0, c), new Vector3f(-side * c, Mth.lerp(f, 0.32f, 0.15f), -s) };
+    }
+
     private static void hand(Clip c, int role, float t, int h, Doll me, Doll you, float sm, float sy, float much, float[] lead) {
         int from = h == 0 ? Clip.RIGHT : Clip.LEFT;
         float all = 0, x = 0, y = 0, z = 0, px = 0, py = 0, pz = 0, flat = 0;
@@ -199,7 +238,7 @@ public final class Pair {
                     to = new Vector3f(0, 0.15f, -1);
                 }
                 case "back" -> {
-                    p = you.point(you.chest, theirs * 1.4f, 0.8f, you.real ? -2.8f : -2.9f);
+                    p = you.point(you.chest, theirs * 1.4f, 0.8f, -2.9f);
                     pole.set(mine, -0.35f, 0);
                     in = new Vector3f(0, 0, 1);
                     to = new Vector3f(-theirs, 0.35f, 0);
@@ -229,7 +268,26 @@ public final class Pair {
                 }
                 case "low" -> {
                     own = true;
-                    p = new Vector3f(mine * 6.2f, 13.2f, 0);
+                    p = new Vector3f(mine * (you.real ? 5.0f : 6.2f), you.real ? role == 0 ? 15.4f : 14.9f : 13.2f, 0);
+                    // one hand lying in another
+                    in = new Vector3f(mine * 0.25f, role == 0 ? -1 : 1, 0);
+                    to = new Vector3f(-mine * 0.1f, role == 0 ? 0.1f : -0.15f, 1);
+                }
+                case "lips" -> {
+                    // the back of it, for somebody to kiss
+                    Vector3f m = you.real ? Flesh.mouth(you.who, 1) : new Vector3f(0, 1.5f, 4.4f);
+                    p = you.head.transformPosition(new Vector3f(0, m.y - 0.25f, m.z + 0.35f));
+                    in = new Vector3f(0, -0.35f, 1);
+                    to = new Vector3f(theirs * 0.55f, -0.8f, -0.45f);
+                    on = you.head;
+                    pole.set(mine * 0.5f, -1, 0);
+                }
+                case "under" -> {
+                    own = true;
+                    Vector3f m = me.real ? Flesh.mouth(me.who, 1) : new Vector3f(0, 1.5f, 4.4f);
+                    p = me.head.transformPosition(new Vector3f(mine * 0.9f, m.y - 1.7f, m.z + 1.6f));
+                    in = new Vector3f(0, 0.8f, -0.6f);
+                    to = new Vector3f(-mine, 0.1f, 0.35f);
                 }
                 case "high" -> {
                     own = true;
@@ -258,7 +316,34 @@ public final class Pair {
             if (!own) {
                 p.set(-p.x * sy / sm, p.y * sy / sm, -p.z * sy / sm);
             }
-            if (in != null && you.real && me.real) {
+            if (in != null && you.real && me.real && (on == you.chest) && switch (Clip.HOLDS[i]) { case "back", "round", "shoulder" -> true; default -> false; }) {
+                // as far round them as an arm can go, and no further
+                float lo = 0, hi = 1, f = 0;
+                for (int n = 0; n < 8; n++) {
+                    Vector3f[] o = round(Clip.HOLDS[i], f, theirs, h);
+                    Vector3f q = you.point(you.chest, o[0].x, o[0].y, o[0].z), g = on.transformDirection(new Vector3f(o[2]));
+                    p = new Vector3f(-q.x * sy / sm, q.y * sy / sm, -q.z * sy / sm);
+                    in = o[1];
+                    to = o[2];
+                    boolean far = me.beyond(h, p, new Vector3f(-g.x, g.y, -g.z)) > 0;
+                    if (n == 0 && !far) {
+                        break;
+                    }
+                    if (n > 0) {
+                        if (far) {
+                            lo = f;
+                        } else {
+                            hi = f;
+                        }
+                    }
+                    f = n == 6 ? hi : (lo + hi) / 2;
+                }
+            }
+            if (in != null && own && you.real && me.real) {
+                palm.add(in.mul(w));
+                along.add(to.mul(w));
+                flat += w;
+            } else if (in != null && you.real && me.real) {
                 // everything of theirs that looks left is on my right
                 on.transformDirection(in).normalize();
                 on.transformDirection(to).normalize();

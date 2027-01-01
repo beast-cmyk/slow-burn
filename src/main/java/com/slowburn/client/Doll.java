@@ -143,6 +143,12 @@ public final class Doll {
         swing[i] = new Matrix3f().set(new Quaternionf().slerp(s, much));
     }
 
+    /** How much too far away that is, for the middle of a palm whose fingers point that way. */
+    float beyond(int i, Vector3f to, Vector3f fingers) {
+        Vector3f s = chest.transformPosition(new Vector3f(i == 0 ? -shoulder() : shoulder(), high(), 0));
+        return new Vector3f(to).sub(new Vector3f(fingers).normalize().mul(PALM)).distance(s) - (4.45f + 5.5f - PALM - 0.1f);
+    }
+
     private void reach(int i, Vector3f to, Vector3f pole, float much, float b) {
         if (much <= 0.001f) {
             return;
