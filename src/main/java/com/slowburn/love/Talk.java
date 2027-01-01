@@ -1389,7 +1389,7 @@ public final class Talk {
         Net.to(this.you, "asked");
         Net.to(this.you, "met");
         String kind = kind();
-        if (this.lingered && this.bond.heat >= 60 && slowly()) {
+        if (this.lingered && (this.scene == null || !this.scene.labels.containsKey("kissed") || this.scene.id.startsWith("almost") || this.scene.id.startsWith("close")) && this.bond.heat >= 60 && slowly()) {
             // that's what comes of making somebody wait
             kind = "yours";
             this.eager = true;

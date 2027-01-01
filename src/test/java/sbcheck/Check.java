@@ -34,7 +34,7 @@ public class Check {
     private record Step(String name, String who, String scene, int love, int time, boolean rain, Wear wear, int pick) {
     }
 
-    private static final Step[] STEPS = { new Step("sway", "mira", "", 700, 12500, false, null, 1) };
+    private static final Step[] STEPS = { new Step("sway", "mira", "", 700, 12500, false, null, 1), new Step("hold", "mira", "", 700, 12500, false, null, 1) };
 
     /** From this moment to that one: how far a hand slides, and what it holds down. */
     private static final String HANDS = "16 26 0 0 W | 28 60 0 0 L | 64 110 0 0 LW | 110 1200 0 0 L";
@@ -134,7 +134,7 @@ public class Check {
     }
 
 
-    private static final String[] HOLD = { "60 hands out", "140 hug.long out", "240 dance out", "340 dance.near out", "440 dance in", "520 hands in", "590" };
+    private static final String[] HOLD = { "60 hug out", "150 hug.long out", "260 dance out", "400 dance.near out", "520" };
 
     private void show(Minecraft mc, MinecraftServer s, ServerPlayer p, Step k) {
         // nobody's talking, so somebody has to say that it goes on

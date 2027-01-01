@@ -26,7 +26,7 @@ public final class Doll {
     final float[][][] fingers = new float[2][][];
 
     float[][] fingers(int h, float[] v) {
-        return fingers[h] != null ? fingers[h] : Hand.grip(v[h == 0 ? Pose.RGRIP : Pose.LGRIP]);
+        return fingers[h] != null ? fingers[h] : Hand.of(who).grip(v[h == 0 ? Pose.RGRIP : Pose.LGRIP]);
     }
     public boolean slim;
     /** Whether this is somebody with the shape of a person, instead of somebody made of blocks: longer legs and arms, a smaller head, a neck. */
@@ -204,6 +204,12 @@ public final class Doll {
         return chest.transformPosition(new Vector3f(i == 0 ? -shoulder() : shoulder(), high(), 0));
     }
 
+    /** How far an upper arm is turned about itself, in degrees. Sleeves and shoulders don't like much of it. */
+    float wrung(int i) {
+        Quaternionf q = arm[i];
+        return (float) Math.toDegrees(Mth.wrapDegrees((float) Math.toDegrees(2 * Mth.atan2(q.y, q.w))) * Mth.DEG_TO_RAD);
+    }
+
     /** How much too far away that is, for the middle of a palm whose fingers point that way. */
     float beyond(int i, Vector3f to, Vector3f fingers) {
         Vector3f s = chest.transformPosition(new Vector3f(i == 0 ? -shoulder() : shoulder(), high(), 0));
@@ -286,6 +292,10 @@ public final class Doll {
 
     /** Go on as somebody else who was just like this. */
     void recall(Doll o) {
+        trail = o.trail;
+        o.trail = new Trail[2];
+        trailed = o.trailed < 0 ? -1 : 0;
+        o.trailed = -1;
         still = o.still;
         o.still = new Still[2][2];
         for (int i = 0; i < 2; i++) {
@@ -403,6 +413,57 @@ public final class Doll {
                     }
                 }
             }
+        }
+        arms();
+    }
+
+    /** What's seen of an arm is always a little behind what it's been told, as it is with everything that weighs something. */
+    private static final class Trail {
+        final Quaternionf[] arm = new Quaternionf[2], lie = new Quaternionf[2];
+        final float[] bend = new float[2], twist = new float[2];
+        final float[][][] fingers = new float[2][][];
+    }
+
+    private Trail[] trail = new Trail[2];
+    private float trailed = -1;
+
+    /** Soft, but not late: and not at all for hands that are locked together. */
+    void follow(Pose q, float now, boolean[] locked) {
+        float dt = now - trailed;
+        if (trailed < 0 || dt < 0 || dt > 8) {
+            trail = new Trail[2];
+            dt = 0;
+        }
+        trailed = now;
+        for (int i = 0; i < 2; i++) {
+            Quaternionf lie = swing[i] == null ? new Quaternionf() : new Quaternionf().setFromNormalized(swing[i]);
+            float[][] f = fingers(i, q.v);
+            Trail t = trail[i];
+            boolean fresh = t == null;
+            if (fresh) {
+                t = trail[i] = new Trail();
+            }
+            float k = fresh || locked[i] ? 1 : 1 - (float) Math.exp(-dt / 1.25f), kf = fresh ? 1 : locked[i] ? 1 - (float) Math.exp(-dt / 0.6f) : 1 - (float) Math.exp(-dt / 1.9f);
+            Quaternionf a = arm[i];
+            float b = bend[i], w = twist[i];
+            for (int n = 0; n < 2; n++) {
+                // twice, so that it also starts softly
+                t.arm[n] = fresh ? new Quaternionf(a) : t.arm[n].slerp(a, k).normalize();
+                t.lie[n] = fresh ? new Quaternionf(lie) : t.lie[n].slerp(lie, k).normalize();
+                t.bend[n] = fresh ? b : Mth.lerp(k, t.bend[n], b);
+                t.twist[n] = fresh ? w : Mth.lerp(k, t.twist[n], w);
+                t.fingers[n] = fresh ? Hand.mix(f, f, 0) : Hand.mix(t.fingers[n], f, kf);
+                a = t.arm[n];
+                lie = t.lie[n];
+                b = t.bend[n];
+                w = t.twist[n];
+                f = t.fingers[n];
+            }
+            arm[i].set(a);
+            bend[i] = b;
+            twist[i] = w;
+            swing[i] = new Matrix3f().set(new Quaternionf(lie));
+            fingers[i] = f;
         }
         arms();
     }
