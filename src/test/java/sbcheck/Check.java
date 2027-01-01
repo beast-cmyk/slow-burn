@@ -37,7 +37,7 @@ public class Check {
     private static final Step[] STEPS = { new Step("sway", "mira", "", 700, 12500, false, null, 1), new Step("hold", "mira", "", 700, 12500, false, null, 1) };
 
     /** From this moment to that one: how far a hand slides, and what it holds down. */
-    private static final String HANDS = "16 26 0 0 W | 28 60 0 0 L | 64 330 0 0 LW | 330 420 0 0 L";
+    private static final String HANDS = "16 26 0 0 W | 28 60 0 0 L | 64 190 0 0 LW | 190 1200 0 0 L";
 
     private void hands(Minecraft mc) {
         boolean on = this.scene.equals("kiss.yours");
@@ -66,11 +66,11 @@ public class Check {
         mc.options.keyUse.setDown(held.contains("O"));
         mc.options.keyUp.setDown(held.contains("W"));
         mc.options.keyDown.setDown(held.contains("S"));
-        if (on && this.aged == 270 && this.turned != this.aged) {
+        if (on && this.aged == 99999 && this.turned != this.aged) {
             this.turned = this.aged;
             net.minecraft.client.KeyMapping.click(mc.options.keyTogglePerspective.getKey());
         }
-        if (on && this.aged == 420 && this.turned != 420) {
+        if (on && this.aged == 99999 && this.turned != 420) {
             this.turned = 420;
             com.slowburn.net.Net.CHANNEL.sendToServer(new com.slowburn.net.AskMsg(com.slowburn.net.AskMsg.NEXT, 0));
         }
@@ -134,7 +134,7 @@ public class Check {
     }
 
 
-    private static final String[] HOLD = { "60 hands out", "150 hug.long out", "260 dance out", "380 dance.near out", "490 kiss.slow out", "800 dance in", "880 hands in", "960" };
+    private static final String[] HOLD = { "60 hands out", "140 hug.long out", "240 dance out", "340 dance.near out", "440 dance in", "520 hands in", "590" };
 
     private void show(Minecraft mc, MinecraftServer s, ServerPlayer p, Step k) {
         // nobody's talking, so somebody has to say that it goes on
@@ -143,6 +143,9 @@ public class Check {
             if (d != null) {
                 try {
                     java.lang.reflect.Field f = Duo.class.getDeclaredField("age");
+                    f.setAccessible(true);
+                    f.setInt(d, 0);
+                    f = Duo.class.getDeclaredField("idle");
                     f.setAccessible(true);
                     f.setInt(d, 0);
                 } catch (ReflectiveOperationException e) {
@@ -164,9 +167,32 @@ public class Check {
         if (k.name.equals("sway")) {
             if (this.since == 40) {
                 eyes(false);
-                s.execute(() -> Duo.play(p, Town.find(s.overworld(), Who.named(k.who)), "kiss.yours", 0));
+                s.execute(() -> {
+                    Person f = Town.find(s.overworld(), Who.named(k.who));
+                    Talk.begin(p, f);
+                    Duo.play(p, f, "kiss.peck", 0);
+                    Talk.take(p);
+                });
             }
-            if (this.since == 480) {
+            int g = gone();
+            if (g != this.was) {
+                if (g % 50 == 1 || g == 0) {
+                    LOG.info("SBCHECK gone {} at {}", g, this.since);
+                }
+                if (g == 2 || g == 215 || g == 480) {
+                    eyes(true);
+                } else if (g == 120 || g == 350) {
+                    eyes(false);
+                }
+                if (g == 0 && this.was > 400) {
+                    this.after = this.since;
+                    eyes(false);
+                }
+                this.was = g;
+            }
+            if (this.after > 0 && this.since > this.after + 90 || this.since > 1400) {
+                this.after = 0;
+                s.execute(() -> Talk.leave(p));
                 end(s, p);
             }
             return;
@@ -181,6 +207,32 @@ public class Check {
                     s.execute(() -> Duo.play(p, Town.find(s.overworld(), Who.named(k.who)), w[1], w[1].startsWith("dance") ? 1.1f : 0));
                 }
             }
+        }
+    }
+
+    private int was;
+
+    private static int gone() {
+        try {
+            Class<?> c = Class.forName("com.slowburn.client.Stage");
+            java.lang.reflect.Method m = c.getDeclaredMethod("mine");
+            m.setAccessible(true);
+            Object o = m.invoke(null);
+            if (o == null) {
+                return 0;
+            }
+            java.lang.reflect.Field f = o.getClass().getDeclaredField("lead");
+            f.setAccessible(true);
+            Object l = f.get(o);
+            if (l == null) {
+                return 0;
+            }
+            f = l.getClass().getDeclaredField("gone");
+            f.setAccessible(true);
+            return f.getInt(l);
+        } catch (ReflectiveOperationException e) {
+            LOG.error("SBCHECK can't see them", e);
+            return 0;
         }
     }
 

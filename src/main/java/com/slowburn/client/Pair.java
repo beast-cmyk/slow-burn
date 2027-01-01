@@ -95,8 +95,8 @@ public final class Pair {
         }
         Grasp[] g = new Grasp[4];
         for (int h = 0; h < 2; h++) {
-            g[h] = hand(c, 0, t, h, a, b, pa, sa, sb, much, this.lead != null && this.leads ? this.lead : null, this.drift);
-            g[h + 2] = hand(c, 1, t, h, b, a, pb, sb, sa, much, this.lead != null && !this.leads ? this.lead : null, -this.drift);
+            g[h] = hand(c, 0, t, h, a, b, pa, sa, sb, much, this.lead != null && this.leads ? this.lead : null, this.lead != null && !this.leads ? this.lead : null, this.drift);
+            g[h + 2] = hand(c, 1, t, h, b, a, pb, sb, sa, much, this.lead != null && !this.leads ? this.lead : null, this.lead != null && this.leads ? this.lead : null, -this.drift);
         }
         for (int h = 0; h < 2; h++) {
             a.turned[h] = b.turned[h] = Float.NaN;
@@ -764,6 +764,15 @@ public final class Pair {
         Lead.face(o, l, false, t);
         // their lips, when they only look at you, are in the middle between you
         o.v[Pose.HT] = o.v[Pose.HS] = o.v[Pose.HB] = 0;
+        // when they've stopped being careful, they come at you with all of themselves, and you go back a little under it
+        float storm = Math.max(l[Lead.GRAB], l[Lead.GONE]);
+        o.v[Pose.TB] += 4.5f * storm;
+        q.v[Pose.TB] -= 3.5f * storm;
+        for (Pose p : new Pose[] { o, q }) {
+            p.v[Pose.BROW] += 0.7f * storm;
+            p.v[Pose.FROWN] -= 0.8f * storm;
+            p.v[Pose.BLUSH] = Math.min(1.25f, p.v[Pose.BLUSH] + 0.45f * storm);
+        }
         you.solve(o);
         o.v[Pose.Z] += (PRESS - mouth(you, o, theirs).z) / theirs;
         Lead.head(o, l, t);
@@ -817,6 +826,16 @@ public final class Pair {
         crouch(o, sink / theirs);
         a.solve(pa);
         b.solve(pb);
+        if (l[Lead.BROWS] > 0.01f) {
+            float k = l[Lead.BROWS];
+            for (Pose p : new Pose[] { o, q }) {
+                p.v[Pose.HB] = Mth.lerp(k, p.v[Pose.HB], 11);
+                p.v[Pose.HT] *= 1 - k;
+            }
+            a.solve(pa);
+            b.solve(pb);
+            brows(k);
+        }
         q.v[Pose.RGRIP] = l[Lead.THERE] * (10 + 48 * l[Lead.GRIP]);
         q.v[Pose.LGRIP] = l[Lead.THERE + Lead.HAND] * (10 + 48 * l[Lead.GRIP + Lead.HAND]);
     }
@@ -857,7 +876,7 @@ public final class Pair {
         return new Vector3f[] { new Vector3f(side * 3.35f * s, y, 0.2f - (back ? 3.3f : 2.75f) * c), new Vector3f(-side * s, 0, c), new Vector3f(-side * c, Mth.lerp(f, 0.32f, 0.15f), -s) };
     }
 
-    private static Grasp hand(Clip c, int role, float t, int h, Doll me, Doll you, Pose q_, float sm, float sy, float much, float[] lead, float drift) {
+    private static Grasp hand(Clip c, int role, float t, int h, Doll me, Doll you, Pose q_, float sm, float sy, float much, float[] lead, float[] led, float drift) {
         int from = h == 0 ? Clip.RIGHT : Clip.LEFT;
         float all = 0, x = 0, y = 0, z = 0, px = 0, py = 0, pz = 0, flat = 0, close = 0, mineToo = 0, weave = 0, wide = 0;
         // what a palm looks at there, and where its fingers point
@@ -866,7 +885,12 @@ public final class Pair {
         float mine = h == 0 ? -1 : 1, theirs = -mine;
         for (int i = 0; i < Clip.HOLDS.length; i++) {
             float w = c.at(role, from + i, t);
-            if (w <= 0) {
+            if (led != null && led[Lead.GRAB] + led[Lead.GONE] > 0.001f) {
+                // first your collar, and then one hand in your hair, and the other arm round your neck
+                float grab = Mth.clamp(led[Lead.GRAB], 0, 1), gone = Mth.clamp(led[Lead.GONE], 0, 1) * (1 - grab);
+                w = w * (1 - grab) * (1 - gone) + (Clip.HOLDS[i].equals("collar") ? grab : Clip.HOLDS[i].equals(h == 0 ? "hair" : "round") ? gone : 0);
+            }
+            if (w <= 0.001f) {
                 continue;
             }
             boolean own = false;

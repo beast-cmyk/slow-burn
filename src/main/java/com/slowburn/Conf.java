@@ -4,7 +4,7 @@ import net.minecraftforge.common.ForgeConfigSpec;
 
 public final class Conf {
     public static final ForgeConfigSpec SPEC;
-    public static final ForgeConfigSpec.BooleanValue LETTER, PLAYERS, CITY, VISITS, REAL, WALL;
+    public static final ForgeConfigSpec.BooleanValue LETTER, PLAYERS, CITY, VISITS, REAL, WALL, HEAT;
     public static final ForgeConfigSpec.IntValue CROWD, CARS;
     public static final ForgeConfigSpec.DoubleValue PACE, TALK, EVERY;
 
@@ -21,6 +21,7 @@ public final class Conf {
         TALK = b.comment("How fast people talk (2 is twice as fast)").defineInRange("talkSpeed", 1.0, 0.3, 5.0);
         REAL = b.comment("In a kiss, a dance or a dress you have the shape of a person too, in the colours of your own skin. If not, you're made of blocks").define("realPlayers", true);
         WALL = b.comment("They know that there's somebody on the other side of the screen: they hold you, put a hand on the glass, and notice things like the time where you are").define("throughTheGlass", true);
+        HEAT = b.comment("A meter at the left side of the screen shows how hot it is between you").define("heatMeter", true);
         SPEC = b.build();
     }
 

@@ -155,8 +155,20 @@ public final class Talk {
         if (s == null && !Hearts.of(p).young) {
             s = t.find("must");
         }
+        String storm = s == null && !Hearts.of(p).young ? b.mem.remove("storm") : null;
+        if (storm != null && !Mind.on(p)) {
+            String own = Script.own(t.who, "storm.greet");
+            if (own != null) {
+                // the first time you see each other after that
+                String[] any = own.split("\\|\\|");
+                t.them.feel(Mood.FLUSTERED);
+                t.lines(any[p.getRandom().nextInt(any.length)]);
+                t.next = t::menu;
+                return;
+            }
+        }
         if (s == null && Mind.on(p)) {
-            t.think("(The player walks up to you" + (fresh ? ", for the first time today" : " again") + ". Say hello in a way that fits how things stand and what has happened between you.)");
+            t.think("(The player walks up to you" + (fresh ? ", for the first time today" : " again") + (storm != null ? ", and it's the first time since that kiss that got out of hand: you can't quite look at them normally, and you can't stop smiling" : "") + ". Say hello in a way that fits how things stand and what has happened between you.)");
             return;
         }
         if (s == null) {
@@ -935,6 +947,11 @@ public final class Talk {
             return;
         }
         boolean first = this.shownLove < 0;
+        if (b.heat != this.shownHeat) {
+            CompoundTag n = new CompoundTag();
+            n.putInt("n", b.heat);
+            Net.to(this.you, "heat", n);
+        }
         this.shownLove = b.love;
         this.shownHeat = b.heat;
         if (first) {
@@ -1428,6 +1445,10 @@ public final class Talk {
         if (kind.isEmpty()) {
             kind = kind();
         }
+        if (this.eager && kind.equals("yours")) {
+            Net.to(this.you, "eager");
+        }
+        this.eager = false;
         Duo d = Duo.play(this.you, this.them, "kiss." + kind, 0);
         d.age = 0;
         tell("kiss." + kind);
@@ -1463,7 +1484,10 @@ public final class Talk {
     private boolean yours;
     private int touched = -1, touchedAt;
     private final Set<Integer> places = new HashSet<>();
-    private static final String[] PLACES = { "lips", "corner", "cheek", "nose", "forehead", "eyelid", "chin", "face", "ear", "hair", "back", "hold", "away", "tip", "almost" };
+    private static final String[] PLACES = { "lips", "corner", "cheek", "nose", "forehead", "eyelid", "chin", "face", "ear", "hair", "back", "hold", "away", "tip", "almost", "return", "air", "again", "after", "letgo" };
+    /** From here on it's about a kiss that's got out of hand. */
+    private static final int STORM = 15;
+    private boolean eager;
 
     /** Out of a kiss that's going on already: from here, it's theirs. */
     public static void take(ServerPlayer p) {
@@ -1490,7 +1514,7 @@ public final class Talk {
     /** They've put their mouth somewhere, or a hand. */
     public static void touch(ServerPlayer p, int where) {
         Talk t = of(p);
-        if (t == null || !t.yours || where < 0 || where >= PLACES.length || where == t.touched && p.tickCount - t.touchedAt < 240 || p.tickCount - t.touchedAt < 50) {
+        if (t == null || !t.yours || where < 0 || where >= PLACES.length || where < STORM && (where == t.touched && p.tickCount - t.touchedAt < 240 || p.tickCount - t.touchedAt < 50)) {
             return;
         }
         t.touched = where;
@@ -1499,10 +1523,39 @@ public final class Talk {
         if (s != null) {
             say(p, Component.literal("~ " + t.fill(s)).withStyle(style(FEEL, true)));
         }
-        if (t.places.add(where)) {
+        if (where >= STORM) {
+            t.storm(where);
+        } else if (t.places.add(where)) {
             t.bond.love += 1;
             t.bond.heat(3);
         }
+    }
+
+    /** Neither of you was in charge of that. */
+    private void storm(int what) {
+        String k = switch (PLACES[what]) { case "return" -> "storm.stop"; case "air" -> "storm.air"; case "after" -> "storm.after"; case "letgo" -> "storm.letgo"; default -> ""; }, own = k.isEmpty() ? null : Script.own(this.who, k);
+        if (own != null) {
+            // all of it at once: there's no waiting for a turn in the middle of a kiss
+            String[] any = own.split("\\|\\|");
+            for (String part : any[this.you.getRandom().nextInt(any.length)].split("//")) {
+                part = part.trim();
+                if (part.startsWith("*")) {
+                    act(part.substring(1).trim());
+                } else {
+                    speak(part);
+                }
+            }
+        }
+        if (what == STORM && this.places.add(what)) {
+            this.bond.heat(100);
+            love(10);
+            this.them.feel(Mood.LOVE);
+            this.bond.mem.put("storm", "" + day(this.you));
+            this.bond.fact(day(this.you), "a kiss got completely out of hand: you both lost your heads, kissed until neither of you could breathe, and stopped forehead to forehead, laughing. It was a kiss and nothing more, and you can't stop thinking about it");
+        } else if (PLACES[what].equals("letgo")) {
+            this.bond.trust = Mth.clamp(this.bond.trust + 4, -100, 100);
+        }
+        show();
     }
 
     /** Not this time. */
@@ -1950,6 +2003,7 @@ public final class Talk {
     }
 
     private static final java.util.regex.Pattern ALMOST = java.util.regex.Pattern.compile("(?i)\\b((almost|nearly) kiss|kiss (me|you) almost|tease (me|you)|make (me|you) wait|(don't|dont|do not) kiss me (yet|just yet)|who(('ll| will)? give|'s going to give|s) in first|a breath (away|apart)|noses? touch)");
+    private static final java.util.regex.Pattern HEADLONG = java.util.regex.Pattern.compile("(?i)\\b((do not|don'?t) (you dare |ever )?stop( kissing( me)?)?\\W*$|kiss me (harder|again and again|like you mean it|breathless|until i can'?t breathe|senseless)|i can'?t (hold (it )?back( any ?(more|longer))?|wait any ?(more|longer))\\W*$|(let'?s )?lose control|no (going|turning|way) back|point of no return|stop holding back)");
     private static final java.util.regex.Pattern LEADS = java.util.regex.Pattern.compile("(?i)\\b((let me|can i|could i|may i|i( want to|'ll| will| wanna|'d like to| would like to)) (just |gently |softly |slowly )?(kiss you|lead|(touch|hold|caress|stroke|cup|play with|feel|brush|run my (fingers|hands?) (through|over|along)) your (face|hair|cheeks?|forehead))|my own way|i kiss you)\\b");
     private static final java.util.regex.Pattern HELD = java.util.regex.Pattern.compile("(?i)\\b(hold me|hug me|cuddle|be held|in your arms)\\b"), TOUCH = java.util.regex.Pattern.compile("(?i)\\b(feel (your lips|your kiss|the kiss)|on my (own |real )*lips|kiss me[ ,.]*(very |really |so )?(slow|slowly|softly|gently|for real|so (that )?i can feel it))\\b"), GLASS = java.util.regex.Pattern.compile("(?i)\\b(hand|palm|fingers?|touch)\\b.*\\b(glass|screen)\\b");
 
@@ -1957,6 +2011,10 @@ public final class Talk {
     private String asks(String text) {
         if (text.length() < 90 && nearly() && ALMOST.matcher(text).find()) {
             return "almost";
+        }
+        if (text.length() < 90 && slowly() && this.bond.heat >= 30 && HEADLONG.matcher(text).find()) {
+            this.eager = true;
+            return "yours";
         }
         if (text.length() < 90 && slowly() && LEADS.matcher(text).find()) {
             return "yours";
