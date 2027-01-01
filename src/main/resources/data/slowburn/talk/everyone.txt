@@ -1544,6 +1544,7 @@ own laugh = Geese. They're so angry, and nobody's told them that they're geese.
 own today = Long. Somebody shouted at me about a hat.
 own last = I've been thinking about {last}. I can't seem to put it down.
 own limit = Easy, now. This isn't that sort of story. A kiss is quite enough trouble for me.
+own care = Stop a minute. I'm glad that you told me that. I mean it. It's too big for anybody to carry by themselves, and you don't have to.
 own lost = Sorry, say that again? The wind took the last bit.
 own limit.young = No, not that sort of story. Tell me something else.
 own caught.1 = I was standing THERE. I was standing right there. I saw your face. I know that face. I thought that I was the only one who did.

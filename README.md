@@ -8,14 +8,15 @@ It needs only Forge. Put the jar in your `mods` folder.
 
 1. You're given a letter the first time you join a world. Use it, then click **Go to Lantern Bay** in the chat. The town takes a few seconds to build, and the city goes up behind it straight afterwards.
 2. Right-click somebody to talk. What they say comes up in the chat.
-3. With the AI on (see below), type whatever you like. Without it, click an answer in the chat or press its number.
+3. Type whatever you like (press T first, if the line isn't open yet), or pick from the list: click it, or press its number. Both work with and without an AI.
 
 ## Keys
 
 | Key | What it does |
 | --- | --- |
-| T | Say something (with the AI on, the line opens by itself) |
-| 1 to 9 | Pick an answer (without the AI) |
+| T | Say anything you like. Once you've typed something, the line opens by itself |
+| 1 to 9 | Pick from the list |
+| Tab | On the line that you type on: show or hide the list of things to say and do |
 | Space | Read faster. When you're about to kiss: kiss |
 | Mouse or touchpad | When you're about to kiss: push it gently forward to lean in. During a kiss: lean in, draw back, tilt your head |
 | W A S D or arrows | Dance steps |
@@ -114,27 +115,38 @@ Follow Harbour Street north from the square. There are avenues with cars, taxis 
 
 If you kiss somebody, whoever sees it reacts there and then, and tells somebody else. By the next day it may have reached the one you're with. Then you'll be asked about it. You can tell the truth, lie, or be found out twice.
 
-## Talk freely (AI)
+## Say anything
 
-With an AI key there's nothing to pick. When it's your turn a line to type on opens by itself, and you say whatever you like. Press Esc to close it, and T to open it again; walk away to leave. They answer what you said, in their own way, and remember what has really happened between you. Things happen because you say them: "hold my hand", "come and watch the stars with me", "kiss me", "this is for you" (with a gift in your hand), "I'm sorry", "marry me" (with a ring in your hand).
+Press **T** and say whatever you like. They answer what you said, each in their own way, and things happen because you say them: "hold my hand", "come closer", "whisper something in my ear", "let's watch the stars", "kiss me", "make me wait", "this is for you" (with a gift in your hand), "I'm sorry", "marry me" (with a ring in your hand). Spelling doesn't matter much.
+
+They ask you things as well, and remember what you tell them. Now and then something happens that neither of you asked for.
+
+Press **Tab** for a list of things to say and do; pick one with its number, the mouse, or the arrows and Enter. Press Esc to close the line, and walk away to leave.
+
+All of this works without an AI, without an account and without the internet.
+
+### With an AI
+
+An AI understands a good deal more, and never says the same thing twice. Everything else is the same with it and without it: the same scenes, the same evenings, the same hands.
 
 1. Press **J** and open the **AI** tab.
 2. Press **Get a key**. Groq's site opens; make a free account there and create an API key.
 3. Copy the key, press **Paste**, then **Save and try it**.
 4. Talk to somebody.
 
-Without a key, or while the free limit is used up, there's nobody to understand what you type, so you get answers to pick from instead.
+**Test the replies**, on the same page, says 13 things to the AI just as the game would, and shows you what it answered and what the game made of it. Nobody in your world notices. It uses 13 of the day's free answers. What it says is kept in `config/slowburn-ai-test.txt`, without your key.
 
 Good to know:
 
 * The key stays on your computer, in `config/slowburn-ai.txt`. It isn't sent to the server or written to the log. Don't share that file.
-* What you type to people goes to Groq, together with your player name and what has happened in the game. Don't type private things.
-* Groq's free plan has a limit for every minute and every day. When it's reached, you get answers to pick from until the AI is back, which happens by itself.
+* With an AI, what you type to people goes to Groq, together with your player name and what has happened in the game. Don't type private things.
+* Groq's free plan has a limit for every minute and every day. When it's reached, they go on answering without the AI, and it comes back by itself.
+* You win hearts with anything that's kindly meant. Warm, funny, honest or curious is worth more, the same line over and over is worth less, and only being really unkind costs you any.
 * On an evening out you can also press Space, to say nothing and let it go on.
-* What they do is what you see. The AI chooses from things that the game can show: lean in, whisper in your ear, take your hands, tuck your hair back, straighten your collar, laugh, shrug, hide a smile, and so on. If it writes that they kiss or hug you, that happens as well.
+* What they do is what you see. They lean in, whisper in your ear, take your hands, tuck your hair back, straighten your collar, laugh, shrug, hide a smile, and so on, and nothing is told that can't be seen.
 * If you don't want the line to open by itself, write `open=false` in that file.
-* The mod uses the largest model Groq offers for this and moves on to others when that one is busy. To choose one yourself, write its name after `model=` in the file. Other services that work the same way as OpenAI's can be used with `url=`.
-* The same limits hold for the AI as for the rest of the mod: a kiss is as far as it goes. If you say that you're under 18, everybody in town is your friend and nothing more.
+* The mod uses the largest model Groq offers for this and moves on to others when that one is busy or has gone. To choose one yourself, write its name after `model=` in the file. Other services that work the same way as OpenAI's can be used with `url=` and `model=`.
+* The same limits hold everywhere: a kiss is as far as it goes. If you say that you're under 18, everybody in town is your friend and nothing more.
 
 ## With another player
 

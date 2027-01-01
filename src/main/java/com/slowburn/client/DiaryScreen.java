@@ -64,7 +64,7 @@ public class DiaryScreen extends Screen {
         button(x + w - 58, y - 2, 58, "slowburn.ai.paste", b -> this.key.setValue(this.minecraft.keyboardHandler.getClipboard().trim()));
         button(x, y + 22, 112, "slowburn.ai.save", b -> {
             if (!this.key.getValue().isBlank()) {
-                Ai.key = this.key.getValue().trim();
+                Ai.key = Ai.tidy(this.key.getValue());
                 this.key.setValue("");
                 this.key.setHint(Component.translatable("slowburn.ai.kept"));
             }
@@ -80,6 +80,7 @@ public class DiaryScreen extends Screen {
             Ai.last = Component.translatable(Ai.on ? "slowburn.ai.ison" : "slowburn.ai.isoff").getString();
             b.setMessage(Component.translatable(Ai.on ? "slowburn.ai.off" : "slowburn.ai.on"));
         });
+        button(x, y + 44, 112, "slowburn.ai.trial", b -> this.minecraft.setScreen(new TrialScreen(this)));
         page();
     }
 
@@ -105,7 +106,7 @@ public class DiaryScreen extends Screen {
             yy += 3;
         }
         String s = Ai.last.isEmpty() ? Component.translatable(Ai.ready() ? "slowburn.ai.ison" : "slowburn.ai.none").getString() : Ai.last;
-        yy = y + 136;
+        yy = y + 156;
         for (FormattedCharSequence l : this.font.split(Component.literal(s), w - 28)) {
             g.drawString(this.font, l, x + 14, yy, Ai.fine ? 0xFF2F7A4A : 0xFF9A2F4A, false);
             yy += 10;
