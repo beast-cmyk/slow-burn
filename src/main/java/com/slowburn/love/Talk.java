@@ -1299,6 +1299,7 @@ public final class Talk {
         this.near = 0;
         this.beats = 0;
         this.leaning = false;
+        this.lingered = false;
         this.nigh = true;
         Duo.play(this.you, this.them, "almost", 0);
         CompoundTag t = new CompoundTag();
@@ -1313,8 +1314,11 @@ public final class Talk {
         ask(l);
     }
 
+    private boolean lingered;
+
     private void linger() {
         this.bond.heat(8);
+        this.lingered = true;
         List<Choice> l = new ArrayList<>();
         l.add(new Choice("Kiss {them}.", this::lean));
         l.add(new Choice("Pull away, smiling.", () -> parted("tease")));
@@ -1385,6 +1389,11 @@ public final class Talk {
         Net.to(this.you, "asked");
         Net.to(this.you, "met");
         String kind = kind();
+        if (this.lingered && this.bond.heat >= 60 && slowly()) {
+            // that's what comes of making somebody wait
+            kind = "yours";
+            this.eager = true;
+        }
         this.last = kind;
         kissed(kind);
         if (!jump("kissed") && this.scene == null) {
@@ -1445,6 +1454,7 @@ public final class Talk {
         if (kind.isEmpty()) {
             kind = kind();
         }
+        this.lingered = false;
         if (this.eager && kind.equals("yours")) {
             Net.to(this.you, "eager");
         }

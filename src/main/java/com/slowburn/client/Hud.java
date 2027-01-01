@@ -274,7 +274,7 @@ public final class Hud {
         if (led != null && led.lead != null) {
             // it closes in from the edges
             float t = Mth.clamp(led.lead.tension, 0, 1);
-            rose = Math.max(rose, 0.34f * t * t + (led.lead.gone > 0 ? 0.3f : 0) + b * (0.3f + 0.35f * t));
+            rose = Math.max(rose, 0.20f * t * t + (led.lead.gone > 0 ? 0.14f : 0) + b * (0.2f + 0.24f * t));
         }
         if (rose > 0.01f) {
             RenderSystem.enableBlend();

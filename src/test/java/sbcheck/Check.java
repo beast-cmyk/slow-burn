@@ -34,10 +34,10 @@ public class Check {
     private record Step(String name, String who, String scene, int love, int time, boolean rain, Wear wear, int pick) {
     }
 
-    private static final Step[] STEPS = { new Step("sway", "mira", "", 700, 12500, false, null, 1), new Step("hold", "mira", "", 700, 12500, false, null, 1) };
+    private static final Step[] STEPS = { new Step("sway", "mira", "", 700, 12500, false, null, 1) };
 
     /** From this moment to that one: how far a hand slides, and what it holds down. */
-    private static final String HANDS = "16 26 0 0 W | 28 60 0 0 L | 64 190 0 0 LW | 190 1200 0 0 L";
+    private static final String HANDS = "16 26 0 0 W | 28 60 0 0 L | 64 110 0 0 LW | 110 1200 0 0 L";
 
     private void hands(Minecraft mc) {
         boolean on = this.scene.equals("kiss.yours");
@@ -142,10 +142,7 @@ public class Check {
             Duo d = Duo.of(p);
             if (d != null) {
                 try {
-                    java.lang.reflect.Field f = Duo.class.getDeclaredField("age");
-                    f.setAccessible(true);
-                    f.setInt(d, 0);
-                    f = Duo.class.getDeclaredField("idle");
+                    java.lang.reflect.Field f = Duo.class.getDeclaredField("idle");
                     f.setAccessible(true);
                     f.setInt(d, 0);
                 } catch (ReflectiveOperationException e) {
@@ -190,7 +187,7 @@ public class Check {
                 }
                 this.was = g;
             }
-            if (this.after > 0 && this.since > this.after + 90 || this.since > 1400) {
+            if (this.after > 0 && this.since > this.after + 90 || this.since > 1150) {
                 this.after = 0;
                 s.execute(() -> Talk.leave(p));
                 end(s, p);

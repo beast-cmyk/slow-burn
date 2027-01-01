@@ -43,8 +43,13 @@ final class Lead {
     private final int[] rest = new int[2];
     private final Stroke[] strokes = new Stroke[2];
 
-    /** Whether somebody's asked for a kiss that nobody's careful in. */
-    static boolean eager;
+    /** When somebody last asked for a kiss that nobody's careful in. */
+    private static long eager;
+
+    static void eager() {
+        eager = System.currentTimeMillis();
+    }
+
     /** How near they are to the moment when they stop holding back, and how long ago that was; how often it's happened in this kiss. */
     float tension;
     int gone;
@@ -65,9 +70,10 @@ final class Lead {
             this.to[ROUND + h * HAND] = 0.16f;
             this.to[HIGH + h * HAND] = 0.33f;
         }
-        if (eager) {
-            eager = false;
+        if (eager > 0 && System.currentTimeMillis() - eager < 4000) {
             this.tension = 0.6f;
+            // there isn't much patience left in either of you
+            this.to[GAP] = Math.min(this.to[GAP], 0.8f);
         }
         System.arraycopy(this.to, 0, this.is, 0, N);
         this.is[SWAY] = 0;
