@@ -9,7 +9,7 @@ import java.util.function.Supplier;
 
 /** Words from a player's own game: something they've typed, an answer their AI has written, or whether they have one at all. */
 public record TextMsg(int what, int id, String text) {
-    public static final int SAID = 0, ANSWER = 1, FAILED = 2, HAVE = 3;
+    public static final int SAID = 0, ANSWER = 1, FAILED = 2, HAVE = 3, TRIAL = 4;
     private static final int MOST = 4000;
 
     public TextMsg(FriendlyByteBuf b) {

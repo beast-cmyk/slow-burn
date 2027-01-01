@@ -47,7 +47,7 @@ public final class Keys {
                 Hud.note(Component.translatable(Stage.inside ? "slowburn.view.in" : "slowburn.view.out"));
             }
             // and the key for the chat is for talking to whoever's in front of you
-            while (Hud.turn && Hud.talking && mc.screen == null && mc.options.keyChat.consumeClick()) {
+            while ((Hud.turn || Hud.answers > 0) && Hud.talking && mc.screen == null && turn != null && mc.options.keyChat.consumeClick()) {
                 say();
             }
             // while there's something to answer, the number keys are for that
@@ -165,10 +165,23 @@ public final class Keys {
 
     private static net.minecraft.nbt.CompoundTag turn;
 
+    /** There are answers to pick from; or you say something of your own. */
+    static void ask(net.minecraft.nbt.CompoundTag t) {
+        turn = t.contains("who") ? t : null;
+        if (turn != null) {
+            hint();
+        }
+    }
+
     private static void say() {
         Minecraft mc = Minecraft.getInstance();
         if (mc.screen == null && turn != null) {
-            mc.setScreen(new SayScreen(turn.getString("who"), turn.getInt("colour"), turn.getString("last"), turn.getBoolean("pass")));
+            java.util.List<String> l = new java.util.ArrayList<>();
+            net.minecraft.nbt.ListTag all = turn.getList("ideas", net.minecraft.nbt.Tag.TAG_STRING);
+            for (int i = 0; i < all.size(); i++) {
+                l.add(all.getString(i));
+            }
+            mc.setScreen(new SayScreen(turn.getString("who"), turn.getInt("colour"), turn.getString("last"), turn.getBoolean("pass"), l, turn.getBoolean("show")));
         }
     }
 
@@ -206,24 +219,17 @@ public final class Keys {
         if (!Hud.talking || e.getMessage().startsWith("/")) {
             return;
         }
-        if (Ai.ready()) {
-            e.setCanceled(true);
-            Minecraft.getInstance().gui.getChat().addRecentChat(e.getMessage());
-            Net.CHANNEL.sendToServer(new TextMsg(TextMsg.SAID, 0, e.getMessage()));
-        } else if (Ai.resting()) {
-            e.setCanceled(true);
-            Minecraft.getInstance().gui.getChat().addMessage(Component.translatable("slowburn.resting").withStyle(net.minecraft.ChatFormatting.GRAY));
-        } else {
-            hinted = false;
-            hint();
-        }
+        e.setCanceled(true);
+        Minecraft.getInstance().gui.getChat().addRecentChat(e.getMessage());
+        Net.CHANNEL.sendToServer(new TextMsg(TextMsg.SAID, 0, e.getMessage()));
     }
 
-    /** Once in a while, that they'd answer whatever you type, if they could. */
+    /** Once, that there's more to say than what's on the list. */
     static void hint() {
-        if (!hinted && !Ai.ready() && !Ai.resting()) {
+        if (!hinted && !Ai.ready()) {
             hinted = true;
-            Minecraft.getInstance().gui.getChat().addMessage(Component.translatable("slowburn.noai", DIARY.getTranslatedKeyMessage()).withStyle(net.minecraft.ChatFormatting.GRAY));
+            Minecraft mc = Minecraft.getInstance();
+            mc.gui.getChat().addMessage(Component.translatable("slowburn.noai", mc.options.keyChat.getTranslatedKeyMessage(), DIARY.getTranslatedKeyMessage()).withStyle(net.minecraft.ChatFormatting.GRAY));
         }
     }
 

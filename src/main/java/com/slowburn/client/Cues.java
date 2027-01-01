@@ -18,7 +18,10 @@ public final class Cues {
             case "duo.on" -> Stage.play(t, false);
             case "duo.end" -> Stage.end(t.getInt("a"), t.getInt("b"));
             case "wear" -> You.wears(t.getInt("who"), Wear.at(t.getInt("wear")));
-            case "ask" -> Hud.answers = t.getInt("n");
+            case "ask" -> {
+                Hud.answers = t.getInt("n");
+                Keys.ask(t);
+            }
             case "voice" -> Live.says(t.getInt("id"), t.getString("s"));
             case "asked" -> {
                 Hud.answers = 0;
@@ -30,6 +33,7 @@ public final class Cues {
             case "met" -> Hud.met();
             case "step" -> Hud.step(t.getInt("dir"), t.getInt("left"), t.getInt("n"), t.getInt("of"));
             case "bond" -> Hud.bond(t.getString("who"), t.getInt("colour"), t.getInt("full"), t.getString("how"));
+            case "trial" -> Ai.trial(t);
             case "ai" -> Ai.answer(t.getInt("id"), t.getString("about"), t.getString("now"));
             case "thinking" -> Hud.thinks(t.getString("who"), t.getInt("colour"));
             case "thought" -> Hud.thinks(null, 0);
@@ -45,10 +49,7 @@ public final class Cues {
             case "noticed" -> Wall.said(t.getInt("what"));
             case "fade" -> Hud.fade(t.getString("say"));
             case "diary" -> DiaryScreen.open(t);
-            case "talking" -> {
-                Hud.talking = true;
-                Keys.hint();
-            }
+            case "talking" -> Hud.talking = true;
             case "end" -> {
                 Hud.talking = false;
                 Hud.thinks(null, 0);

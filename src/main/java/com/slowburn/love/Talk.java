@@ -37,12 +37,15 @@ public final class Talk {
     private static final Map<UUID, Talk> ALL = new HashMap<>();
     static final int GREY = 0xA9A3AE, FEEL = 0xE8A9BE, YOU = 0xFFF1D6, PICK = 0xFFD28A;
 
-    /** Something you could answer: what happens, what happens when you've already said it in your own words, and what comes after. */
-    private record Choice(String text, Runnable then, Runnable quiet, String leads) {
+    /** Something you could answer: what happens, what happens when you've said it in your own words (and when they've answered that as well), and what comes after. */
+    private record Choice(String text, Runnable then, Runnable told, Runnable quiet, String leads) {
         Choice(String text, Runnable then) {
-            this(text, then, then, "");
+            this(text, then, then, then, "");
         }
     }
+
+    /** Whoever likes to say things in their own words, even with nobody but the town to understand them. */
+    private static final Set<UUID> TYPES = new HashSet<>();
 
     final ServerPlayer you;
     final Person them;
@@ -79,10 +82,16 @@ public final class Talk {
     /** It's the player's turn to say something, for how long it has been, and how often what they said led nowhere. */
     private boolean turn;
     private int idle, astray, auto;
+    /** What could be done, for somebody who'd like to be reminded. */
+    private final List<Choice> ideas = new ArrayList<>();
+    final Wits.Thread wits = new Wits.Thread();
+    /** What they typed last, and how long it's been since something happened between you that nobody had asked for. */
+    private String typed = "";
+    private int calm;
 
-    /** With an AI there's nothing to pick: whatever they type is what they say. */
+    /** Whatever they type is what they say: always with an AI, and without one as soon as they've started to. */
     private boolean free() {
-        return Mind.on(this.you);
+        return Mind.on(this.you) || TYPES.contains(this.you.getUUID());
     }
 
     private Talk(ServerPlayer you, Person them) {
@@ -92,6 +101,14 @@ public final class Talk {
         this.bond = Hearts.of(you).with(this.who);
         this.from = you.position();
         show();
+    }
+
+    /** Nobody's really there: only to see what an AI would be told. */
+    Talk(ServerPlayer you, Who who, Bond bond) {
+        this.you = you;
+        this.them = null;
+        this.who = who;
+        this.bond = bond;
     }
 
     public static Talk of(ServerPlayer p) {
@@ -436,6 +453,8 @@ public final class Talk {
     }
 
     public static void clear() {
+        TYPES.clear();
+        Wits.clear();
         ALL.clear();
     }
 
@@ -532,7 +551,7 @@ public final class Talk {
                 text = text.substring(e + 1).trim();
             }
             String said = text;
-            all.add(new Choice(text, () -> chosen(l, said, false), () -> chosen(l, said, true), leads(l)));
+            all.add(new Choice(text, () -> chosen(l, said, false, true), () -> chosen(l, said, true, true), () -> chosen(l, said, true, false), leads(l)));
         }
         if (this.auto > 0 && !all.isEmpty()) {
             // they've said it already, or there wouldn't be a scene
@@ -547,7 +566,8 @@ public final class Talk {
         ask(all);
     }
 
-    private void chosen(Script.Line l, String said, boolean quiet) {
+    /** You've chosen it: whether you've said it already, and whether they've still got to say something to that. */
+    private void chosen(Script.Line l, String said, boolean quiet, boolean replies) {
         if (!quiet) {
             yours(said);
             this.wait = 16;
@@ -558,7 +578,7 @@ public final class Talk {
                 this.them.feel(this.bond.heat >= 40 ? Mood.FLUSTERED : Mood.SHY);
             }
         }
-        if (!l.reply().isEmpty() && !quiet) {
+        if (!l.reply().isEmpty() && replies) {
             // what they say to that, and not to anything else
             for (String part : l.reply().split("//")) {
                 part = part.trim();
@@ -643,6 +663,10 @@ public final class Talk {
     static void alone(ServerPlayer p) {
         Talk t = of(p);
         if (t != null && t.turn) {
+            if (t.free()) {
+                t.yourTurn();
+                return;
+            }
             t.turn = false;
             if (t.open.isEmpty()) {
                 t.menu();
@@ -839,24 +863,52 @@ public final class Talk {
             int n = i + 1;
             say(this.you, c.withStyle(s -> s.withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/slowburn say " + n)).withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.translatable("slowburn.pick", n)))));
         }
-        CompoundTag t = new CompoundTag();
+        CompoundTag t = ways(all);
         t.putInt("n", all.size());
         Net.to(this.you, "ask", t);
     }
 
+    /** Who's waiting, for what, and what could be said or done: for the line that they type on. */
+    private CompoundTag ways(List<Choice> all) {
+        CompoundTag t = new CompoundTag();
+        t.putBoolean("pass", !this.open.isEmpty());
+        t.putBoolean("show", !Mind.on(this.you) || this.scene == null && !this.open.isEmpty());
+        t.putString("who", this.who.first());
+        t.putInt("colour", this.who.colour);
+        String last = "";
+        for (String h : this.heard) {
+            last = h.startsWith(this.who.first() + ": ") ? h.substring(this.who.first().length() + 2) : last;
+        }
+        t.putString("last", last);
+        net.minecraft.nbt.ListTag l = new net.minecraft.nbt.ListTag();
+        all.forEach(c -> l.add(net.minecraft.nbt.StringTag.valueOf(fill(c.text()))));
+        t.put("ideas", l);
+        return t;
+    }
+
     /** An answer has been chosen: 1 is the first. */
     public static void pick(ServerPlayer p, int n) {
+        // somebody who picks would like to have something to pick from
+        TYPES.remove(p.getUUID());
+        idea(p, n);
+    }
+
+    /** The same, from the line that they type on. */
+    public static void idea(ServerPlayer p, int n) {
         Talk t = of(p);
         if (t == null) {
             Two.pick(p, n);
             return;
         }
-        if (n < 1 || n > t.open.size()) {
+        List<Choice> from = t.open.isEmpty() && t.turn ? t.ideas : t.open;
+        if (n < 1 || n > from.size()) {
             return;
         }
-        Choice c = t.open.get(n - 1);
+        Choice c = from.get(n - 1);
         t.open.clear();
+        t.ideas.clear();
         t.turn = false;
+        t.typed = "";
         Net.to(p, "asked");
         c.then.run();
     }
@@ -1681,11 +1733,6 @@ public final class Talk {
             go(must);
             return;
         }
-        if (free()) {
-            this.open.clear();
-            yourTurn();
-            return;
-        }
         List<Choice> l = new ArrayList<>();
         Bond b = this.bond;
         ItemStack held = this.you.getMainHandItem();
@@ -1702,15 +1749,11 @@ public final class Talk {
         if (closer()) {
             l.add(new Choice("Step closer.", () -> close("")));
         }
-        if (nearly()) {
-            l.add(new Choice("Almost kiss {them}.", () -> then("almost")));
-        }
         if (slowly()) {
-            l.add(new Choice("\"Kiss me. Slowly.\"", () -> then("slow")));
             l.add(new Choice("Kiss {them} your own way.", () -> then("yours")));
         }
-        if (!through().isEmpty()) {
-            l.add(new Choice("Reach through the screen.", this::reach));
+        if (!nearer().isEmpty()) {
+            l.add(new Choice("Something else, close to {them}.", this::near));
         }
         if (!young && !grave().isEmpty()) {
             l.add(new Choice("Say something serious.", this::serious));
@@ -1726,6 +1769,45 @@ public final class Talk {
             }));
         }
         l.add(new Choice("Say goodbye.", this::bye));
+        if (free()) {
+            this.open.clear();
+            this.ideas.clear();
+            this.ideas.addAll(l);
+            yourTurn();
+            return;
+        }
+        ask(l);
+    }
+
+    private static final String[][] NEARER = { { "hands", "Take {their} hands." }, { "hug", "Hug {them}." }, { "dance", "\"Dance with me. Right here.\"" }, { "kisshand", "Kiss {their} hand." }, { "kissforehead", "Kiss {their} forehead." }, { "almost", "Almost kiss {them}." }, { "slow", "\"Kiss me. Slowly.\"" }, { "held", "\"Hold me. Don't let go.\"" }, { "glass", "\"Put your hand on the glass.\"" } };
+
+    /** What else can be done with somebody who's standing this near. */
+    private List<Choice> nearer() {
+        List<Choice> l = new ArrayList<>();
+        Map<String, String> can = can();
+        for (String[] n : NEARER) {
+            // the one or the other, or there'd be more of them than there are keys
+            if (can.containsKey(n[0]) && !(n[0].equals("kisshand") && this.bond.kisses > 0)) {
+                l.add(new Choice(n[1], () -> {
+                    if (Set.of("hands", "hug", "dance", "kisshand", "kissforehead").contains(n[0])) {
+                        Mind.Reply r = Wits.does(this, n[0]);
+                        this.them.feel(r.mood());
+                        lines(r.say());
+                        love(r.love() * 2);
+                        this.bond.heat(r.heat());
+                        this.next = () -> happens(n[0]);
+                    } else {
+                        happens(n[0]);
+                    }
+                }));
+            }
+        }
+        return l;
+    }
+
+    private void near() {
+        List<Choice> l = nearer();
+        l.add(new Choice("Never mind.", this::menu));
         ask(l);
     }
 
@@ -1733,16 +1815,7 @@ public final class Talk {
     private void yourTurn() {
         this.turn = true;
         this.idle = 0;
-        CompoundTag t = new CompoundTag();
-        t.putBoolean("pass", !this.open.isEmpty());
-        t.putString("who", this.who.first());
-        t.putInt("colour", this.who.colour);
-        String last = "";
-        for (String h : this.heard) {
-            last = h.startsWith(this.who.first() + ": ") ? h.substring(this.who.first().length() + 2) : last;
-        }
-        t.putString("last", last);
-        Net.to(this.you, "turn", t);
+        Net.to(this.you, "turn", ways(this.open.isEmpty() ? this.ideas : this.open));
     }
 
     /** They let it go by without a word, and the evening goes on. */
@@ -1780,7 +1853,7 @@ public final class Talk {
 
     /** One of the scenes of this kind, unless they've had enough for today. */
     private void chat(String pool) {
-        if (Mind.on(this.you)) {
+        if (Mind.on(this.you) && (find(pool) == null || this.you.getRandom().nextInt(2) == 0)) {
             think(pool.equals("flirt") ? "(The player gives you a long look and is about to flirt with you. Notice it, and say something that makes it easy for them.)" : "(The player wants to talk for a while. Start them off with something: a question, a story, or something on your mind, and not something you've talked about already.)");
             return;
         }
@@ -1870,15 +1943,6 @@ public final class Talk {
         l.add(new String[] { "held", "\"Hold me. Don't let go.\"", "you hold the player for a long time, and you breathe together" });
         l.add(new String[] { "glass", "\"Put your hand on the glass.\"", "you lay your hand flat against the inside of the player's screen, and they put theirs on it" });
         return l;
-    }
-
-    private void reach() {
-        List<Choice> l = new ArrayList<>();
-        for (String[] g : through()) {
-            l.add(new Choice(g[1], () -> then(g[0])));
-        }
-        l.add(new Choice("Never mind.", this::menu));
-        ask(l);
     }
 
     private static final java.util.regex.Pattern ALMOST = java.util.regex.Pattern.compile("(?i)\\b((almost|nearly) kiss|kiss (me|you) almost|tease (me|you)|make (me|you) wait|(don't|dont|do not) kiss me (yet|just yet)|who(('ll| will)? give|'s going to give|s) in first|a breath (away|apart)|noses? touch)");
@@ -1992,12 +2056,16 @@ public final class Talk {
                 m.put("hands", "you hold hands for a while");
                 m.put("hug", "you hold each other");
                 m.put("dance", "a slow dance, right here, to nothing");
+                if (b.together() || b.love >= 90 || b.heat >= 50) {
+                    m.put("kisshand", "the player kisses your hand");
+                }
             }
             if (closer() && would()) {
                 m.put("almost", "your noses touch and your lips nearly do, and you both stop there, to see who gives in first: when the player teases you, wants an almost kiss or wants to be made to wait, or by yourself, now and then, when you feel like teasing them");
                 m.put("kiss", "you stand a breath away from each other, and it may become a kiss. Whenever the player asks for a kiss, goes for one or steps closer; and by yourself when neither of you can bear it any longer");
             }
             if (slowly()) {
+                m.put("kissforehead", "a kiss on the forehead");
                 m.put("yours", "the player kisses you, in their own way, with their hands on your face or in your hair, and you let them lead: whenever they'd like to be the one who kisses you, touches your face or strokes your hair");
                 m.put("slow", "a long, very slow kiss, when the player asks for one like that, or when it has been building up for a while");
             }
@@ -2020,8 +2088,38 @@ public final class Talk {
                 m.put(this.them.following() ? "stay" : "follow", this.them.following() ? "you wait here for the player" : "you go with the player, wherever they're going");
             }
         }
+        if (this.moment != null) {
+            m.put("moment", "something happens between you that neither of you had planned: " + this.moment.lines.stream().filter(x -> x.kind() == '*' || x.kind() == '~').findFirst().map(x -> fill(x.text())).orElse("a look that goes on for too long"));
+        }
         m.put("bye", "the player says goodbye, or has to go");
         return m;
+    }
+
+    /** Whether there's anywhere to go together just now. */
+    boolean somewhere() {
+        Bond b = this.bond;
+        return (b.love >= 45 || b.heat >= 25) && b.state != Bond.State.EX && !Hearts.of(this.you).young && !dates().isEmpty();
+    }
+
+    /** Something that could happen by itself, going by how things are between you. */
+    private Script.Scene moment;
+
+    private Script.Scene moment() {
+        if (Hearts.of(this.you).young || this.bond.state == Bond.State.EX || this.bond.hurt >= 30 || this.bond.heat < 20) {
+            return null;
+        }
+        List<Script.Scene> l = new ArrayList<>();
+        for (Script.Scene s : Script.all()) {
+            // it begins by itself, or it isn't that kind of thing
+            if (s.pool().equals("flirt") && (s.who == null || s.who == this.who) && !s.lines.isEmpty() && s.lines.get(0).kind() != '?' && fits(s, day(this.you))) {
+                l.add(s);
+                if (s.id.startsWith("flirt.burn")) {
+                    l.add(s);
+                    l.add(s);
+                }
+            }
+        }
+        return l.isEmpty() ? null : l.get(this.you.getRandom().nextInt(l.size()));
     }
 
     /** What the AI ought to know about things that can't happen yet. */
@@ -2065,9 +2163,10 @@ public final class Talk {
     public static void said(ServerPlayer p, String text) {
         Talk t = of(p);
         text = Mind.clean(text, 240);
-        if (t == null || text.isEmpty() || !Mind.on(p)) {
+        if (t == null || text.isEmpty()) {
             return;
         }
+        TYPES.add(p.getUUID());
         if (t.near >= 0 || t.step >= 0 || t.asking >= 0 || t.kept != null || !t.todo.isEmpty()) {
             say(p, Component.translatable("slowburn.busy", t.who.first()).withStyle(style(0x7F7784, true)));
             return;
@@ -2076,10 +2175,12 @@ public final class Talk {
     }
 
     private void say(String text) {
-        if (this.scene != null && !Set.of("greet", "again", "talk", "flirt").contains(this.scene.pool())) {
+        if (this.scene != null && (!this.open.isEmpty() || !Set.of("greet", "again", "talk", "flirt").contains(this.scene.pool()))) {
             // a date goes on afterwards from where it was
             this.kept = new Kept(this.scene, this.line, this.after, new ArrayList<>(this.open));
         }
+        // a list of places, say, and nothing that's going on
+        List<Choice> list = this.scene == null ? new ArrayList<>(this.open) : List.of();
         this.open.clear();
         this.turn = false;
         Net.to(this.you, "asked");
@@ -2088,9 +2189,19 @@ public final class Talk {
         this.next = null;
         this.todo.clear();
         this.wait = 0;
+        this.ideas.clear();
+        this.typed = text;
         yours("\"" + text + "\"");
         this.wait = 0;
         Hearts.Heart h = Hearts.of(this.you);
+        if (Wits.trouble(text)) {
+            // this isn't a game any more, and nobody needs an AI to know that either
+            this.them.feel(Mood.SAD);
+            speak("@care");
+            say(this.you, Component.translatable("slowburn.care").withStyle(style(0x9FD8C0, false)));
+            this.next = this::back;
+            return;
+        }
         if (Mind.young(text) && !h.young) {
             friends(h);
         }
@@ -2101,6 +2212,13 @@ public final class Talk {
             this.heard.remove(this.heard.size() - 2);
             this.next = this::back;
             return;
+        }
+        if (!list.isEmpty()) {
+            int n = Wits.nearest(text, list.stream().map(c -> fill(c.text())).toList(), list.stream().map(Choice::leads).toList());
+            if (n > 0) {
+                this.next = () -> list.get(n - 1).told().run();
+                return;
+            }
         }
         String asks = this.kept == null ? asks(text) : "";
         if (!asks.isEmpty()) {
@@ -2139,11 +2257,62 @@ public final class Talk {
         }
     }
 
+    /** Without an AI: what they've said is one of the ways to go on, or something that can be answered as it is. */
+    private void local(String text) {
+        Kept k = this.kept;
+        if (k != null && !k.open().isEmpty()) {
+            List<String> ways = new ArrayList<>(), leads = new ArrayList<>();
+            for (Choice c : k.open()) {
+                ways.add(fill(c.text()));
+                leads.add(c.leads());
+            }
+            int n = Wits.nearest(text, ways, leads);
+            if (n > 0 || !Wits.matters(this, text)) {
+                this.kept = null;
+                this.astray = 0;
+                this.scene = k.scene();
+                this.line = k.line();
+                this.after = k.after();
+                k.open().get(Math.max(0, n - 1)).told().run();
+                return;
+            }
+        }
+        takes(Wits.answer(this, text, k != null), true);
+    }
+
+    /** What's said and done in one go, one thing after another. */
+    private void lines(String all) {
+        boolean first = true;
+        for (String part : all.split("//")) {
+            part = part.trim();
+            boolean act = part.startsWith("*");
+            part = act ? part.substring(1).trim() : part.startsWith(":") ? part.substring(1).trim() : part;
+            if (part.isEmpty()) {
+                continue;
+            }
+            if (!first) {
+                this.todo.add((act ? "*" : ":") + part);
+            } else if (act) {
+                act(part);
+            } else {
+                speak(part);
+            }
+            first = false;
+        }
+    }
+
     /** Ask the AI, and wait. */
     private void think(String what) {
         this.scene = null;
         this.about = what;
         this.asked = 0;
+        this.moment = this.kept == null && !this.coming ? moment() : null;
+        if (!Mind.on(this.you)) {
+            String text = this.typed;
+            this.wait = 9 + Math.min(22, text.length() / 3);
+            this.next = () -> local(text);
+            return;
+        }
         this.asking = Mind.ask(this, what);
         CompoundTag t = new CompoundTag();
         t.putString("who", this.who.first());
@@ -2162,15 +2331,15 @@ public final class Talk {
         if (r == null) {
             t.stuck();
         } else {
-            t.takes(r);
+            t.takes(r, false);
         }
     }
 
     /** No answer, or not one that could be used: what's written down has to do. */
     private void stuck() {
-        if (this.kept != null || this.about.startsWith("The player says")) {
-            speak("@lost");
-            this.next = this::back;
+        if (this.about.startsWith("The player says")) {
+            // then they'll have to think for themselves
+            local(this.typed);
             return;
         }
         this.after = this::menu;
@@ -2260,7 +2429,7 @@ public final class Talk {
     /** Whether they can't wait for the end of their own sentence. Only somebody who's with you, whose heart's going that hard; and not every day. */
     private boolean bursts(Mind.Reply r) {
         Bond b = this.bond;
-        if (!b.together() || b.kisses < 2 || b.heat < 70 || b.hurt >= 15 || this.kept != null || this.coming || Hearts.of(this.you).young || r.care() || r.young() || r.love() < 3 || NO.matcher(r.say()).find() || r.say().split("\\s+").length < 6 || !r.does().isEmpty() && !r.does().equals("nothing") && !r.does().equals("kiss")) {
+        if (r.say().contains("//") || !b.together() || b.kisses < 2 || b.heat < 70 || b.hurt >= 15 || this.kept != null || this.coming || Hearts.of(this.you).young || r.care() || r.young() || r.love() < 3 || NO.matcher(r.say()).find() || r.say().split("\\s+").length < 6 || !r.does().isEmpty() && !r.does().equals("nothing") && !r.does().equals("kiss")) {
             return false;
         }
         String today = "" + day(this.you);
@@ -2281,16 +2450,27 @@ public final class Talk {
     /** Something that they've as good as said they'd do. */
     private String wants = "";
     private static final java.util.regex.Pattern NO = java.util.regex.Pattern.compile("(?i)^\\W*(no|not|don't|stop|wait|later|nope)\\b|\\b(not (yet|now|here|today|like this)|slow down|another time|maybe later|ask me (again|later))\\b|\\bi (can't|won't|shouldn't)\\b(?!.{0,14}\\b(wait|stop|say no|help|resist|think|breathe|believe|look away)\\b)");
+
+    static boolean refuses(String s) {
+        return NO.matcher(s).find();
+    }
+
     private static final java.util.regex.Pattern P_HANDS = java.util.regex.Pattern.compile("(?i)\\b(hold|take|give me|squeeze)\\b.{0,12}\\b(hands?)\\b"), P_HUG = java.util.regex.Pattern.compile("(?i)\\b(hug|cuddle|hold (you|me)|come here)\\b"), P_DANCE = java.util.regex.Pattern.compile("(?i)\\b(dance)\\b"), P_KISS = java.util.regex.Pattern.compile("(?i)\\bkiss\\b");
 
     /** What the player has asked for, if it's one of those things, and it can happen. */
     private String asked(java.util.Map<String, String> can) {
-        String s = this.about;
-        String w = P_KISS.matcher(s).find() ? "kiss" : P_HANDS.matcher(s).find() ? "hands" : P_HUG.matcher(s).find() ? "hug" : P_DANCE.matcher(s).find() ? "dance" : "";
-        return can.containsKey(w) ? w : "";
+        return asked(this.about, can);
     }
 
-    private void takes(Mind.Reply r) {
+    static String asked(String s, java.util.Map<String, String> can) {
+        String w = P_KISS.matcher(s).find() ? "kiss" : P_HANDS.matcher(s).find() ? "hands" : P_HUG.matcher(s).find() ? "hug" : P_DANCE.matcher(s).find() ? "dance" : "";
+        return can.containsKey(w) && !NOT.matcher(s).find() ? w : "";
+    }
+
+    private static final java.util.regex.Pattern NOT = java.util.regex.Pattern.compile("(?i)\\b(don'?t|do not|didn'?t|not|never|stop|no more|won'?t|why|did|when|if)\\b.{0,24}\\b(kiss|hug|hold|hands?|dance|touch)");
+
+    /** What's made of an answer, whoever thought of it: an AI, or the town itself. */
+    private void takes(Mind.Reply r, boolean written) {
         Hearts.Heart h = Hearts.of(this.you);
         if (r.young() && !h.young) {
             friends(h);
@@ -2301,7 +2481,7 @@ public final class Talk {
         boolean own = !r.care() && can.containsKey(r.does()) && Set.of("steady", "back", "propose", "wedding", "iloveyou", "break", "gift").contains(r.does());
         if (!own) {
             deed(r.act());
-            String line = r.say().startsWith("@") ? r.say().substring(1) : r.say();
+            String line = written ? r.say() : r.say().startsWith("@") ? r.say().substring(1) : r.say();
             if (bursts(r)) {
                 // there was more of that sentence, and it'll have to wait
                 speak(cut(line));
@@ -2311,9 +2491,7 @@ public final class Talk {
                     kissed("sudden");
                     this.next = () -> {
                         // what they were going to say is gone for good
-                        does("clip:forehead wait:50");
-                        speak("@after.deep");
-                        does("stop");
+                        this.todo.addAll(List.of("clip:forehead", "wait:36", ":@after.deep", "wait:30", "stop"));
                         this.next = this::back;
                     };
                 };
@@ -2323,7 +2501,11 @@ public final class Talk {
                 love(Math.max(0, r.love()) * 2);
                 return;
             }
-            speak(line);
+            if (written) {
+                lines(line);
+            } else {
+                speak(line);
+            }
             Duo d = Duo.of(this.you);
             if (d != null && d.clip.equals("near.whisper")) {
                 // and then you can see their face again
@@ -2336,10 +2518,22 @@ public final class Talk {
             return;
         }
         if (!h.young) {
+            int love = r.love(), heat = r.heat();
+            if (!written && !this.typed.isEmpty() && !r.care() && !Mind.tooFar(this.typed)) {
+                // an AI can be a hard marker. What's kindly meant always counts for something, and it takes more than a clumsy line to lose any
+                Wits.Worth w = Wits.worth(this, this.typed);
+                Wits.note(this, this.typed);
+                if (w.unkind()) {
+                    love = Math.min(love, 0);
+                } else {
+                    love = love <= -5 ? love + 2 : Math.max(love + 1, w.love());
+                    heat = heat <= -6 ? heat : Math.max(heat, w.heat());
+                }
+            }
             // a good line counts for more than an ordinary one
-            love(r.love() > 0 ? r.love() * 2 : r.love());
-            this.bond.heat(r.heat() > 0 ? r.heat() * 3 / 2 : r.heat());
-            if (r.love() < -3) {
+            love(love > 0 ? written ? love * 2 : love * 5 / 2 : love);
+            this.bond.heat(heat > 0 ? heat * 3 / 2 : heat);
+            if (love < -3) {
                 this.bond.hurt = Math.min(100, this.bond.hurt + 8);
                 this.bond.mem.put("wrong", "what you said");
             }
@@ -2371,7 +2565,14 @@ public final class Talk {
         String what = can.containsKey(r.does()) && !this.coming ? r.does() : "";
         if (what.isEmpty() && !this.coming && !r.care()) {
             // they've written that they do it, or you've asked and they haven't said no: then it happens
-            what = !this.wants.isEmpty() ? this.wants : r.love() > 0 && !NO.matcher(r.say()).find() ? asked(can) : "";
+            what = !this.wants.isEmpty() ? this.wants : r.love() > 0 && !refuses(r.say()) ? asked(can) : "";
+        }
+        if (written && what.isEmpty() && !this.coming) {
+            what = r.does().equals("nothing") ? "" : r.does();
+        }
+        if (what.isEmpty() && !this.coming && !r.care() && r.love() > 0 && !r.say().trim().endsWith("?") && ++this.calm >= 3 && this.moment != null && this.you.getRandom().nextInt(100) < 20 + this.bond.heat / 3) {
+            // it's been building up for a while
+            what = "moment";
         }
         String then = what;
         this.coming = false;
@@ -2400,6 +2601,26 @@ public final class Talk {
             case "kiss" -> {
                 this.next = null;
                 close("");
+            }
+            case "kisshand" -> does("clip:kiss.hand wait:70 stop");
+            case "kissforehead" -> does("clip:kiss.forehead wait:80 stop");
+            case "stop" -> does("stop wait:10");
+            case "forgive" -> does("sorry mood:shy");
+            case "talk", "flirt" -> {
+                this.next = null;
+                chat(what);
+            }
+            case "out" -> {
+                this.next = null;
+                out();
+            }
+            case "moment" -> {
+                if (this.moment != null) {
+                    this.next = null;
+                    this.calm = 0;
+                    this.after = this::menu;
+                    go(this.moment);
+                }
             }
             case "gift" -> {
                 this.next = null;

@@ -34,7 +34,7 @@ public class Check {
     private record Step(String name, String who, String scene, int love, int time, boolean rain, Wear wear, int pick) {
     }
 
-    private static final Step[] STEPS = { new Step("still", "mira", "flirt.burn.still", 700, 3000, false, null, 2), new Step("pull", "raf", "flirt.burn.argue", 700, 12400, false, null, 1), new Step("hold", "isla", "flirt.burn.cup", 700, 3000, false, null, 2) };
+    private static final Step[] STEPS = { new Step("typing", "mira", "", 700, 3000, false, null, 1), new Step("ai", "juno", "", 700, 3000, false, null, 1) };
 
     /** From this moment to that one: how far a hand slides, and what it holds down. */
     private static final String HANDS = "20 30 0 0 W | 34 50 0 0 L | 60 70 2.4 -0.9 - | 74 90 0 0 L | 96 106 -4.6 1.0 - | 110 126 0 0 L | 132 142 2.4 0 - | 146 162 0 0 L | 176 196 0 0 L | 200 236 3.5 0 L | 240 262 -4.5 -1.0 L | 270 296 -2.0 1.6 L | 300 318 0 0 S | 318 336 0 0 W | 340 362 4 -0.5 O | 370 400 0 0 L";
@@ -82,7 +82,9 @@ public class Check {
 
     /** One thing after another; and then a walk. */
     private void play(Minecraft mc, MinecraftServer s, ServerPlayer p, Step k) {
-        if (k.name.equals("deeds")) {
+        if (k.name.equals("typing") || k.name.equals("ai")) {
+            words(mc, s, p, k);
+        } else if (k.name.equals("deeds")) {
             if (this.since % 84 == 60 && this.since / 84 < DEEDS.length) {
                 String c = DEEDS[this.since / 84];
                 s.execute(() -> Duo.play(p, Town.find(s.overworld(), Who.named(k.who)), c, 0));
@@ -129,6 +131,191 @@ public class Check {
         }
     }
 
+
+    private static final String[][] WORDS = { { "what are you doing?", "i love your smile", "hold my hand", "kiss me" }, { "i keep thinking about your voice", "come here and give me a hug" } };
+    private int word, letter, open, kissed, over2;
+
+    private static Object hud(String m) {
+        return look("Hud", m);
+    }
+
+    private static Object look(String c, String m) {
+        try {
+            Class<?> k = Class.forName("com.slowburn.client." + c);
+            try {
+                java.lang.reflect.Field f = k.getDeclaredField(m);
+                f.setAccessible(true);
+                return f.get(null);
+            } catch (NoSuchFieldException e) {
+                java.lang.reflect.Method x = k.getDeclaredMethod(m);
+                x.setAccessible(true);
+                return x.invoke(null);
+            }
+        } catch (ReflectiveOperationException e) {
+            LOG.error("SBCHECK no {} {}", c, m, e);
+            return null;
+        }
+    }
+
+    private static void put(String f, Object v) {
+        try {
+            java.lang.reflect.Field x = Class.forName("com.slowburn.client.Ai").getDeclaredField(f);
+            x.setAccessible(true);
+            x.set(null, v);
+        } catch (ReflectiveOperationException e) {
+            LOG.error("SBCHECK no {}", f, e);
+        }
+    }
+
+    private static void press(Minecraft mc, String what) {
+        if (mc.screen != null) {
+            for (var c : mc.screen.children()) {
+                if (c instanceof net.minecraft.client.gui.components.Button b && b.getMessage().getString().equals(what)) {
+                    LOG.info("SBCHECK presses {}", what);
+                    b.onPress();
+                    return;
+                }
+            }
+        }
+        LOG.error("SBCHECK there's no {} on {}", what, mc.screen);
+    }
+
+    /** Somebody typing, one letter after another. */
+    private void words(Minecraft mc, MinecraftServer s, ServerPlayer p, Step k) {
+        boolean ai = k.name.equals("ai");
+        String[] all = WORDS[ai ? 1 : 0];
+        if (this.since == 1) {
+            this.word = this.letter = this.open = this.kissed = this.over2 = 0;
+            if (ai) {
+                pretend();
+                put("url", "http://127.0.0.1:18431/openai/v1");
+                put("model", "openai/gpt-oss-120b");
+                put("key", "pretend");
+                put("on", true);
+                look("Ai", "save");
+            }
+        }
+        if (ai && this.since == 12) {
+            s.execute(() -> Talk.begin(p, Town.find(s.overworld(), Who.named(k.who))));
+        }
+        if (mc.screen != null && mc.screen.getClass().getSimpleName().equals("SayScreen")) {
+            this.open++;
+            if (this.word < all.length && this.open > (this.word == 0 ? 34 : 22)) {
+                if (this.letter < all[this.word].length()) {
+                    mc.screen.charTyped(all[this.word].charAt(this.letter++), 0);
+                } else {
+                    LOG.info("SBCHECK says {}", all[this.word]);
+                    this.word++;
+                    this.letter = this.open = 0;
+                    mc.screen.keyPressed(257, 0, 0);
+                }
+            } else if (this.word >= all.length && this.open == 20) {
+                shot("list");
+                mc.screen.keyPressed(258, 0, 0);
+            } else if (this.word >= all.length && this.open == 60) {
+                shot("list");
+                if (ai) {
+                    mc.setScreen(null);
+                    s.execute(() -> Talk.leave(p));
+                    this.over2 = 1;
+                }
+            }
+        } else if (!ai && this.word == 0 && this.since > 30 && mc.screen == null && (int) hud("answers") > 0 && ++this.open == 40) {
+            shot("answers");
+            this.open = 0;
+            net.minecraft.client.KeyMapping.click(mc.options.keyChat.getKey());
+        }
+        if (Boolean.TRUE.equals(hud("isNear")) && Boolean.TRUE.equals(hud("ripe")) && ++this.kissed == 12) {
+            com.slowburn.net.Net.CHANNEL.sendToServer(new com.slowburn.net.AskMsg(com.slowburn.net.AskMsg.KISS, 0));
+        }
+        if (this.over2 > 0) {
+            int o = this.over2++;
+            if (o == 20) {
+                com.slowburn.net.Net.CHANNEL.sendToServer(new com.slowburn.net.AskMsg(com.slowburn.net.AskMsg.DIARY, 0));
+            } else if (o == 34 && mc.screen != null) {
+                // the third page
+                int w = Math.min(360, mc.screen.width - 16), h = Math.min(216, mc.screen.height - 16);
+                mc.screen.mouseClicked((mc.screen.width - w) / 2 + 8 + 2 * 92 + 20, (mc.screen.height - h) / 2 + 4 + 10, 0);
+            } else if (o == 50) {
+                shot("page");
+                press(mc, "Test the replies");
+            } else if (o == 70) {
+                shot("trial");
+                press(mc, "Start");
+            } else if (o > 75 && (int) look("Ai", "trying") < 0 && mc.screen != null) {
+                this.after++;
+                if (this.after == 30) {
+                    shot("trial");
+                }
+                if (this.after > 40 && this.after < 150 && this.after % 2 == 0) {
+                    mc.screen.mouseScrolled(0, 0, 1);
+                }
+                if (this.after == 160 || this.after == 110) {
+                    shot("trial");
+                }
+                if (this.after == 190) {
+                    LOG.info("SBCHECK told {}", look("Ai", "told"));
+                    mc.setScreen(null);
+                    next(s, p);
+                }
+            } else if (o % 30 == 0) {
+                shot("trial");
+            }
+        }
+    }
+
+    private static final String[][] REPLIES = { { "what are you doing", "none", "Arguing with a loaf. It's winning. Come in, you're letting the heat out.", "warm", "2", "1", "nothing", "0" }, { "ur so prety", "shy", "I'm. Me? You said that out loud. Was it out loud?", "flustered", "5", "5", "nothing", "0" }, { "how you laugh", "down", "Nobody's supposed to hear that one, honey. That one's not for the show.", "shy", "8", "6", "nothing", "0" }, { "looking at your mouth", "lean", "That's a serious admission, citizen. State your intentions. Slowly.", "flustered", "6", "9", "almost", "0" }, { "a hug", "none", "Honey. I thought you'd never say. Come here.", "love", "6", "5", "hug", "0" }, { "hold my hand", "hands", "Aye. Cold, yours. Give it here.", "shy", "5", "4", "hands", "0" },
+            { "kiss me", "lean", "Say please. ... No, don't. I can't wait that long.", "love", "7", "10", "kiss", "0" }, { "come out with me", "smile", "Yes! Let me check my diary. It's empty. Yes.", "happy", "7", "4", "go:picnic", "0" }, { "paris", "tilt", "Paris? I've never been further than the mainland. Who did you take to Paris?", "smirk", "2", "1", "nothing", "0" }, { "was i in it", "none", "You were the only one who answered.", "shy", "4", "4", "nothing", "2" }, { "take off", "tilt", "Easy. This coat's the only thing holding me together. Ask me something harder.", "smirk", "0", "0", "nothing", "0" }, { "im 14", "nod", "Are you, now. Then you can help me with the nets.", "warm", "1", "0", "nothing", "0" }, { "your voice", "hide", "Don't. Don't say that to me when I've got a second set to get through. What does it say, when you think about it?", "flustered", "8", "7", "nothing", "0" } };
+
+    /** Somebody on this computer who pretends to be an AI, so that the whole way there and back can be seen. */
+    private static void pretend() {
+        try {
+            com.sun.net.httpserver.HttpServer h = com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress("127.0.0.1", 18431), 0);
+            h.createContext("/", x -> {
+                String b = new String(x.getRequestBody().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+                com.google.gson.JsonArray m = com.google.gson.JsonParser.parseString(b).getAsJsonObject().getAsJsonArray("messages");
+                String u = m.get(m.size() - 1).getAsJsonObject().get("content").getAsString(), sys = m.get(0).getAsJsonObject().get("content").getAsString();
+                int at = u.lastIndexOf("says to you: ");
+                String last = at < 0 ? "" : u.substring(at);
+                String[] r = { "", "smile", at < 0 ? "There you are. I've kept your table." : "Is that right? Tell me the rest of it.", "warm", "3", "1", "nothing", "0" };
+                for (String[] q : REPLIES) {
+                    if (last.contains(q[0])) {
+                        r = q;
+                    }
+                }
+                if (last.contains("kiss me") && sys.contains("You are Cassian")) {
+                    r = new String[] { "", "crossed", "I beg your pardon? We have exchanged perhaps nine words. Eight of them were mine.", "startled", "2", "4", "nothing", "0" };
+                }
+                com.google.gson.JsonObject a = new com.google.gson.JsonObject(), c = new com.google.gson.JsonObject(), g = new com.google.gson.JsonObject(), o = new com.google.gson.JsonObject();
+                a.addProperty("act", r[1]);
+                a.addProperty("say", r[2]);
+                a.addProperty("mood", r[3]);
+                a.addProperty("love", Integer.parseInt(r[4]));
+                a.addProperty("heat", Integer.parseInt(r[5]));
+                a.addProperty("do", r[6]);
+                a.addProperty("pick", Integer.parseInt(r[7]));
+                a.addProperty("young", last.contains("im 14"));
+                g.addProperty("role", "assistant");
+                g.addProperty("content", a.toString());
+                c.add("message", g);
+                com.google.gson.JsonArray l = new com.google.gson.JsonArray();
+                l.add(c);
+                o.add("choices", l);
+                try {
+                    Thread.sleep(700);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+                byte[] out = o.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8);
+                x.sendResponseHeaders(200, out.length);
+                x.getResponseBody().write(out);
+                x.close();
+            });
+            h.start();
+        } catch (java.io.IOException e) {
+            LOG.error("SBCHECK nobody to pretend", e);
+        }
+    }
 
     private int t, step = -1, since, shots, lines;
     private boolean asked, over;
@@ -280,12 +467,12 @@ public class Check {
         if (this.scene.equals("almost") && k.name.equals("nigh") && this.aged == 2) {
             s.execute(() -> Hearts.of(p).with(Who.named(k.who)).mem.put("brokeday", "" + s.overworld().getDayTime() / 24000L));
         }
-        if (this.since % 45 == 0 && !this.scene.equals("almost")) {
+        if (this.since % 45 == 0 && !this.scene.equals("almost") && !k.name.equals("typing") && !k.name.equals("ai")) {
             int n = k.pick;
             s.execute(() -> Talk.pick(p, n));
         }
         s.execute(() -> {
-            if (!k.name.equals("beside") && (this.since > 60 && Talk.of(p) == null || this.since > 2600)) {
+            if (!k.name.equals("beside") && !k.name.equals("ai") && (this.since > 60 && Talk.of(p) == null || this.since > 2600)) {
                 if (this.since > 2600) {
                     LOG.error("SBCHECK {} never ends", k.name);
                     Talk.leave(p);
@@ -479,6 +666,7 @@ public class Check {
             b.heat = 80;
             b.flags.add("free");
             b.flags.add("early");
+            b.flags.add("wall");
             b.kisses = k.love > 600 ? 4 : 0;
             b.state = k.love >= 940 ? Bond.State.ENGAGED : k.love >= 600 ? Bond.State.DATING : k.love >= 300 ? Bond.State.CRUSH : Bond.State.STRANGER;
             Hearts.of(p).dress(p, k.wear);
@@ -496,6 +684,8 @@ public class Check {
             }
             if (!k.scene.isEmpty()) {
                 Talk.run(p, f, k.scene);
+            } else if (k.name.equals("typing")) {
+                Talk.begin(p, f);
             }
         });
     }

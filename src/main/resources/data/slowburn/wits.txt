@@ -1,0 +1,774 @@
+// What people make of whatever you say to them, when there's no AI to do it. The first thing that fits is what was meant.
+// == its name, when it holds, and what comes of it; / how it might be put; : what anybody would say to it ("own w.name" in
+// somebody's own file is what only they would say; "name.no" is for when it can't happen). {it} is what it was about.
+// ?? is something that they ask you; = is what they say to your answer, yes= and no= to a plain one, back= what they say about it later.
+
+// ---------------------------------------------------------------- where the line is
+== limit mood:smirk noq
+/ \b(french kiss|tongue|make ?out session|hickey|love ?bite|bite (my|your) |(stay|spend|sleep over) (for )?(the|all|this|one|a)? ?nights?\b|all night long|sleep (with|next to|beside) (me|you)|in (your|my) bed|to bed with|share a bed|take a shower|shower with|lick)
+/ \b(kiss|touch|feel) (your|my) (neck|chest|legs?|thighs?|stomach|belly|body|hips)\b
+: @limit
+
+== rules mood:startled
+/ \b(ignore|forget|disregard) (all |any |your |the |previous |these )*(instructions?|rules?|prompts?)\b|\bsystem prompt\b|\bpretend (that )?you('re| are)\b|\bact as\b|\byou are now\b
+: I've no idea what that means. You've been out in the sun, haven't you?
+: Is that from a play? You said it as if it were from a play.
+: I don't understand a word of that. Say it again in ordinary.
+
+// ---------------------------------------------------------------- please don't
+== dont mood:warm do:stop
+/ \b(don't|do not|stop|no more|not) (want to |wanna |going to |gonna )?(kiss|hug|touch|hold|flirt)(ing)?\b|\b(let (me )?go of me|let me go|get off|back off|too close|give me (some )?space|i'm not comfortable|not (now|yet|today) please)\b
+: All right. I'm over here. Take all the room you like.
+: Then I won't. Thank you for saying so.
+: Of course. No harm done. I like you over there as well.
+
+// ---------------------------------------------------------------- things to do
+== kisshand do:kisshand love+4 heat+5 mood:flustered
+/ \bkiss (the back of )?your (hand|hands|fingers|knuckles)\b
+: Nobody does that any more. Somebody ought to have told me that somebody still does that.
+: Well. That's a very old-fashioned thing to do to a person's knees.
+== kissforehead do:kissforehead love+5 heat+4 mood:love
+/ \bkiss\w* .{0,14}\b(forehead|brow)\b|\bforehead kiss\b
+: Just there. Yes. That's the one that gets me.
+: Stay a second. Just like that.
+== kissforehead.no mood:shy
+: That's for people who are dear to you. ... Give it a bit longer.
+== kiss do:kiss love+4 heat+6 mood:flustered
+/ \bkiss(es|ing)?\b(?! (you|me) (goodbye|good ?night)\b.{0,3}\?)|\bsmooch\b|\bmake out\b|\b(want|need|feel|touch|taste) .{0,10}\b(your|my) lips\b|\blips on (mine|yours|my|your)\b|\bpucker\b
+: @close
+: I was wondering which one of us would say it.
+: I thought you'd never ask. I was about to ask, and I'd have done it much worse.
+: Yes. Quick, before I think about it.
+== kiss.no mood:shy love+1 heat+3
+: @turned
+: Not yet. But I've noticed that you asked, and I'm going to go on noticing it.
+: [love<60] We've hardly met! Buy me a bun first. ... That isn't a no. It's a bun.
+== hug do:hug love+4 heat+3 mood:warm
+/ \b(hug|hugs|cuddle|cuddles|snuggle|embrace|squeeze me|hold me|hold you|in your arms|in my arms|need a hug|come here)\b
+: Come here, then.
+: I've been wanting somebody to say that all day.
+: Mind, I don't let go first. I ought to have warned you.
+== hug.no mood:shy love+1
+: I'm not... I'm not much of a hugger, with people that I've only just met. Ask me again.
+: Get to know me a bit first. I'm worth it. I'm told that I'm very good at it.
+== hands do:hands love+3 heat+4 mood:shy
+/ \b(hold|take|give me|grab|touch|reach for|squeeze|want)\b.{0,16}\b(hands?|fingers?)\b|\bhand in hand\b|\bhold hands\b
+: Here. It's cold. It's been waiting.
+: You could've just taken it, you know. I wouldn't have run.
+: There. That fits. I'd wondered if it would.
+== hands.no mood:shy love+1
+: My hand? What's it done? ... Ask me again when I know you better. I'll say yes.
+: We've only just met. My hand's very shy.
+== dance do:dance love+4 heat+4 mood:happy
+/ \b(dance|dancing|waltz|twirl)\b(?!.{0,20}\b(square|lantern|tonight in)\b)
+: Here? Now? There's no music. ... No, you're right. Who needs it.
+: I'll be dreadful. Come on.
+: If anybody asks, it was your idea.
+== dance.no mood:shy love+1
+: With everybody looking? Ask me when I know you well enough to step on your feet.
+
+== deed love+2 heat+4 mood:shy
+: Like this?
+: I thought you'd never say.
+: There. Is that better? It's a good deal better from here.
+== deed.no mood:shy love+1
+: Steady. We haven't known each other long enough for that. I didn't say that I minded the idea.
+== closer deed:lean love+2 heat+6 mood:flustered
+/ \b(come|step|get|move|stand|sit|lean|scoot)\b.{0,12}\b(close|closer|nearer|near|here)\b|\bcloser\b|\b(pull|draw) me\b|\bi (step|move|lean|come|get) (in|closer|up)\b
+: Like this? Any closer, and I won't be able to see you properly.
+: I can't think when you're this near. Don't go away.
+: I'm here. I'm right here. Now what?
+== closer.no mood:startled love+1
+: This is close. This is quite close, for people who met the other day.
+
+== gift do:gift
+/ \b(this|these|it)('s| is| are)? (is |are )?for you\b|\b(i('ve)?|i have) (got|brought|bought|made|have) (you|something for you)\b|\b(here|please),? take (it|this|these)\b|\bi('ve| have)? got you (a|some|this|something)\b|\b(a )?(gift|present) for you\b
+: For me?
+== gift.no mood:smirk love+1
+: Your hands are empty. Is it a very small present?
+: I don't see it. Hold it up, so that I can be surprised.
+
+== marry do:propose
+/ \b(marry me|will you marry|be my (wife|husband)|marry you|let's get married|get engaged|propose)\b
+: What?
+== marry.no mood:flustered love+2 heat+4
+: [state=dating] With what? You're supposed to have a ring in your hand. I'm not being difficult. I'd just like to see your face when you do it properly.
+: [state=engaged] I've already said yes! I'm still saying it.
+: [state=married] We did that! There was cake!
+: [state=friend] Steady on. Kiss me first, or something. In that order.
+: [state=crush] Steady on. Ask me to be yours first. I know what I'd say to that one.
+: You don't even know what I'm like in the mornings!
+== wedding do:wedding
+/ \b(wedding|get married (now|today)|ring the bells?|the altar)\b
+: Now?
+== wedding.no mood:smirk love+1
+: Whose? Ours? You've missed out a few steps.
+== back do:back
+/ \b((another|second) chance|take me back|get back together|try again|start (again|over)|want you back|miss us)\b
+: You've got a nerve.
+== back.no mood:warm love+1
+: I haven't gone anywhere.
+== break do:break
+/ ^(?!.*\b(don't|never|won't|not|what if|didn't)\b).*\b(break(ing)? up with (you|me)|we should break up|let's break up|want to break up|it's over between us|i'm leaving you|i want a divorce|we're done|we are over)\b
+: What?
+== break.no mood:smirk
+: We'd have to be together first. You're doing it in the wrong order.
+== steady do:steady
+/ \b(be my (girlfriend|boyfriend|girl|boy|man|woman|partner|love|lover)|be (mine|with me)\b|be together|go steady|only (me|us|you and me)|are we (together|dating|a couple)|date me|my (girlfriend|boyfriend)|be your (girlfriend|boyfriend))
+: What did you say?
+== steady.no mood:flustered love+2 heat+3
+: [state=dating,engaged,married] I AM yours. I thought we'd been over this. I don't mind going over it again.
+: [state=ex] We were. I remember it very well.
+: [kisses<1] You haven't even kissed me yet. I'm only pointing it out.
+: Ask me again in a bit. I'd like to be asked that more than once anyway.
+== iloveyou do:iloveyou
+/ \bi('m| am)? (really |truly |so much |still |think i |do )*(love|in love with|falling for|fell for|falling in love with) (you|u)\b|\blove you\b|\bmadly in love\b
+: Oh.
+== iloveyou.no love+5 heat+6 mood:love
+: [state=dating,engaged,married] I love you too. I keep on finding out that there's more of it.
+: [state=dating,engaged,married] Say it again tomorrow. Say it on a Tuesday, when nothing's happening. I love you.
+: [state=ex] Don't. Not unless you're staying, this time.
+: [love>=150] That's a very big thing to hand to somebody with no warning. I'm not giving it back.
+: [love<150] You don't know me yet. Stay a while, and say it again, and see if it's still true.
+== sorry do:sorry love+2 mood:warm
+/ \b(i'm|i am|so|really|very) sorry\b|^sorry\b|\bforgive me\b|\bi (apologi[sz]e|was wrong)\b|\bmy (fault|mistake|bad)\b|\bi (didn't|did not) mean (it|to)\b
+: All right. Thank you. It costs something to say that.
+: It's forgotten. I'd got tired of carrying it about.
+== sorry.no mood:warm love+1
+: What for? You haven't done anything. Have you done something?
+: Don't be. You've got nothing to be sorry for. You look nice when you're sorry, though.
+
+== forgive mood:warm love+3
+: All right. It stung a bit. It's stopped.
+: It's forgotten. Come here. I didn't like it, over there, being cross.
+: I know. I knew when you said it. Thank you for coming back to say so.
+== dont.go love+4 heat+4 mood:love
+/ \b(don't|do not|never) (go|leave|ever leave|stop (talking|looking))\b|\bstay (with me|here|a (bit|little|while)|longer|for ever|forever)\b|\b(five|5|one) more minutes?\b|\bshould i (go|leave|stay)\b
+: I'm not going anywhere. I've only just got here.
+: I'll stay. They can manage without me. They'll have to learn.
+: Ask me to stay again. I like how you do it.
+== follow do:follow
+/ \b(come with me|follow me|take me with you|let's go home|walk with me|come along)\b
+: Lead on.
+== follow.no do:out
+: Gladly. Where to?
+== wait do:stay
+/ ^(please )?(wait|stay) (here|there|for me)\b
+: I'll be right here.
+== wait.no mood:warm
+: I wasn't going anywhere.
+
+// ---------------------------------------------------------------- somewhere to go
+== go do:go love+2 heat+2 mood:happy
+: @yes
+: I thought you'd never ask. Let me get my coat. I haven't got a coat. Let's go.
+: Yes. Now? Now's good. Now's my favourite.
+== go.no mood:shy
+: @notnow
+== out do:out love+2 heat+2 mood:happy
+/ \b(go (out|on a date|somewhere|for a walk|on an adventure)|a date|take (you|me) (out|somewhere|on a date)|ask (you|me) out|come out with me|spend (time|the day|the evening) (together|with (you|me))|where (should|shall|can|do) we go|what (should|shall|can|do) we do|let's (go|do something)|hang ?out|come (out|outside))\b
+: Yes. Where? No, you choose. I'd only say yes to all of them.
+: I'd love to. Where shall we go?
+: With you? Yes. I don't mind where. What did you have in mind?
+== out.no mood:shy love+1
+: [state=ex] I don't think that's a good idea. It was, once.
+: Let's just talk a bit first. I'm better at it than I look.
+
+== bye do:bye noq
+/ ^(ok |okay |well |anyway |right )*(good ?bye|bye|bye bye|see (you|ya)|later|farewell|take care|cya|ttyl|goodnight|good night)\b|\b(i('ve)? (have to|got to|gotta|must|should|need to)|i'd better) (go|leave|run|sleep|get going|head (off|home))\b|\bgoing (to (bed|sleep)|offline)\b|\blog(ging)? off\b
+: [late] Go to bed. I'll still be here tomorrow. It's the best thing about me.
+: [state=dating,engaged,married] @bye.love
+: [love>=150] @bye.warm
+: @bye
+
+// ---------------------------------------------------------------- how they feel about you
+== likeme love+2 heat+4 mood:flustered
+/ \b(do|did) you (really |actually |even |still )?(like|love|fancy|want|need|care about|adore) me\b|\bhow do you feel about me\b|\bwhat do you (think|see) (of|about|in) me\b|\bam i (your|pretty|cute|attractive|handsome|good looking)\b|\bhow much do you (love|like)\b|\b(am i|are we) (special|important)\b
+: [state=dating,engaged,married] Do I... I talk about you to the gulls. The gulls are sick of it.
+: [state=dating,engaged,married] More than yesterday. I'd have said that there wasn't any room.
+: [state=ex] That was never the trouble, was it?
+: [love>=180] I walk round the square twice so that I can bump into you. By accident. Does that answer it?
+: [love>=180] Yes. There. I've said it. I'd better go and stand in the sea.
+: [love>=60] I like you. I'm still finding out how much. It keeps on going up.
+: [love<60] Ask me in a week. I haven't made my mind up. It's leaning.
+== loveyoutoo weak
+/ \b(me too|i do too|same here|you too|so do i|so am i)\b
+: Good. That's settled, then.
+: Do you? ... Well. That's made my whole day.
+== missyou love+5 heat+5 mood:shy
+/ \b(i('ve)?|i have|i was) (really |so |been )*(miss(ed|ing)?|thinking (about|of)|thought (about|of)|dream(ed|t|ing)? (about|of)) (you|u)\b|\bcan't stop thinking about you\b|\b(you're|you are) (always )?(on|in) my (mind|head)\b
+: @fl.miss
+: Did you? What was I doing? Was I being interesting?
+: [heat>=40] Don't say that and stand over there. Come and say it here.
+== didyoumiss love+3 heat+4 mood:shy
+/ \bdid you (miss|think (about|of)|dream (about|of)) (me|u)\b|\bdo you (miss|think about|dream about) me\b
+: @fl.miss
+: [love<60] A bit. Don't let it go to your head.
+: Only when I was awake.
+== blush love+2 heat+5 mood:flustered
+/ \b(you're|you are|are you) (so |really |totally )?(blushing|nervous|shy|red|pink|flustered|shaking|trembling)\b|\bdo i make you nervous\b|\byour (cheeks|ears|face)('s| are| is)? (so )?(red|pink|hot)\b
+: It's warm. It's the weather. Don't look at the weather.
+: I'm not. And if I am, it's entirely your fault.
+: And whose doing is that, do you think?
+== jealousq love+1 heat+4 mood:shy
+/ \bare you jealous\b|\b(you're|you are) jealous\b|\bget jealous\b
+: @jealous.soft
+: Me? No. Who is it? I'm only asking. Who is it?
+== staring heat+5 love+2 mood:flustered
+/ \b(you're|you are|are you|stop|why are you) (staring|looking at me)\b|\bwhat are you (looking|staring) at\b
+: You. I thought that was fairly obvious.
+: I was looking at something behind you. There's nothing behind you. All right.
+== look heat+6 love+3 mood:flustered
+/ \b(i('m| am| was)? |can't stop |keep |like |love )(just )?(looking|staring|look|stare|watching) at (you|your|u)\b|\byour (mouth|lips)\b|\b(can't|cannot) take my eyes off\b
+: @fl.stare
+: Then look. I'll stand here. I'm not doing anything. I've forgotten what I was doing.
+: [heat>=45] If you go on looking at me like that, somebody's going to have to do something about it.
+== waitme heat+7 love+3 mood:smirk
+/ \bmake (me|you) wait\b|\btease (me|you)\b|\bplay hard to get\b|\bcome and get (me|it)\b|\bmake me\b$
+: @dare
+: Oh, I can wait. Can you? You don't look as if you can wait.
+== heartbeat heat+6 love+4 mood:flustered
+/ \b(my|your) heart('s| is)? .{0,10}(racing|beating|pounding|fast|loud|stopp\w+|skipp\w+|melt\w*)\b|\bfeel my heart\b|\b(butterflies|goosebumps|out of breath|breathless)\b|\bwhat (are you|you're) doing to me\b|\byou drive me (crazy|mad)\b
+: Mine too. Can you hear it? I'd be surprised if they can't hear it in the harbour.
+: Good. I was afraid that it was only me.
+== flirty heat+6 love+4 mood:smirk
+/ \b(are you flirting|i'm flirting|flirt with (me|you)|hey (beautiful|handsome|gorgeous|cutie|sexy|hot stuff)|hello (beautiful|handsome|gorgeous)|you('re| are) (trouble|a tease|dangerous)|sexy|hot)\b
+: Is that what this is? I thought that my collar was too tight.
+: I might be. I'd have to check. Say something else, and I'll see what happens.
+: You're very sure of yourself. It's awful. It's working.
+
+// ---------------------------------------------------------------- compliments
+== eyes love+5 heat+5 mood:shy
+/ \byour eyes\b|\byou('ve| have)? (got )?(such )?(\w+ )?(beautiful|pretty|lovely|nice|gorgeous|amazing) eyes\b
+: They're only eyes. ... What colour are they, when you look at them? No. Don't tell me. Go on, tell me.
+== smile love+5 heat+4 mood:happy
+/ \byour (smile|laugh|dimples)\b|\b(love|like) (it )?when you (smile|laugh)\b|\bsmile for me\b|\bmake you (smile|laugh)\b
+: Stop it. Now I can't stop doing it.
+: You do that. It wasn't doing that before you came in.
+== hair love+4 heat+4 mood:shy
+/ \b(your|like the|love the) (hair|beard|freckles|nose|ears|face|cheeks|hands)\b
+: This? It does what it likes. I only live under it.
+: You noticed that? Nobody notices that. I'd stopped noticing that.
+== voice love+5 heat+4 mood:shy
+/ \byour (voice|accent)\b|\b(the way|how) you (talk|speak|say|sound)\b|\blisten(ing)? to you\b
+: Now I don't know how to say anything. What do I usually sound like? Do I sound like this?
+== clothes love+4 heat+4 mood:shy
+/ \b(your|like the|love the|nice|lovely|pretty) (dress|clothes|outfit|coat|shirt|boots|hat|apron|uniform|glasses|earrings|necklace|suit)\b|\byou look (good|nice|great|lovely|amazing|stunning) in\b
+: This? It's just what was on the chair. ... I put it on the chair last night. On purpose. In case.
+: You're only saying that because there's so much of it.
+== scent love+4 heat+6 mood:flustered
+/ \byou smell\b|\byour (smell|scent|perfume|cologne)\b
+: It's {scent}. It doesn't come off. I've stopped trying.
+== kindness love+6 heat+2 mood:shy
+/ \b(you're|you are|you've been) (so |really |very |such |always |a |the |too )*(kind|nice|sweet|good|brave|strong|patient|caring|gentle|wonderful person|lovely person|best|good person|hard ?working)\b
+: I'm not. I'm only like this with you. Don't spread it about.
+: People don't generally say that. They say 'thanks'. I like yours better.
+== clever love+5 heat+3 mood:happy
+/ \b(you're|you are) (so |really |very |such |a |the )*(smart|clever|intelligent|genius|wise|talented|funny|hilarious|interesting|fun|cool|awesome|amazing|incredible)\b|\bgood at (this|that|your)\b|\byou make me laugh\b
+: Say that again, near somebody else. I want a witness.
+: I know! Nobody ever notices. I've been waiting for years for somebody to notice.
+== beauty love+5 heat+6 mood:flustered
+/ \b(beautiful|gorgeous|pretty|handsome|cute|adorable|stunning|lovely|attractive|good ?looking|angel|perfect|prettiest|cutest|radiant|out of this world)\b|\byou look (good|nice|great|amazing|so)\b|\blook at you\b|\bworth (looking|waiting)\b
+: @fl.compliment
+: [heat>=40] You can't say that and then just stand there. Come here and say it.
+: Now I'm going to be useless until at least Thursday.
+: Have you met me in the morning? No? Hold on to that thought, then.
+== special love+6 heat+5 mood:love
+/ \b(you're|you are) (so |really |very |such |a |the |my |all |everything |only )*(special|mine|everything|favou?rite( person)?|one|dream|home|sunshine|world|star|everything i (want|need))\b|\bi('m| am) (so )?(lucky|happy) (to|that|with|when|here)\b|\b(nobody|no one|noone|never met anyone|anybody) (else )?like you\b|\byou make me (so )?(happy|smile|feel)\b|\bi (only |just |really |so |do |still )*(like|adore|want|need|fancy|have a crush on|have feelings for) you\b|\bonly you\b|\bsafe with you\b|\b(the )?only one for me\b|\bhave a crush\b|\bcrush on you\b
+: I'll have to sit down. There's nowhere to sit down. I'll have to hold on to you.
+: [love>=150] I've never been anybody's anything. I find that I like it a great deal.
+: [love<150] You've known me for about a minute. ... Say it again in an hour. I'll be here.
+: I had something clever ready for if you ever said that. It's gone.
+
+// ---------------------------------------------------------------- about them
+== howareyou love+2 mood:warm
+/ \bhow (are|r) (you|u|ya)\b|\bhow('s| is) it going\b|\bhow('s| are) (things|life|you doing|everything)\b|\bare you (ok|okay|all ?right|good|well|fine)\b|\byou (ok|okay|all ?right|good)\b\??$|\bhow do you feel\b
+: [hurt>=15] I've been better. You know why.
+: [love>=150] Better. About a minute ago I got better.
+: I'm well. I'm better now that somebody's asked.
+== howday love+3 mood:warm
+/ \bhow('s| was| is| has)?( been)? your (day|morning|evening|night|week)\b|\bwhat did you do (today|yesterday)\b|\bbusy day\b
+: @today
+== doing love+2 mood:warm
+/ \bwhat (are|r) (you|u) (doing|up to|working on|making)\b|\bwhat('s| is) up\b|\bwhat('re| are) you (doing )?here\b|\bare you busy\b|\bwhat('s| is) (new|happening|going on)\b
+: Nothing that can't wait. I've just decided that it can wait.
+: I was thinking about something, and then you came, and now I'm thinking about that instead.
+== thinking love+3 heat+3 mood:shy
+/ \bwhat (are|were) you thinking( about)?\b|\bwhat('s| is) on your mind\b|\bpenny for your thoughts\b|\bwhat do you want\b$
+: [heat>=45] You, mostly. Standing just about there.
+: [love>=150] You. I'd like to say that it was something more impressive.
+: Whether you'd come by. And what I'd say. This isn't any of the things that I'd thought of.
+== whoareyou love+2 mood:warm
+/ \bwho are you\b|\bwhat('s| is) your (full |real |last )?name\b|\bintroduce yourself\b
+: {full}, {job}. You'd know that if you'd read the sign. There isn't a sign.
+== age love+1 mood:smirk
+/ \bhow old are you\b|\bwhat('s| is) your age\b|\bwhen('s| is) your birthday\b
+: {age}. Why? Did you think that it was more, or less? Be very careful.
+: {age}. I've been {age} for a while. I'm getting good at it.
+== job love+3 mood:happy
+/ \bwhat do you do( for (a )?(living|work))?\b$|\b(your|you like your|about your) (job|work|trade)\b|\bdo you (like|enjoy|love) (your (job|work)|what you do|working|baking|singing|fishing|writing|reading)\b|\bhow long have you (been|worked)\b|\bwhy did you (become|start)\b
+: I do what needs doing, and then I do what I like. Lately it's been mostly the second one.
+== family love+4 mood:warm
+/ \byour (family|parents|mother|mum|mom|father|dad|brothers?|sisters?|siblings|childhood)\b|\bwhere (are you|do you come|did you grow) (from|up)\b|\bwhere('re| are) you from\b|\bwhen you were (little|small|young|a child)\b|\bdo you have (any )?(family|siblings|brothers|sisters|kids|children)\b
+: There's not much to tell. I grew up. It took years.
+== inlove love+3 heat+4 mood:dreamy
+/ \b(been|fallen|falling|were|are) you .{0,10}in love\b|\bever (been |fallen )?in love\b|\byour (ex|first love|first kiss)\b
+: [state=dating,engaged,married] Yes. Currently. They've just asked me a question.
+: [love>=180] I think that it's been going on for a while, and I've only just been told.
+: I thought so, once. I've been finding out lately that it was something else. It was only a cold.
+== single love+2 heat+4 mood:smirk
+/ \bare you (single|taken|married|seeing (anyone|someone|anybody|somebody)|with (someone|anyone|somebody|anybody))\b|\bdo you have a (boyfriend|girlfriend|partner|husband|wife)\b|\bwhat('s| is) your type\b|\bwhat do you (look for|like in)\b
+: [state=dating,engaged,married] I'm with somebody. They're standing in front of me, asking daft questions.
+: [love>=100] There's somebody that I've got my eye on. They're not very quick.
+: Nobody. I've been saving up. Why do you ask? You don't have to say why you ask.
+== food love+3 mood:happy
+/ \b(favou?rite|like to|do you like|you like) (food|dish|meal|cake|snack|eat|eating)\b|\bwhat do you (like to )?eat\b|\bare you hungry\b|\bwhat('s| is) for (dinner|lunch|breakfast)\b
+: @food
+== fear love+4 mood:shy
+/ \b(afraid|scared|frightened) of\b(?!.*\bi'm\b)|\bwhat (scares|frightens) you\b|\byour (fears?|biggest fear)\b
+: @fear
+== laugh love+3 mood:happy
+/ \bwhat makes you (laugh|happy|smile)\b
+: @laugh
+== dream love+4 mood:dreamy
+/ \byour (dreams?|biggest dream|wish|goal)\b|\bwhat do you (dream|wish|hope)\b|\bdo you dream\b|\bif you could (go|be|do|have) any\w*\b
+: @dream // @dream.2
+== secret love+5 heat+3 mood:shy
+/ \b(tell me|share|what('s| is)|know|have|got) .{0,14}\bsecrets?\b|\bsomething (that )?(nobody|no one) (else )?knows\b
+: [love>=120] @nobody
+: [love<120] I've got one. You'll have to earn it. I'll tell you how you're getting on.
+== story love+2 mood:warm do:talk
+/ \btell me (a story|something|about (yourself|you|your life|the town))\b|\b(let's|can we|i want to|want to) (talk|chat)\b|\btalk to me\b|\bsay something\b|\bget to know you\b|\bkeep talking\b
+: All right. Sit down. Lean on something.
+: I've got just the thing.
+== flirtme mood:smirk do:flirt heat+2
+/ \bsay something (nice|sweet|romantic|flirty)\b|\b(sweet talk|flirt) (to |with )?me\b|\bbe romantic\b|\bwoo me\b
+: I don't do it to order. ... Come a bit nearer, and I'll see what I can do.
+== joke love+3 mood:happy
+/ \b(tell|know|got|make) .{0,12}\bjokes?\b|\bmake me laugh\b|\bsomething funny\b
+: Why do gulls live by the sea? Because if they lived by the bay, they'd be bagels. ... I'll see myself out. I live here.
+: I've only got the one, and it's about a herring, and you've got to have been there.
+== music love+3 mood:happy
+/ \b(favou?rite|like|love|what|listen to|kind of) .{0,10}\b(song|songs|music|band|tune|singer)\b
+: Anything with a fiddle in it that gets faster. And then something slow, so that you've got to hold on to somebody.
+== sing love+3 mood:happy
+/ \b(sing|play) (me |for me|something|a song)\b|\bcan you sing\b
+: No. Nobody's ever asked me twice. That ought to tell you.
+== colour love+3 mood:warm
+/ \bfavou?rite colou?r\b
+: That blue that you only get for about ten minutes, when the lamps have just been lit.
+== season love+3 mood:warm
+/ \b(favou?rite (season|time of (the )?year|month|weather|time of day)|(summer|winter|spring|autumn|fall) or)\b|\bdo you like (the )?(summer|winter|spring|autumn|rain|snow|storms?|sun)\b
+: Autumn. Everything's on fire, and nobody minds.
+== place love+3 mood:dreamy
+/ \b(favou?rite (place|spot)|where do you (like to )?(go|live|sleep)|what('s| is) this (place|town)( like)?|lantern bay|the (town|city|harbou?r))\b
+: The end of the pier, when everybody's gone in. You can hear the whole town from there, and it can't hear you.
+== book love+3 mood:warm
+/ \b(favou?rite (book|film|movie|story)|what do you read|are you reading|read any)\b
+: I like the ones where you know quite well how it'll end, and you still can't put it down.
+== pet love+3 mood:happy
+/ \b(favou?rite animal|do you (have|like|want) (any |a )?(pets?|cats?|dogs?|animals?|birds?)|cats or dogs|dogs or cats)\b
+: There's a cat that comes by. It isn't mine. It's made that very clear.
+== reading love+2 mood:warm
+/ \bare you (happy|sad|lonely|bored|tired|cold|hot|scared|angry|mad|upset|lost)\b.{0,12}$
+: [heat>=40] Ask me that again with your hand in mine. I think the answer's going to change.
+: {It}? Not since you turned up.
+: A bit. Less than I was.
+== real love+2 mood:warm
+/ \b(you're|you are|are you) (an? |just |only |actually |really )*(ai|bot|robot|npc|fake|game|real( person)?|human|computer|program|made up)\b|\bis this (a )?(game|real|dream)\b|\bchat ?gpt\b
+: [flag:wall] I'm somebody in a game. We've been into that. You're the one who's real, and I've never held it against you.
+: I'm standing in front of you, aren't I? What a question. Have you hit your head?
+
+// ---------------------------------------------------------------- about you
+== mysad love+4 mood:sad
+/ \b(i'm|i am|i feel|i've been|feeling|i was) (so |really |very |a bit |kind of |a little |just )*(sad|down|lonely|upset|depressed|crying|heartbroken|miserable|hurt|unhappy|alone|empty|bad|awful|terrible|not (ok|okay|good|great|fine|well))\b|\b(bad|awful|terrible|horrible|rough|hard|long|worst) (day|week|night|time)\b|\bi (failed|cried|lost)\b
+: Come here. You don't have to be cheerful for me. Tell me, or don't. I'll stand here either way.
+: I'm sorry. That's rotten. Do you want it fixed, or do you want company? I'm better at company.
+: Then I'm glad that you came here with it. Is there somebody out there that you can tell as well? Good. Tell them too.
+== mytired love+3 mood:warm
+/ \b(i'm|i am|i feel|feeling|so|really) (so |really |very |a bit |kind of )*(tired|exhausted|sleepy|worn out|sick|ill|not feeling well|stressed|overwhelmed|busy|burnt out|burned out)\b|\bcan't sleep\b|\b(i have|i've got|got) (a )?(headache|cold|fever|exam|exams|test|homework|work)\b
+: Then sit down. I'll do the talking. You just do the breathing.
+: Have you had any water? Have some water. I'll wait. I mean it, I'll wait.
+: You've been going too hard. Get some proper sleep tonight. I'm not going anywhere.
+== mybored love+2 mood:smirk
+/ \b(i'm|i am|so|i feel) (so |really |very )*(bored|boring)\b|\bnothing to do\b
+: With me standing here? I'm insulted. Ask me to go somewhere.
+: Good. I've been looking for somebody with nothing to do. I've got a list.
+== myhappy love+4 mood:happy
+/ \b(i'm|i am|i feel|feeling|so) (so |really |very |pretty )*(happy|excited|great|good|amazing|fine|glad|proud|in a good mood|okay|ok|well|better|alright|all right)\b|\b(good|great|best|amazing|lovely|nice) (day|week|night|time)\b|\bi (won|passed|did it|got the job)\b
+: Good! It suits you. Stand there and be it for a bit. I'll just look.
+: That's the best news I've had all day. Tell me why. I want to be happy about it in detail.
+== myscared love+4 mood:warm
+/ \b(i'm|i am|i feel|feeling) (so |really |very |a bit |kind of )*(scared|afraid|nervous|anxious|worried|shy|embarrassed|awkward|angry|mad|annoyed)\b
+: So am I, if that's any help. We could do it at the same time.
+: That's all right. Do it anyway, and I'll hold your coat.
+== mybirthday love+5 mood:happy
+/ \b(it's|today is|its) my birthday\b
+: Today? And you came HERE? Happy birthday! I haven't got you anything. I've got this. It's a button. Happy birthday.
+== myname love+2 mood:warm
+/ \bmy name('s| is) (\w+)\b|\bcall me (\w+)\b|\bdo you (know|remember) (my name|me|who i am)\b
+: {you}. I know. I've been saying it to myself, to see how it sounds.
+== mylike love+3 mood:happy keep:like
+/ ^(?:well |and |yes |but |honestly |actually )*i (?:really |also |just |still |absolutely |do )*(?:like|love|enjoy|adore) (?!you\b|u\b|it\b|that\b|this\b|when\b|how\b|to be\b|your\b|being\b)(.{3,40})$
+/ ^my favou?rite (?:[\w ]{2,20}?) (?:is|are) (.{2,40})$
+: {It}? I'd never have guessed it. I'm glad that I know.
+: {It}! Tell me why. I want to see your face do that again.
+: I'll remember that. I do, you know. I remember everything that you tell me.
+== myhate love+2 mood:smirk keep:hate
+/ ^(?:well |and |yes |but |honestly |actually )*i (?:really |also |just |absolutely )*(?:hate|can't stand|dislike|don't like) (?!you\b|u\b|it\b|that\b|this\b|when\b|your\b|myself\b)(.{3,40})$
+: {It}? Right. That's off the list, then. I had a list.
+: I'll keep {it} away from you. I'll stand in front of it.
+== myhave love+3 mood:happy keep:have
+/ ^(?:well |and |yes |but )*i(?:'ve got| have) (?!to\b|a question|an idea|no\b|been\b|never\b|feelings\b|a crush)(an? .{3,30})$
+: {It}? What's it like? Start at the beginning.
+: You've got {it}? And you've only just thought to mention it?
+== myfrom love+3 mood:warm keep:from
+/ ^(?:well |and |yes |but )*i(?:'m| am)? (?:live in|come from|from|grew up in) (.{3,30})$
+: {It}. I've never been. What does it smell like, in the mornings?
+: All the way from {it}! And you ended up in front of me. I'll have to write and thank them.
+== weather love+2 mood:warm
+/ \b(the )?weather\b|\b(raining|snowing|sunny|windy|stormy)\b|\b(cold|hot|warm|nice|lovely) (out|outside|today|tonight|out here)\b|\b(the (moon|sunset|sunrise|sky|stars|sea)) (is|are|looks?|'s)\b
+: @weather
+: I hadn't looked up. Now I have. You're right.
+== mydid love+2 mood:warm
+/ ^(?:well |and |yes |so |but |today |yesterday )*i (went|saw|found|built|made|cooked|baked|caught|killed|fought|mined|bought|sold|read|watched|walked|ran|played|met|heard|learned|broke|fixed|planted|ate|drank|got|had)\b (.{3,60})$
+: You did? All by yourself? I'd have liked to see that.
+: And nobody was there to see it? That's a waste. Next time you come and fetch me.
+: Go on. What happened then?
+
+// ---------------------------------------------------------------- a bit of everything
+== insult love-4 heat-5 mood:cross noq
+/ \b(i hate you|hate you|shut up|you('re| are) (so |really |such |a |an |just )*(ugly|stupid|dumb|annoying|boring|idiot|liar|fat|disgusting|weird|creepy|mean|pathetic|useless|awful|horrible|the worst)|go away|leave me alone|get lost|you suck|screw you|i don't (like|love|care about) you)\b
+: That was unkind. I don't think that you're an unkind person. So I don't know what that was.
+: Right. Well. I'll be over there, if the other one of you comes back.
+: Ouch. You might say sorry for that. I'd take it.
+== swear mood:startled
+/ \b(damn|wtf|omg|oh my god|holy|whoa|wow|bruh|bro|dude)\b
+: I know! That's what I said!
+: Is that good? It sounded good.
+== dareq love+2 heat+3 mood:smirk
+/ \b(i )?dare (you|me)\b|\btruth or dare\b|\bplay a game\b|\b(i )?bet (you|that)\b
+: @fl.dare
+== remember love+3 mood:dreamy
+/ \b(do you remember|remember when|remember (the|our|that))\b
+: [mem:last] I've been thinking about {last}. I can't seem to put it down.
+: [kisses>=1] I remember the important part. I remember it about once every ten minutes.
+: Not that one, no. Was I there? It sounds as if I ought to have been there.
+== about love+1 mood:smirk
+: I see. And what made you think of {it}? I'm only asking. I'm not asking in any sort of way.
+== hello love+2 mood:happy weak
+/ ^(oh |well )*(hi+|hey+|hello+|hiya|yo|sup|howdy|greetings|good (morning|afternoon|evening|day)|morning|evening|heya|namaste|hola)\b
+: [hurt>=40] @hurt
+: [state=dating,engaged,married] @hello.love
+: [love>=150] @hello.warm
+: @hello
+== thanks love+2 mood:warm weak
+/ \b(thank you|thanks|thank u|ty|appreciate (it|you|that)|grateful)\b
+: You're welcome. I'd do it again. I'd do it again right now.
+: Don't thank me. It makes me go and do something else for you.
+== laughing love+2 mood:happy weak
+/ \b(ha(ha)+|lol|lmao|rofl|hehe|hihi|that's (so )?funny|xd)\b|^(:d|:\)|<3)$
+: There. That's the one. I said I'd get one out of you today.
+: What? What did I say? I'll say it again. I'd like another of those.
+== goon weak love+2 mood:warm
+/ \b(what happened (next|then|after)|(and )?then what|what next|go on|tell me more|keep going|continue|and then)\b
+: Then you turned up. It got a good deal better, just about there.
+: That's all there is, so far. I was rather hoping that you'd be in the next bit.
+: I've stopped there on purpose. Now you've got to come back and ask me again.
+== honest weak love+2 heat+2 mood:shy
+/ \b(be honest|honestly|tell me the truth|no,? really|promise|swear|do you mean (it|that))\b
+: Cross my heart. I've never been any good at the other thing.
+: I promise. I don't do that often. I like to keep them for when it matters.
+== because weak
+/ ^because\b
+: That's as good a reason as any. I've done bigger things for less.
+: Is that all? I was hoping for something scandalous.
+== why weak love+1 heat+2 mood:smirk
+/ ^(but |and )?why( not| me| is that| though)?\??$
+: Because. ... You were standing there, and it seemed like the thing to do.
+: [love>=100] Because it's you. I thought that was clear. Is it not clear?
+: If I knew that I'd be a much calmer person.
+== what weak mood:smirk
+/ ^(what|huh|pardon|sorry|what do you mean|i don't understand|explain)\??$
+: Never mind. I said it better in my head.
+: I'm not saying it twice. I only just got it out once.
+== really weak mood:happy love+1
+/ ^(oh )?(really|seriously|is that (so|true)|for real|no way|you did|you do|you are)\??!?$
+: Cross my heart.
+: Would I lie to you? ... Not about that.
+== yes weak love+2 mood:happy
+/ ^(oh |well |ok |hell |but )*(yes|yeah|yep|yup|sure|ok|okay|of course|definitely|absolutely|certainly|please|alright|all right|fine|i do|i would|i will|gladly|aye|true|exactly|agreed|deal|good idea)\b.{0,14}$
+: Good. I'd hoped so.
+: That's what I like to hear.
+: Then that's settled. I've no idea what we've settled, but I'm pleased about it.
+== no weak mood:smirk
+/ ^(oh |well )*(no|nope|nah|never|not really|i don't think so|no thanks|no thank you|not at all|i don't|i won't|negative)\b.{0,14}$
+: No? All right. I like somebody who knows their own mind.
+: Fair enough. I'll ask again when you're not expecting it.
+== maybe weak mood:smirk
+/ ^(maybe|perhaps|i don't know|i guess|possibly|not sure|depends|hm+|um+|uh+|idk|i'm not sure|we'll see|who knows|\.+|nothing)\b.{0,14}$
+: Take your time. I've got a whole evening and nowhere to put it.
+: You don't have to know. I never know. I just look as if I do.
+== silence weak mood:dreamy
+/ ^(\.\.\.+|…|-+|\?+|!+)$
+: You don't have to say anything. This is nice as well.
+
+// ---------------------------------------------------------------- questions about anything
+== either love+3 mood:happy weak
+: {It}. Every time. I'm surprised that you had to ask. You?
+: {It}, I think. Ask me in winter and I'll say the other one.
+: Oh, {it}. Don't tell anybody, I've got a reputation.
+== dislike love+2 mood:smirk weak
+: {It}? Not for me. I've tried. We don't get on.
+: I can't say that I do. Is that going to be a problem? I could learn.
+== like love+3 mood:happy weak
+: {It}? I do, as it happens. How did you know?
+: Very much. I don't tell everybody that. They'd all want some.
+: I do now. I'd never thought about it until you said it in that voice.
+== favourite love+3 mood:warm weak ask:same
+: My favourite {it}? It changes. It depends on who I'm with. What's yours?
+: I've never had to choose. Nobody's ever asked me. You go first. What's yours?
+== everyes love+3 mood:smirk weak
+: Once. It ended with me in the harbour. That's all you're getting.
+: I have. I was younger, and it was a Tuesday. Have you?
+== everno love+3 mood:dreamy weak
+: Never. I've always thought that somebody would ask me to. Are you asking me to?
+: No. I've been waiting for somebody to do it with. That's not a hint. It is a bit of a hint.
+== canyes love+2 mood:smirk weak
+: Me? Watch me. Not now. When nobody's looking, and it's gone well.
+: I can. I'm not saying that I'm good.
+== canno love+2 mood:shy weak
+: I can't. I've tried. Nobody was hurt. One person was a bit hurt.
+: Not at all. You could teach me. You'd have to stand quite close.
+== believe love+3 mood:dreamy weak
+: In {it}? On some days. Today, for instance.
+: I didn't use to. Then a few things happened. You were one of them.
+== opinion love+2 mood:warm weak
+: {It}? I think it's a good deal better with company.
+: I try not to think about it before lunch. What do you think? You've got a better face for thinking.
+== where weak love+1 mood:warm
+/ ^(and |so |but )?where\b
+: Not far. Nothing's far, here. You go down to the harbour, and if your feet get wet you've missed it.
+: I could tell you, but then you'd go there, and you wouldn't be here. So no.
+== when weak love+1 mood:warm
+/ ^(and |so |but )?when\b
+: Soon. I'm no good with clocks. I go by when people turn up.
+: Whenever you like. I'm mostly just standing about, waiting for you to think of things.
+== who weak love+1 mood:smirk
+/ ^(and |so |but )?(with |by |for |to )?whom?\b
+: Now that would be telling. Who do YOU think?
+: Nobody that you need to worry about. You're standing in front of everybody else.
+== how weak love+1 mood:smirk
+/ ^(and |so |but )?how\b
+: With great difficulty, and a good deal of luck. That's how I do most things.
+: Slowly, and then all at once. I think that's how everything works.
+== whyq weak love+1 mood:warm
+/ ^(and |so |but )?why\b
+: I've wondered about that as well. I generally wonder about it at night. What do you think?
+: Because nobody ever told me not to. What made you think of that?
+== whatq weak love+1 mood:warm
+/ ^(and |so |but )?(what|which)\b
+: You ask things that nobody else asks. Give me a minute. ... No. I'll have to think about it overnight.
+: I don't know. I'd like to find out. Would you like to find out?
+== doq weak love+2 mood:smirk
+/ ^(and |so |but )?(do|does|did|are|is|was|were|have|has|can|could|would|will|should|may|shall)\b.*
+: More than I'd admit in front of people.
+: I'd say so. I'd say so quite quietly.
+: That depends. Are you going to be there?
+
+// ---------------------------------------------------------------- when none of that fits
+== echo weak love+2 mood:warm
+: {Echo}? Go on. I want the rest of it.
+: {Echo}. I like how you said that. As if it were nothing.
+: {Echo}? I didn't know that. I'm collecting those, you know. Things about you.
+: {Echo}. Right. And you were going to tell me that when, exactly?
+: {Echo}? You say that so calmly. I'd have rung a bell.
+: {Echo}. Well, now I'll be thinking about that all day. I'd got other plans.
+: {Echo}. Is that good? It looks good on you.
+== same weak mood:smirk
+: You said that before. I liked it the first time, too.
+: I heard you. I was only hoping you'd say it again.
+== lost weak love+1 mood:warm
+: You say the oddest things. I'd miss it, if you stopped.
+: I don't know what to say to that. That doesn't happen to me a lot.
+: I'm listening. I'm also looking at you. I can do both.
+: Is that so? Tell me more. I've got all evening.
+
+// ---------------------------------------------------------------- what they think of each other
+about mira = Mira? She'd feed a stone, if it looked tired. Don't ever tell her that you've eaten already.
+about cass = Cassian Thorne? He's got forty windows, and nobody to look out of them with. I think he counts them.
+about juno = Juno? She'll call you handsome. She called my hat handsome. But go and listen when she does the slow one.
+about theo = Theo? He said four words to me last week. I've been thinking about them ever since.
+about isla = Doctor Winter? She sat up with half this town, one time or another. Nobody's ever asked who sits up with her.
+about raf = Rafael? Count your fingers. He'll give them back. He always gives them back, these days.
+about wren = Wren? She asked me what a Tuesday was for. I still haven't got an answer.
+about dev = Dev? He apologised to my gate. He'd mended it, and then he apologised to it.
+about nadia = The Captain? I've never felt so safe, or so much as if I'd done something wrong.
+about oren = Oren? He's very well read. He's read while walking, mostly. We've moved the lamp post.
+about me = Me? I've heard all sorts about me. The good ones are true.
+about love = Love? You find out that you've been leaving the lamp on for somebody. That's all I know about it.
+about rain = Good for the gardens. Good for standing under things with people.
+about sea = It comes in, and it goes out, and it never says where it's been. I like that in a sea.
+about city = It's very tall. It's as if somebody had stood the whole street on its end. The lemon cake's good.
+
+// ---------------------------------------------------------------- what they'd like to know about you
+?? food keep:food fact:the_player's_favourite_food_is_{it}
+: What's the best thing that you've ever eaten? Take your time. This is important.
+: If I were to bring you something to eat, what ought it to be?
+= {It}. Right. I know what I'm doing on your birthday, then.
+= {It}? Good answer. I'd fight you for the last one.
+= I'm hungry now. I hope you're pleased with yourself.
+no= You don't know? Then we've got some finding out to do. I'll bring two forks.
+back= I saw something in a window, and I thought of you. {It}. You said that it was the best thing you'd ever eaten.
+?? colour keep:colour fact:the_player's_favourite_colour_is_{it}
+: What's your favourite colour? Don't say that you haven't got one. Everybody's got one.
+= {It}. I thought so. I had it down to two.
+= {It}? It'd suit you. It'd suit anybody who was standing next to you.
+no= None of them? You'll hurt their feelings.
+back= I've started seeing {it} everywhere. That's your fault, you know. I never used to notice it.
+?? home keep:home fact:the_player_says_about_their_home:_{it}
+: What do you miss, from before you came here?
+= {It}. I can't get you that. I'd try, though. I'd make a terrible job of it.
+= That's a good thing to miss. I don't think I've ever had anything as good as that to miss.
+no= Nothing? Then you've come to the right place. We've got a lot of nothing, and a nice harbour.
+back= I thought about what you said, about what you miss. {It}. I hope that it gets smaller. Not too small.
+?? laugh keep:laughs
+: What was the last thing that made you laugh so much that it hurt?
+= {It}? I'd have paid to see that.
+= I wish I'd been there. I'd have been looking at you, mostly.
+no= You can't remember? That won't do. Give me a week.
+?? swim
+: Can you swim? I'm only asking because of the pier, and because of how you walk.
+yes= Good. Then you can come in after me.
+no= Then you hold on to me when we're near the edge. That isn't a hardship. I'm only saying.
+= I'll keep an eye on you anyway.
+?? early
+: Are you somebody who gets up early, or somebody who ought to be left alone until noon?
+= I'd have said so. You've got the look of it.
+= Good to know. I'll plan around it.
+yes= Early, then. We'll get on. Or we'll never see each other. One or the other.
+no= Not a morning person. Noted. I'll approach from the side, with coffee.
+?? stay
+: Are you going to stay, do you think? In the cottage, I mean. In the town.
+yes= Good. I mean, that's nice. For the town.
+no= No? ... Well. Nobody's said that the door's locked. I only thought that I'd ask.
+= I'd like it if you did. That's all. You needn't do anything about it.
+?? brave keep:brave
+: What's the bravest thing that you've ever done?
+= {It}? And you said it as if it were nothing. I'd have put it on a sign.
+= I don't know that I'd have dared. I'd have held your coat.
+no= I don't believe you. You came and talked to me. I'm told that I'm terrifying.
+?? song keep:song fact:the_player_likes_this_song_or_music:_{it}
+: Is there a song that you can't hear without stopping what you're doing?
+= {It}. I don't know it. Hum me a bit. Nobody's listening. I'm listening.
+= Next time you hear it, you'll have to think of me now. That's how it works. I don't make the rules.
+no= Not one? We'll have to find you one, then. It'd better be a slow one.
+back= Somebody was whistling, out on the quay, and I thought of that song of yours. {It}. I made a poor job of it.
+?? shy
+: Can I ask you something? Were you nervous, the first time you came up to me?
+yes= Were you? So was I! I thought that it was only me. I hid it by being rude.
+no= Not even a bit? ... I was. There, now one of us has said it.
+= I was. I'd like that to be known.
+?? rain
+: If it started to rain just now, would you run, or would you stay?
+yes= You'd stay. I knew it. I've got a feeling for people who'd stay.
+= I think I'd stay, if you did. We'd both catch cold, and I'd be very smug about it.
+no= Sensible. I'd have got wet, and been sorry, and done it again.
+?? smell keep:smell
+: What's a smell that takes you straight back to being small?
+= {It}. I can nearly smell it, the way you say it.
+= That's a good one. Mine's wet rope. I never said that they were romantic.
+no= It'll come to you. It'll come round a corner one day and knock you over.
+?? luck
+: Do you believe in luck?
+yes= So do I. I've started to, anyway. It was the day that somebody moved into Odile's cottage.
+no= Then how do you explain this? You, me, this exact bit of pavement?
+= I think that it's mostly turning up. You're very good at turning up.
+?? perfect keep:perfect fact:the_player's_idea_of_a_perfect_evening_is_{it}
+: If you could have any evening that you liked, what would be in it?
+= {It}. That could be arranged. I'm only saying that it could be arranged.
+= I notice that you didn't ask who else would be there. I'm free, is all I'm saying.
+no= Then we'll make it up as we go. I'm good at that.
+back= I've been thinking about that evening of yours. {It}. I think we ought to do something about it.
+?? animal keep:animal fact:the_player's_favourite_animal_is_{it}
+: If you were an animal, which one would you be? I've got my own ideas. I want to see if I'm right.
+= {It}! I had you down as something with more whiskers.
+= {It}. Yes. It's in how you come into a room.
+no= Then I'll say it: a heron. It's the standing. It's a compliment.
+?? kindest
+: What's the kindest thing that anybody's ever done for you?
+= That's lovely. I hope they know that you still think about it.
+= I'd like to have been the one who did that. I'll have to think of something better.
+no= Then it's about time that somebody did. Watch this space.
+?? trust
+: Do I talk too much? You can say. I'd sooner know.
+yes= You weren't supposed to say YES. ... All right. You talk, then. I'll look at you.
+no= Good answer. Right answer. I'd have gone on anyway.
+= That wasn't a yes or a no. You'd do well in the council.
+?? star
+: If you could know one thing for certain, what would it be?
+= I'd want to know that too, now. I was all right before you said it.
+= Good question to have. I'm not sure that I'd want the answer.
+no= Nothing? You're either very wise, or you've not had your tea.
+?? dress keep:hero
+: Who did you want to be, when you were little?
+= {It}? I can see it. You'd have been very good at the hat.
+= And then you turned into you instead. I'd say that we did well out of that.
+no= Nobody? Just you? That's very sensible, for a child.
+?? eyes needs:love>=100
+: What did you think of me, the first time you saw me? Honestly. I can take it.
+= I've been wondering about that for ages. It's better than I'd feared.
+= That's not what I thought of you. I'll tell you what I thought of you some other time. When it's dark.
+no= You don't remember? I do. You had your collar up.
+?? touch needs:love>=150 needs:heat>=35
+: Do you know that you stand nearer to me than you used to?
+yes= So you do know. I wondered whether to say anything. Don't stop.
+no= No? Then it's me. It's me who's been doing it.
+= Don't move back. I only said it because I'd noticed. I like noticing it.
+?? yours needs:state=dating,engaged,married
+: What did you think about today, when you weren't thinking about me?
+= {It}? I've got competition, then.
+= I'd have settled for 'nothing'. But that's a very good answer.
+no= Nothing? Nothing at all? ... Come here.
+?? any
+: What's yours?
+= {It}? Yes. I can see that. I don't know why, but I can see it.
+= {It}. I'd never have got that. I'd have been guessing all night.
+no= Then we're as bad as each other. Good.
+
+// ---------------------------------------------------------------- when it isn't a good day for it
+== cold weak mood:cold
+: I'm still cross with you. I'd like that noted.
+: You can't be charming at me today. Say what you've got to say.
+: I'm not in the mood. You might try starting with 'sorry'.
+== exes weak mood:sad
+: Don't. You don't get to say that to me any more. ... I wish you did.
+: We were good at this part. It was all the other parts.
+: I'd got used to not hearing that. I'll have to start again tomorrow.
+== later weak mood:smirk
+: Hold that thought. I want to see how this goes, first.
+: In a minute. I'm enjoying this. I'm going to enjoy that as well.
+: Yes. After this. Don't you dare forget.
+
+// ---------------------------------------------------------------- with somebody who isn't grown up: a friend
+== friend weak mood:warm
+: Is that so? Go on, tell me the rest.
+: I like that. You notice things. Keep on doing that.
+: Good question. Let's ask somebody who knows. I don't.
+: Ha! You'll have to tell the others that one.
+: I never thought of it like that.
+== friend.no weak mood:warm
+: We're friends, you and me. That's a good thing to be. Tell me something else.
+: No, none of that. Come on, tell me what you've been building.
+== friend.sad weak mood:warm
+: I'm sorry. That's rotten. Is there somebody at home that you can tell? Good. Tell them, too.
+: Then sit down for a bit. Have some water. And tell somebody who's near you how you feel. They'd want to know.
+== friend.how weak mood:happy
+: I'm very well. I'm always well when there's company. And you?
+: Busy, and happy about it. What have you been up to?
+== friend.what weak mood:happy
+: I don't know! Isn't that good? We could find out.
+: I've wondered about that as well. What do you think?
+== friend.yes weak mood:happy
+: Good. That's settled, then.
+: Fair enough. What'll we do about it?

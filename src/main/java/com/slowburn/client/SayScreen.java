@@ -12,21 +12,25 @@ import org.lwjgl.glfw.GLFW;
 
 import java.util.List;
 
-/** One line to say something on, and nothing else in front of their face. */
+/** One line to say something on, and nothing else in front of their face; unless you'd like some ideas. */
 final class SayScreen extends Screen {
-    private static final int ENTER = 257, KEYPAD_ENTER = 335;
+    private static final int ENTER = 257, KEYPAD_ENTER = 335, TAB = 258, UP = 265, DOWN = 264, ROW = 12;
     private final String who, last;
     private final int colour;
     private final boolean pass;
+    private final List<String> ideas;
     private EditBox box;
-    private int age;
+    private int age, at = -1;
+    private boolean show;
 
-    SayScreen(String who, int colour, String last, boolean pass) {
+    SayScreen(String who, int colour, String last, boolean pass, List<String> ideas, boolean show) {
         super(Component.translatable("slowburn.say", who));
         this.who = who;
         this.colour = colour;
         this.last = last;
         this.pass = pass;
+        this.ideas = ideas;
+        this.show = show;
     }
 
     @Override
@@ -44,22 +48,80 @@ final class SayScreen extends Screen {
     public void tick() {
         this.age++;
         this.box.tick();
-        if (!Hud.talking || Hud.isNear() || Hud.dancing || !Hud.turn) {
+        if (!Hud.talking || Hud.isNear() || Hud.dancing || !Hud.turn && Hud.answers == 0) {
             this.minecraft.setScreen(null);
         }
+    }
+
+    /** Whether the list can be seen, and a number means one of its lines. */
+    private boolean list() {
+        return this.show && !this.ideas.isEmpty() && this.box.getValue().isEmpty();
+    }
+
+    private void take(int i) {
+        this.minecraft.setScreen(null);
+        Hud.answers = 0;
+        Keys.ask(AskMsg.IDEA, i + 1);
+    }
+
+    /** Where the first of the lines is. */
+    private int top() {
+        return this.box.getY() - 16 - this.ideas.size() * ROW;
+    }
+
+    private int under(double x, double y) {
+        int i = (int) Math.floor((y - top()) / ROW);
+        return list() && x >= this.box.getX() && x < this.box.getX() + this.box.getWidth() && i >= 0 && i < this.ideas.size() ? i : -1;
+    }
+
+    @Override
+    public boolean mouseClicked(double x, double y, int button) {
+        int i = under(x, y);
+        if (i >= 0 && button == 0) {
+            take(i);
+            return true;
+        }
+        return super.mouseClicked(x, y, button);
+    }
+
+    @Override
+    public boolean charTyped(char c, int mods) {
+        // a number is the one that it stands for, as long as nothing else has been typed
+        int i = c - '1';
+        if (list() && i >= 0 && i < this.ideas.size()) {
+            if (this.age > 3) {
+                take(i);
+            }
+            return true;
+        }
+        return super.charTyped(c, mods);
     }
 
     @Override
     public boolean keyPressed(int k, int scan, int mods) {
         String s = this.box.getValue().trim();
+        if (k == TAB && !this.ideas.isEmpty()) {
+            this.show = !this.show || !s.isEmpty();
+            this.box.setValue("");
+            this.at = -1;
+            return true;
+        }
+        if (list() && (k == UP || k == DOWN)) {
+            int n = this.ideas.size();
+            this.at = this.at < 0 ? k == UP ? n - 1 : 0 : Math.floorMod(this.at + (k == UP ? -1 : 1), n);
+            return true;
+        }
         if (k == ENTER || k == KEYPAD_ENTER) {
             if (!s.isEmpty()) {
                 this.minecraft.setScreen(null);
+                Hud.answers = 0;
                 Net.CHANNEL.sendToServer(new TextMsg(TextMsg.SAID, 0, s));
+            } else if (list() && this.at >= 0) {
+                take(this.at);
             }
             return true;
         }
-        if (k == GLFW.GLFW_KEY_SPACE && this.pass && this.age > 25 && this.box.getValue().isEmpty()) {
+        if (k == GLFW.GLFW_KEY_SPACE && this.pass && this.age > 25 && this.box.getValue().isEmpty() && Hud.turn) {
             this.minecraft.setScreen(null);
             Keys.ask(AskMsg.NEXT, 0);
             return true;
@@ -74,21 +136,39 @@ final class SayScreen extends Screen {
 
     @Override
     public void render(GuiGraphics g, int mx, int my, float pt) {
-        int x = this.box.getX(), w = this.box.getWidth(), y = this.box.getY();
+        int x = this.box.getX(), w = this.box.getWidth(), y = this.box.getY(), up = y - 14;
+        if (list()) {
+            int t = top(), over = under(mx, my);
+            g.fill(x, t - 3, x + w, y - 14, 0x901A0E16);
+            for (int i = 0; i < this.ideas.size(); i++) {
+                int yy = t + i * ROW;
+                boolean on = i == over || over < 0 && i == this.at;
+                if (on) {
+                    g.fill(x, yy - 1, x + w, yy + ROW - 1, 0x60FF9DB6);
+                }
+                g.drawString(this.font, String.valueOf(i + 1), x + 6, yy + 1, 0xFF000000 | this.colour, true);
+                String s = this.ideas.get(i);
+                g.drawString(this.font, this.font.width(s) > w - 26 ? this.font.plainSubstrByWidth(s, w - 34) + "..." : s, x + 18, yy + 1, on ? 0xFFFFFFFF : 0xFFFFD28A, true);
+            }
+            up = t - 5;
+        }
         // by now the chat has faded, and it's hard to answer what you can't read any more
         if (this.age > 170 && !this.last.isEmpty()) {
             List<FormattedCharSequence> l = this.font.split(Component.literal(this.last), w - 12);
             int h = l.size() * 10 + 16, a = Math.min(255, (this.age - 170) * 12);
             if (a > 8) {
-                g.fill(x, y - h - 14, x + w, y - 14, a * 5 / 9 << 24 | 0x1A0E16);
-                g.drawString(this.font, this.who, x + 6, y - h - 10, a << 24 | this.colour, true);
+                g.fill(x, up - h, x + w, up, a * 5 / 9 << 24 | 0x1A0E16);
+                g.drawString(this.font, this.who, x + 6, up - h + 4, a << 24 | this.colour, true);
                 for (int i = 0; i < l.size(); i++) {
-                    g.drawString(this.font, l.get(i), x + 6, y - h + 1 + i * 10, a << 24 | 0xFFFFFF, true);
+                    g.drawString(this.font, l.get(i), x + 6, up - h + 15 + i * 10, a << 24 | 0xFFFFFF, true);
                 }
             }
         }
-        Component c = Component.translatable(this.pass ? "slowburn.say.pass" : "slowburn.say", this.who);
+        Component c = Component.translatable(list() ? "slowburn.say.pick" : this.pass && Hud.turn ? "slowburn.say.pass" : "slowburn.say", this.who);
         g.drawString(this.font, c, x + w - this.font.width(c), y - 11, 0xC0FFDDE4, true);
+        if (!list() && !this.ideas.isEmpty()) {
+            g.drawString(this.font, Component.translatable("slowburn.say.ideas"), x, y - 11, 0xC0FFDDE4, true);
+        }
         super.render(g, mx, my, pt);
     }
 }
