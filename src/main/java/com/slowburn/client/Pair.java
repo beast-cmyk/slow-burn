@@ -73,13 +73,56 @@ public final class Pair {
             b.solve(pb);
         }
         if (this.lead == null) {
-            onto(c.at(0, Clip.ONTO, t) * much, a, b, pa, pb, sa, sb);
-            onto(c.at(1, Clip.ONTO, t) * much, b, a, pb, pa, sb, sa);
+            float ka = c.at(0, Clip.ONTO, t) * much, kb = c.at(1, Clip.ONTO, t) * much;
+            if (Math.min(ka, kb) > 0.001f) {
+                brows(Math.min(ka, kb));
+            } else {
+                onto(ka, a, b, pa, pb, sa, sb);
+                onto(kb, b, a, pb, pa, sb, sa);
+            }
         }
         for (int h = 0; h < 2; h++) {
             hand(c, 0, t, h, a, b, sa, sb, much, this.lead != null && this.leads ? this.lead : null);
             hand(c, 1, t, h, b, a, sb, sa, much, this.lead != null && !this.leads ? this.lead : null);
         }
+    }
+
+    /** Two foreheads, resting on each other. */
+    private void brows(float k) {
+        if (!a.real || !b.real) {
+            return;
+        }
+        float ca = 0, cb = 0;
+        for (int i = 0; i < 4; i++) {
+            Vector3f fa = brow(a, sa), fb = brow(b, sb);
+            float dy = (fa.y - fb.y) * k, up = Math.min(Math.abs(dy), 1.2f - Math.max(pa.v[Pose.Y], pb.v[Pose.Y]));
+            up = Math.max(0, up);
+            float down = Math.abs(dy) - up;
+            if (dy < 0) {
+                pa.v[Pose.Y] += up / sa;
+                pb.v[Pose.Y] -= down / sb;
+                cb += down / sb;
+            } else {
+                pb.v[Pose.Y] += up / sb;
+                pa.v[Pose.Y] -= down / sa;
+                ca += down / sa;
+            }
+            pa.v[Pose.Z] -= fa.z * k / sa;
+            pb.v[Pose.Z] -= fb.z * k / sb;
+            pa.v[Pose.X] += fa.x * k / sa;
+            pb.v[Pose.X] += fb.x * k / sb;
+            a.solve(pa);
+            b.solve(pb);
+        }
+        crouch(pa, ca);
+        crouch(pb, cb);
+        a.solve(pa);
+        b.solve(pb);
+    }
+
+    private static Vector3f brow(Doll d, float s) {
+        float y = Flesh.mouth(d.who, 0).y + 4.4f;
+        return d.head.transformPosition(new Vector3f(0, y, Flesh.relief(d.who, 0, y)[0] + 0.02f)).mul(s);
     }
 
     /** A mouth on a forehead. */
