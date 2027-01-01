@@ -14,8 +14,8 @@ import java.util.Map;
 public final class Clip {
     /** What a hand can hold on to, on the other one's body or on its own. */
     public static final String[] HOLDS = { "cheek", "waist", "back", "shoulder", "hair", "chest", "low", "high", "collar", "face", "heart", "knee", "glass", "round", "lips", "under" };
-    /** After the joints: how far their lips have found each other, then where each hand is, and how far a mouth has found a forehead. */
-    public static final int MEET = Pose.N, RIGHT = MEET + 1, LEFT = RIGHT + HOLDS.length, ONTO = LEFT + HOLDS.length, ALL = ONTO + 1;
+    /** After the joints: how far their lips have found each other, then where each hand is, how far a mouth has found a forehead, and what's left between two mouths that haven't quite met. */
+    public static final int MEET = Pose.N, RIGHT = MEET + 1, LEFT = RIGHT + HOLDS.length, ONTO = LEFT + HOLDS.length, GAP = ONTO + 1, ALL = GAP + 1;
 
     private static Map<String, Clip> all;
     public final int ticks;
@@ -71,6 +71,9 @@ public final class Clip {
     private static int joint(String n) {
         if (n.equals("meet")) {
             return MEET;
+        }
+        if (n.equals("gap")) {
+            return GAP;
         }
         if (n.equals("onto")) {
             return ONTO;

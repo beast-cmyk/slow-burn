@@ -66,7 +66,7 @@ You both move at once. {Their} breath's warm on your mouth, and quick.
 @48
 It's slow. {Their} lips are warm, and there's more weight behind them than there used to be.
 {They} kiss{es} you as if there were plenty of time. Your shoulders come down.
-You breathe in when {they} do{es}. {Their} chest rises against yours.
+You breathe in when {they} do{es}, and for a moment you both hold it.
 @112
 {Their} lips close over yours, soft, and let go, and close again.
 {They} take{s} your lower lip gently between {theirs}, and hold{s} it for a breath, and let{s} go. It tingles afterwards.
@@ -429,6 +429,40 @@ You're nose to nose in the dark. You can feel {them} trying not to laugh. Then {
 == turn
 @12
 {They} want{s} to. You can see it. {Their} hand's on your chest, keeping you there, and {they} {has} got hold of your shirt.
+
+== almost
+@10
+The end of {their} nose touches yours, and {they} stop{s}. So do you.
+You both stop at the same moment. There's room between your lips for a breath, and that's all.
+{They} {is} so close that you can't see {their} mouth any more. You know exactly where it is.
+@84
+Each breath {they} let{s} go lands on your lower lip.
+{Their} nose slides along the side of yours, slowly, and comes back.
+Your lips touch when {they} breathe{s} in. Hardly. You might have imagined it.
+@170
+{They} say{s} your name with no voice at all. You feel the shape of it on your mouth.
+{They} look{s} at your mouth, and up at you, and at your mouth again.
+{Their} fingers have closed on your shoulder. {They} {is} holding on, or holding back.
+@270
+"You first," {they} say{s}. You feel it more than you hear it.
+Your bottom lip brushes {theirs}, once, as light as a thread. Neither of you takes it any further.
+{They} tilt{s} {their} head a little, as if to begin, and then {they} do{es}n't.
+@380
+{Their} breath has gone short. {They} {is} trying not to let you notice, from an inch away.
+Your lips are tingling, and nothing's touched them.
+"Don't smile," {they} whisper{s}. "If you smile, I've lost."
+
+== almost.away
+@0
+You draw back, smiling. {They} follow{s} your mouth with {their} eyes shut, and there's nothing there.
+You lean away just as {they} lean{s} in. {They} stay{s} like that for a second. Then {they} open{s} one eye.
+You take your mouth away at the very last moment. {They} make{s} a small, cheated sound.
+
+== yours.almost
+@0
+You stop an inch away. {They} lean{s} after you, before {they} {has} thought about it.
+{Their} lips are still parted. {They} {is} waiting for you to come back.
+You stay just out of reach. You can feel {them} smile, and you can feel {them} minding.
 
 == close
 @24

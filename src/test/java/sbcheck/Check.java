@@ -34,7 +34,7 @@ public class Check {
     private record Step(String name, String who, String scene, int love, int time, boolean rain, Wear wear, int pick) {
     }
 
-    private static final Step[] STEPS = { new Step("yours", "mira", "yours", 700, 3000, false, null, 2) };
+    private static final Step[] STEPS = { new Step("nigh", "mira", "almost", 700, 3000, false, null, 1), new Step("tease", "theo", "almost", 700, 9000, false, null, 1) };
 
     /** From this moment to that one: how far a hand slides, and what it holds down. */
     private static final String HANDS = "20 34 0 0 R | 34 44 1.2 -0.5 R | 44 56 -1.5 0.4 R | 56 64 0.2 -0.3 R | 64 74 0 0 W | 78 92 0 0 L | 108 126 0 0 L | 150 178 0 0 O | 190 216 1.6 -0.6 R | 216 228 -1.3 0.4 R | 228 242 1.5 -0.2 R | 242 262 0 0 RL | 270 288 0 0 L | 308 318 2.6 -1.0 - | 322 336 0 0 L | 346 358 -2.15 -3.7 - | 362 378 0 0 L | 388 398 0 3.6 - | 402 413 0 0 L | 420 426 0 2.3 - | 428 446 0 0 S | 448 458 -4.2 1.5 R | 458 470 0 0 R | 470 484 0.3 -0.2 B | 484 494 -0.5 0.3 B | 496 508 0 0 W | 510 530 0 0 L | 548 562 0 0 L";
@@ -210,7 +210,14 @@ public class Check {
         if (k.name.equals("outside") && this.since == 130 || k.name.equals("dance") && this.since == 640) {
             net.minecraft.client.KeyMapping.click(mc.options.keyTogglePerspective.getKey());
         }
-        if (this.since % 45 == 0) {
+        if (this.scene.equals("almost") && k.name.equals("tease") && this.aged == 125 && this.turned != 125) {
+            this.turned = 125;
+            com.slowburn.net.Net.CHANNEL.sendToServer(new com.slowburn.net.AskMsg(com.slowburn.net.AskMsg.LEAVE, 0));
+        }
+        if (this.scene.equals("almost") && k.name.equals("nigh") && this.aged == 2) {
+            s.execute(() -> Hearts.of(p).with(Who.named(k.who)).mem.put("brokeday", "" + s.overworld().getDayTime() / 24000L));
+        }
+        if (this.since % 45 == 0 && !this.scene.equals("almost")) {
             int n = k.pick;
             s.execute(() -> Talk.pick(p, n));
         }

@@ -159,5 +159,7 @@ own slow.1 = No band. No clock. Just the slow one, honey, the one that I never p
 own slow.2 = Shh. Don't clap. I want to hear the end of it ring.
 own glass.2 = Oh. Oh, there you are. I had a line. I had such a good line for this.
 own wall.photo = My left side! It's always my left side, handsome! Take it again! || No act in that one. Keep it. There aren't many.
+own dare = Oh, I know this one. You hold the note, and you hold it, and you don't give it to them.
+own tease = Honey. You can't stop on the note before the last one. That's against the law in four towns.
 own yours.1 = Oh, you want the lead? Take it, honey. I'll follow. I never follow.
 own yours.2 = Well. I've been upstaged. I've never been so glad about it.

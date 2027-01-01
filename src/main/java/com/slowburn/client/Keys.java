@@ -115,7 +115,9 @@ public final class Keys {
             e.setSwingHand(false);
             e.setCanceled(true);
             Stage.Scene s = Stage.mine();
-            if (e.isAttack() && s != null && s.lead == null && s.age > 24 && Stage.kiss(s) && !s.name.equals("kiss.forehead")) {
+            if (e.isAttack() && Hud.isNear() && Hud.ripe()) {
+                ask(AskMsg.KISS, 0);
+            } else if (e.isAttack() && s != null && s.lead == null && s.age > 24 && Stage.kiss(s) && !s.name.equals("kiss.forehead")) {
                 // it can be yours from here
                 ask(AskMsg.TAKE, 0);
             }

@@ -253,8 +253,8 @@ public final class Stage {
         }
         shut = shutO = roll = rollO = 0;
         s.lean = s.leanO = s.follow = s.followO = s.tilt = s.tiltO = 0;
-        boolean kiss = s.name.startsWith("kiss") && !s.name.equals("kiss.hand"), dance = s.name.startsWith("dance") || s.name.equals("spin"), low = s.name.equals("sit") || s.name.equals("lean") || s.name.equals("gaze") || s.name.equals("sleep");
-        float wantFar = s.lead != null ? 1.5f : kiss ? 1.95f : s.name.equals("close") || s.name.equals("gaze") ? 2.25f - Math.min(0.45f, s.age * 0.0016f) : s.name.equals("forehead") ? 1.9f : dance ? 3.3f : s.name.equals("kneel") ? 3.4f : 2.8f;
+        boolean kiss = kiss(s), dance = s.name.startsWith("dance") || s.name.equals("spin"), low = s.name.equals("sit") || s.name.equals("lean") || s.name.equals("gaze") || s.name.equals("sleep");
+        float wantFar = s.lead != null || s.name.equals("almost") ? 1.5f : kiss ? 1.95f : s.name.equals("close") || s.name.equals("gaze") ? 2.25f - Math.min(0.45f, s.age * 0.0016f) : s.name.equals("forehead") ? 1.9f : dance ? 3.3f : s.name.equals("kneel") ? 3.4f : 2.8f;
         float wantHigh = s.lead != null ? 1.54f : kiss ? 1.46f : low ? 1.12f : 1.5f;
         far += (wantFar - far) * 0.045f;
         high += (wantHigh - high) * 0.06f;
@@ -341,7 +341,7 @@ public final class Stage {
     }
 
     static boolean kiss(Scene s) {
-        return s.name.startsWith("kiss") && !s.name.equals("kiss.hand");
+        return s.name.startsWith("kiss") && !s.name.equals("kiss.hand") || s.name.equals("almost");
     }
 
     /** What one of them sees, when both have been put where they belong. */
@@ -498,6 +498,13 @@ public final class Stage {
         if (towards >= 1 && Hud.ripe()) {
             towards = 0.4f;
             Keys.ask(com.slowburn.net.AskMsg.KISS, 0);
+            apart = 0;
+        }
+        // and the other way: away from them, at the last moment
+        apart = s.name.equals("almost") && s.age > 24 ? Mth.clamp(apart * 0.97f + Mth.clamp(dy, -12, 12) * 0.02f, 0, 1.1f) : 0;
+        if (apart >= 1) {
+            apart = 0;
+            Keys.ask(com.slowburn.net.AskMsg.LEAVE, 0);
         }
         lookX *= kiss ? 0.86f : 0.965f;
         lookY *= kiss ? 0.86f : 0.965f;
@@ -550,7 +557,7 @@ public final class Stage {
         }
     }
 
-    private static float base, glance, towards;
+    private static float base, glance, towards, apart;
 
     @SubscribeEvent
     public static void view(ViewportEvent.ComputeFov e) {
@@ -614,7 +621,7 @@ public final class Stage {
                 Vector3f p = you.point(you.head, q.v[Pose.GY] < -0.5f ? 0 : i == 0 ? -1.2f : 1.2f, q.v[Pose.GY] < -0.5f ? 1.5f : 4, 4);
                 Live.look(q, me.head, new Vector3f(-p.x * theirs / mine, p.y * theirs / mine, -p.z * theirs / mine), 0.92f);
             }
-            if (s.lead == null && kiss) {
+            if (s.lead == null && kiss && !s.name.equals("almost")) {
                 Live.kiss(q, t, i == 0);
                 float g = given(s) * (e instanceof Person ? 1 : 0);
                 if (g > 0) {

@@ -202,7 +202,7 @@ public final class Wall {
     }
 
     static void tick(Minecraft mc, Stage.Scene s) {
-        quiet = s != null && (s.name.equals("hug.held") || s.name.startsWith("kiss") || s.name.equals("glass"));
+        quiet = s != null && (s.name.equals("almost") || s.name.equals("hug.held") || s.name.startsWith("kiss") || s.name.equals("glass"));
         title(mc, s);
         if (quiet && s.age < 3) {
             // the game's own music can wait
@@ -229,6 +229,15 @@ public final class Wall {
             }
             if (s.lead.warm() > 0.4f && t % 22 == 0) {
                 beat(0.3f + 0.3f * s.lead.warm(), 0.2f);
+            }
+        } else if (s.name.equals("almost")) {
+            // there's nothing to hear but the two of you, trying not to breathe too fast
+            int u = t % 62;
+            if (u == 8) {
+                sound(who(Reg.NEAR_IN, Reg.HIS_NEAR_IN), 1, 0.75f);
+            } else if (u == 38) {
+                side = !side;
+                sound(side ? who(Reg.NEAR_LEFT, Reg.HIS_LEFT) : who(Reg.NEAR_RIGHT, Reg.HIS_RIGHT), 1, 0.6f);
             }
         } else if (Stage.kiss(s) && !s.name.equals("kiss.forehead")) {
             if (s.name.equals("kiss.slow") && t > 4) {
@@ -269,7 +278,7 @@ public final class Wall {
         if (s != null && on()) {
             Entity e = mc.level.getEntity(mc.player != null && s.a == mc.player.getId() ? s.b : s.a);
             String who = e instanceof Person p ? p.who().first() : e == null ? "" : e.getName().getString();
-            String key = s.name.startsWith("kiss") ? "kiss" : s.name.startsWith("hug") || s.name.equals("sleep") ? "hold" : s.name.startsWith("dance") ? "dance" : s.name.equals("glass") ? "glass" : s.name.equals("hands") ? "hands" : "";
+            String key = s.name.equals("almost") ? "almost" : s.name.startsWith("kiss") ? "kiss" : s.name.startsWith("hug") || s.name.equals("sleep") ? "hold" : s.name.startsWith("dance") ? "dance" : s.name.equals("glass") ? "glass" : s.name.equals("hands") ? "hands" : "";
             want = key.isEmpty() || who.isEmpty() ? "" : Component.translatable("slowburn.title." + key, who).getString();
         }
         if (!want.equals(title)) {
