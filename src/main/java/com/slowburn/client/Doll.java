@@ -22,6 +22,12 @@ public final class Doll {
     /** How a hand lies on something: turned along the forearm (in radians), and then bent at the wrist. Nothing, if it just hangs there. */
     final float[] twist = new float[2];
     final Matrix3f[] swing = new Matrix3f[2];
+    /** What each finger does, if that's been thought about; otherwise they're just closed as far as the pose says. */
+    final float[][][] fingers = new float[2][][];
+
+    float[][] fingers(int h, float[] v) {
+        return fingers[h] != null ? fingers[h] : Hand.grip(v[h == 0 ? Pose.RGRIP : Pose.LGRIP]);
+    }
     public boolean slim;
     /** Whether this is somebody with the shape of a person, instead of somebody made of blocks: longer legs and arms, a smaller head, a neck. */
     public boolean real;
@@ -46,6 +52,7 @@ public final class Doll {
     public Doll solve(Pose q) {
         swing[0] = swing[1] = null;
         twist[0] = twist[1] = 0;
+        fingers[0] = fingers[1] = null;
         float[] v = q.v;
         root.identity().translate(-v[Pose.X], v[Pose.Y], v[Pose.Z]).rotateY(rad(-v[Pose.YAW])).translate(0, real ? hips(v) : 12, 0).rotateX(rad(v[Pose.PITCH])).rotateZ(rad(v[Pose.ROLL]));
         float tb = v[Pose.TB], tt = v[Pose.TT], ts = v[Pose.TS];
@@ -97,6 +104,41 @@ public final class Doll {
         return 12 + (is - was - 0.6f * fold) * up * up;
     }
 
+    /** How high its hips are, whatever its legs do next. */
+    void stand(Pose q, float high) {
+        q.v[Pose.Y] = high - (real ? hips(q.v) : 12);
+    }
+
+    private float thigh() {
+        return real ? 7.1f : 6;
+    }
+
+    private float shin() {
+        return real ? 6.9f : 6;
+    }
+
+    /** Where the ankle of the right leg (0) or the left one (1) is, counted from the ground that the body stands on. */
+    Vector3f ankle(int i) {
+        return lower[i + 2].transformPosition(new Vector3f(0, -shin(), 0));
+    }
+
+    /** How high the hips can be with that foot where it is. */
+    float highest(int i, Vector3f ankle, float bent) {
+        Vector3f h = root.transformPosition(new Vector3f(i == 0 ? -(real ? 1.76f : 1.9f) : real ? 1.76f : 1.9f, 0, 0));
+        float l = (thigh() + shin()) * (1 - 0.004f * bent), dx = h.x - ankle.x, dz = h.z - ankle.z;
+        return ankle.y + (float) Math.sqrt(Math.max(1, l * l - dx * dx - dz * dz)) + root.m31() - h.y;
+    }
+
+    /** Put a foot somewhere: the hip and the knee do whatever it takes. */
+    void plant(Pose q, int i, Vector3f ankle) {
+        Vector3f d = root.invertAffine(new Matrix4f()).transformPosition(new Vector3f(ankle)).sub(i == 0 ? -(real ? 1.76f : 1.9f) : real ? 1.76f : 1.9f, 0, 0);
+        float a = thigh(), b = shin(), out = (float) Mth.atan2(d.x, -d.y), r = (float) Math.sqrt(d.x * d.x + d.y * d.y), l = Mth.clamp((float) Math.sqrt(r * r + d.z * d.z), 3, (a + b) * 0.99999f);
+        float hip = (float) (Mth.atan2(d.z, r) + Math.acos(Mth.clamp((a * a + l * l - b * b) / (2 * a * l), -1, 1))), knee = (float) (Math.PI - Math.acos(Mth.clamp((a * a + b * b - l * l) / (2 * a * b), -1, 1)));
+        q.v[i == 0 ? Pose.RLO : Pose.LLO] = (i == 0 ? -1 : 1) * out * Mth.RAD_TO_DEG;
+        q.v[i == 0 ? Pose.RLF : Pose.LLF] = hip * Mth.RAD_TO_DEG;
+        q.v[i == 0 ? Pose.RK : Pose.LK] = knee * Mth.RAD_TO_DEG;
+    }
+
     private void arms() {
         for (int i = 0; i < 2; i++) {
             upper[i].set(chest).translate(i == 0 ? -shoulder() : shoulder(), high(), 0).rotate(arm[i]);
@@ -143,10 +185,37 @@ public final class Doll {
         swing[i] = new Matrix3f().set(new Quaternionf().slerp(s, much));
     }
 
+    private final Quaternionf[] kept = { new Quaternionf(), new Quaternionf() };
+    private final float[] keptBend = new float[2];
+
+    /** Remember how an arm was before it went anywhere, and go back to that. */
+    void keep(int i) {
+        kept[i].set(arm[i]);
+        keptBend[i] = bend[i];
+    }
+
+    void again(int i) {
+        arm[i].set(kept[i]);
+        bend[i] = keptBend[i];
+    }
+
+    /** Where an arm begins. */
+    Vector3f shoulder(int i) {
+        return chest.transformPosition(new Vector3f(i == 0 ? -shoulder() : shoulder(), high(), 0));
+    }
+
     /** How much too far away that is, for the middle of a palm whose fingers point that way. */
     float beyond(int i, Vector3f to, Vector3f fingers) {
         Vector3f s = chest.transformPosition(new Vector3f(i == 0 ? -shoulder() : shoulder(), high(), 0));
         return new Vector3f(to).sub(new Vector3f(fingers).normalize().mul(PALM)).distance(s) - (4.45f + 5.5f - PALM - 0.1f);
+    }
+
+    /** Move a wrist by this much, with the elbow about where it is. */
+    void nudge(int i, Vector3f by) {
+        Vector3f w = lower[i].transformPosition(new Vector3f(0, -4.2f, 0)).add(by), pole = lower[i].transformPosition(new Vector3f()).sub(shoulder(i));
+        chest.invertAffine(new Matrix4f()).transformDirection(pole);
+        // it's the bend that counts, and not where the whole arm goes
+        reach(i, w, pole, 1, 4.2f);
     }
 
     private void reach(int i, Vector3f to, Vector3f pole, float much, float b) {
@@ -177,10 +246,190 @@ public final class Doll {
         arms();
     }
 
+    // ------------------------------------------------------------------ nobody's arm is in one place now and in another the next moment
+
+    /** What an arm was to do a moment ago, and how far it still is from that. */
+    private static final class Still {
+        Quaternionf arm, lie;
+        float bend, twist;
+        float[][] fingers;
+        final Quaternionf armOff = new Quaternionf(), lieOff = new Quaternionf();
+        float bendOff, twistOff, since = 99;
+        /** How quickly it was going, in a tick. */
+        Vector3f armWay = new Vector3f(), lieWay = new Vector3f();
+        float bendWay, twistWay;
+        boolean fresh;
+        float[][] fingersWay = new float[Hand.FINGERS][4];
+        float[][] fingersOff;
+    }
+
+    private Still[][] still = new Still[2][2];
+    /** Which way round an elbow went a moment ago, and which way it goes now: it stays with that for as long as there's no need to change. */
+    final float[] turn = { Float.NaN, Float.NaN }, turned = { Float.NaN, Float.NaN };
+    /** And how far a hand had to go out of its way for it. */
+    final Vector3f[] aside = new Vector3f[2], gone = new Vector3f[2];
+
+    /** How much of that it still has, by now. */
+    float keeps(float now) {
+        float dt = now - clock[0];
+        return clock[0] < 0 || dt < 0 || dt > 8 ? 0 : (float) Math.exp(-dt * 0.5f);
+    }
+    private final float[] clock = { -1, -1 };
+    private static final float[] SETTLE = { 6, 3 };
+
+    /** The turn that takes one to the other: round what, and how many degrees. */
+    private static Vector3f between(Quaternionf from, Quaternionf to) {
+        Quaternionf d = new Quaternionf(to).mul(new Quaternionf(from).conjugate());
+        float l = (float) Math.sqrt(d.x * d.x + d.y * d.y + d.z * d.z), a = (float) Math.toDegrees(2 * Mth.atan2(l, Math.abs(d.w)));
+        return l < 1.0E-7f ? new Vector3f() : new Vector3f(d.x, d.y, d.z).mul((d.w < 0 ? -a : a) / l);
+    }
+
+    /** Go on as somebody else who was just like this. */
+    void recall(Doll o) {
+        still = o.still;
+        o.still = new Still[2][2];
+        for (int i = 0; i < 2; i++) {
+            // for them it begins again from nothing
+            clock[i] = o.clock[i] < 0 ? -1 : 0;
+            o.clock[i] = -1;
+        }
+        for (int i = 0; i < 2; i++) {
+            turn[i] = o.turn[i];
+            o.turn[i] = Float.NaN;
+            aside[i] = o.aside[i];
+            o.aside[i] = null;
+        }
+    }
+
+    /** There's often more than one way round something for an arm. When it changes its mind, it goes there; it isn't there all at once. */
+    void steady(Pose q, float now, int stage) {
+        float dt = now - clock[stage];
+        if (clock[stage] < 0 || dt < 0 || dt > 8) {
+            still[stage] = new Still[2];
+            dt = 0;
+            if (stage == 0) {
+                turn[0] = turn[1] = Float.NaN;
+                aside[0] = aside[1] = null;
+            }
+        }
+        clock[stage] = now;
+        for (int i = 0; i < 2; i++) {
+            if (stage > 0) {
+                continue;
+            }
+            if (dt > 0 || Float.isNaN(turn[i])) {
+                turn[i] = turned[i];
+                aside[i] = gone[i];
+            }
+        }
+        for (int i = 0; i < 2; i++) {
+            Quaternionf lie = swing[i] == null ? new Quaternionf() : new Quaternionf().setFromNormalized(swing[i]);
+            float[][] f = fingers(i, q.v);
+            Still s = still[stage][i], n = new Still();
+            n.arm = new Quaternionf(arm[i]);
+            n.lie = new Quaternionf(lie);
+            n.bend = bend[i];
+            n.twist = twist[i];
+            n.fingers = f;
+            if (s != null) {
+                n.since = s.since + dt;
+                n.armOff.set(s.armOff);
+                n.lieOff.set(s.lieOff);
+                n.bendOff = s.bendOff;
+                n.twistOff = s.twistOff;
+                n.fingersOff = s.fingersOff;
+                // somebody who moves quickly goes on moving quickly; what comes out of nowhere is something else
+                Vector3f by = between(s.arm, n.arm), wrist = between(s.lie, lie);
+                float fold = n.bend - s.bend, roll = (n.twist - s.twist) * Mth.RAD_TO_DEG, worst = 0;
+                float[][] way = new float[Hand.FINGERS][4];
+                for (int k = 0; k < Hand.FINGERS; k++) {
+                    for (int e = 0; e < 4; e++) {
+                        way[k][e] = (f[k][e] - s.fingers[k][e]) * Mth.RAD_TO_DEG;
+                        worst = Math.max(worst, Math.abs(way[k][e] - s.fingersWay[k][e] * dt));
+                    }
+                }
+                boolean jumped = s.fresh
+                        // just after that, all there is to go by is how quick an arm can be
+                        ? by.length() > 2 + 14 * dt || Math.abs(fold) > 2 + 18 * dt || wrist.length() > 3 + 22 * dt || Math.abs(roll) > 3 + 22 * dt || worst(way) > 5 + 30 * dt
+                        : new Vector3f(by).sub(new Vector3f(s.armWay).mul(dt)).length() > 0.9f + 2.5f * dt || Math.abs(fold - s.bendWay * dt) > 1.3f + 3.5f * dt || new Vector3f(wrist).sub(new Vector3f(s.lieWay).mul(dt)).length() > 1.8f + 4.5f * dt || Math.abs(roll - s.twistWay * dt) > 2 + 5 * dt || worst > 3.5f + 8 * dt;
+                n.fresh = jumped || s.fresh && dt <= 0.01f;
+                n.armWay = s.armWay;
+                n.lieWay = s.lieWay;
+                n.bendWay = s.bendWay;
+                n.twistWay = s.twistWay;
+                n.fingersWay = s.fingersWay;
+                if (!jumped && dt > 0.01f) {
+                    n.armWay = by.div(dt);
+                    n.lieWay = wrist.div(dt);
+                    n.bendWay = fold / dt;
+                    n.twistWay = roll / dt;
+                    for (float[] o : way) {
+                        for (int e = 0; e < 4; e++) {
+                            o[e] /= dt;
+                        }
+                    }
+                    n.fingersWay = way;
+                }
+                if (jumped) {
+                    // from where it was seen last
+                    float k = left(s.since, stage);
+                    n.armOff.set(new Quaternionf().slerp(s.armOff, k).mul(s.arm).mul(new Quaternionf(n.arm).conjugate()));
+                    n.lieOff.set(new Quaternionf().slerp(s.lieOff, k).mul(s.lie).mul(new Quaternionf(lie).conjugate()));
+                    n.bendOff = s.bend + s.bendOff * k - n.bend;
+                    n.twistOff = s.twist + s.twistOff * k - n.twist;
+                    n.fingersOff = new float[Hand.FINGERS][4];
+                    for (int j = 0; j < Hand.FINGERS; j++) {
+                        for (int e = 0; e < 4; e++) {
+                            n.fingersOff[j][e] = s.fingers[j][e] + (s.fingersOff == null ? 0 : s.fingersOff[j][e] * k) - f[j][e];
+                        }
+                    }
+                    n.since = 0;
+                }
+            }
+            still[stage][i] = n;
+            float k = left(n.since, stage);
+            if (k <= 0) {
+                continue;
+            }
+            arm[i].set(new Quaternionf().slerp(n.armOff, k).mul(n.arm)).normalize();
+            bend[i] = n.bend + n.bendOff * k;
+            twist[i] = n.twist + n.twistOff * k;
+            swing[i] = new Matrix3f().set(new Quaternionf().slerp(n.lieOff, k).mul(n.lie).normalize());
+            if (n.fingersOff != null) {
+                fingers[i] = new float[Hand.FINGERS][4];
+                for (int j = 0; j < Hand.FINGERS; j++) {
+                    for (int e = 0; e < 4; e++) {
+                        fingers[i][j][e] = f[j][e] + n.fingersOff[j][e] * k;
+                    }
+                }
+            }
+        }
+        arms();
+    }
+
+    private static float worst(float[][] way) {
+        float o = 0;
+        for (float[] f : way) {
+            for (float e : f) {
+                o = Math.max(o, Math.abs(e));
+            }
+        }
+        return o;
+    }
+
+    private static float left(float since, int stage) {
+        float k = Mth.clamp(since / SETTLE[stage], 0, 1);
+        return 1 - k * k * (3 - 2 * k);
+    }
+
     /** Become some of the way from another body to this one: what each of its joints does, and where its arms had got to. */
     void from(Doll o, Pose was, Pose q, float k) {
         Quaternionf[] a = { new Quaternionf(o.arm[0]), new Quaternionf(o.arm[1]) }, b = { new Quaternionf(arm[0]), new Quaternionf(arm[1]) };
         float[] c = { o.bend[0], o.bend[1], bend[0], bend[1] };
+        float[][][] hold = new float[2][][];
+        for (int i = 0; i < 2; i++) {
+            hold[i] = o.fingers[i] == null && fingers[i] == null ? null : Hand.mix(o.fingers(i, was.v), fingers(i, q.v), k);
+        }
         Pose m = new Pose().set(was).mix(q, k);
         q.set(m);
         Matrix3f[] w = new Matrix3f[2];
@@ -195,6 +444,7 @@ public final class Doll {
         for (int i = 0; i < 2; i++) {
             swing[i] = w[i];
             twist[i] = e[i];
+            fingers[i] = hold[i];
         }
         for (int i = 0; i < 2; i++) {
             arm[i].set(a[i]).slerp(b[i], k);

@@ -26,8 +26,8 @@ final class Lead {
     static final int ROUND = 6, HIGH = 7, THERE = 8, GRIP = 9, HAND = 4;
     /** Which way each hand is moving, as it's felt by hair; and how far they've opened their eyes. */
     static final int DRAG = 14, EYES = 18;
-    /** How far you've both gone up or down together, how they've tilted their own head, whether they're staying where they are, and how far you've both leant one way. */
-    static final int NOD = 19, HERS = 20, STAY = 21, ALONG = 22, N = 23;
+    /** How far you've both gone up or down together, how they've tilted their own head, whether they're staying where they are, how much the two of you rock from foot to foot, and where in it you are. */
+    static final int NOD = 19, HERS = 20, STAY = 21, SWAY = 22, BEAT = 23, N = 24;
     /** Whether only you move, or both of you, mouth on mouth. It's remembered from one kiss to the next. */
     static boolean together;
     /** How quickly the two of you are turning round. */
@@ -46,13 +46,15 @@ final class Lead {
         this.to[GAP] = near ? 0.05f : 2.6f;
         this.to[TILT] = this.to[HERS] = 0.8f;
         this.to[STAY] = together ? 0 : 1;
+        this.to[SWAY] = together ? 0.6f : 0;
         this.to[EYES] = near ? 0 : 1;
         for (int h = 0; h < 2; h++) {
             this.to[ROUND + h * HAND] = 0.16f;
             this.to[HIGH + h * HAND] = 0.33f;
         }
         System.arraycopy(this.to, 0, this.is, 0, N);
-        System.arraycopy(this.to, 0, this.was, 0, N);
+        this.is[SWAY] = 0;
+        System.arraycopy(this.is, 0, this.was, 0, N);
     }
 
     float[] at(float pt) {
@@ -181,13 +183,13 @@ final class Lead {
         }
         // closer, or back. A kiss gets there by itself
         if (together) {
-            t[ALONG] = Mth.clamp(t[ALONG] * 0.97f + closer * 0.11f, -1, 1);
             if (t[GAP] < 0.5f) {
-                // there's no getting away from them like this
+                // there's no getting away from them like this. You rock them in your arms instead, more or less
+                t[SWAY] = Mth.clamp(t[SWAY] + closer * 0.022f, 0, 1);
                 closer = 0;
             }
         } else {
-            t[ALONG] *= 0.9f;
+            t[SWAY] *= 0.92f;
             t[NOD] *= 0.9f;
         }
         float gap = t[GAP] - closer * 0.16f;
@@ -204,7 +206,13 @@ final class Lead {
         t[GAP] = Mth.clamp(gap, closer > 0 ? -0.12f : 0, 5);
         t[TILT] = Mth.clamp(t[TILT] + tilt * 0.09f, -1, 1);
         t[HERS] = together ? t[HERS] + (t[TILT] - t[HERS]) * 0.25f : Math.abs(t[HERS]) < 0.5f ? t[HERS] + 0.05f : t[HERS];
+        if (together && t[STAY] > 0.5f) {
+            // as soon as the two of you move as one, you do
+            t[SWAY] = 0.6f;
+        }
         t[STAY] = together ? 0 : 1;
+        // the more of it there is, the slower it goes
+        t[BEAT] += Mth.TWO_PI / (Pair.BEAT - 8 + 14 * this.is[SWAY]);
         t[LIPS] = click ? 1 : 0;
         lead(click, other);
         // how quickly each of them gets there
@@ -213,7 +221,9 @@ final class Lead {
                 case X, Y -> 0.34f;
                 case GAP -> 0.20f;
                 case TILT, HERS -> 0.16f;
-                case NOD, ALONG -> 0.14f;
+                case NOD -> 0.14f;
+                case SWAY -> 0.06f;
+                case BEAT -> 1;
                 case STAY -> 0.1f;
                 case LIPS -> click ? 0.30f : 0.42f;
                 case THEIRS -> 0.24f;
@@ -512,7 +522,7 @@ final class Lead {
         }
         int a = (int) (255 * Mth.clamp(Math.min(this.age / 12f, 1), 0, 1)), y = h / 14 + 6;
         for (String s : HOW) {
-            Component c = Component.translatable("slowburn.yours." + (s.equals("mode") ? together ? "both" : "only" : s));
+            Component c = Component.translatable("slowburn.yours." + (s.equals("mode") ? together ? "both" : "only" : s.equals("near") && together ? "sway" : s.equals("tilt") && together ? "turn" : s));
             g.drawString(f, c, w - 8 - f.width(c), y, a * 3 / 4 << 24 | 0xFFE2E8, true);
             y += 11;
         }

@@ -34,10 +34,10 @@ public class Check {
     private record Step(String name, String who, String scene, int love, int time, boolean rain, Wear wear, int pick) {
     }
 
-    private static final Step[] STEPS = { new Step("typing", "mira", "", 700, 3000, false, null, 1), new Step("ai", "juno", "", 700, 3000, false, null, 1) };
+    private static final Step[] STEPS = { new Step("sway", "mira", "", 700, 12500, false, null, 1), new Step("hold", "mira", "", 700, 12500, false, null, 1) };
 
     /** From this moment to that one: how far a hand slides, and what it holds down. */
-    private static final String HANDS = "20 30 0 0 W | 34 50 0 0 L | 60 70 2.4 -0.9 - | 74 90 0 0 L | 96 106 -4.6 1.0 - | 110 126 0 0 L | 132 142 2.4 0 - | 146 162 0 0 L | 176 196 0 0 L | 200 236 3.5 0 L | 240 262 -4.5 -1.0 L | 270 296 -2.0 1.6 L | 300 318 0 0 S | 318 336 0 0 W | 340 362 4 -0.5 O | 370 400 0 0 L";
+    private static final String HANDS = "16 26 0 0 W | 28 60 0 0 L | 64 330 0 0 LW | 330 420 0 0 L";
 
     private void hands(Minecraft mc) {
         boolean on = this.scene.equals("kiss.yours");
@@ -50,8 +50,8 @@ public class Check {
                 held = w[4];
             }
         }
-        if (on && this.aged == 168 && this.turned != 168) {
-            this.turned = 168;
+        if (on && this.aged == 62 && this.turned != 62) {
+            this.turned = 62;
             try {
                 java.lang.reflect.Method m = Class.forName("com.slowburn.client.Lead").getDeclaredMethod("change");
                 m.setAccessible(true);
@@ -66,7 +66,7 @@ public class Check {
         mc.options.keyUse.setDown(held.contains("O"));
         mc.options.keyUp.setDown(held.contains("W"));
         mc.options.keyDown.setDown(held.contains("S"));
-        if (on && (this.aged == 250 || this.aged == 330) && this.turned != this.aged) {
+        if (on && this.aged == 270 && this.turned != this.aged) {
             this.turned = this.aged;
             net.minecraft.client.KeyMapping.click(mc.options.keyTogglePerspective.getKey());
         }
@@ -91,6 +91,8 @@ public class Check {
             } else if (this.since == 84 * DEEDS.length + 70) {
                 s.execute(() -> Talk.leave(p));
             }
+        } else if (k.name.equals("sway") || k.name.equals("hold")) {
+            show(mc, s, p, k);
         } else if (k.name.equals("beside")) {
             Person f = Town.find(s.overworld(), Who.named(k.who));
             if (this.since == 4) {
@@ -131,6 +133,69 @@ public class Check {
         }
     }
 
+
+    private static final String[] HOLD = { "60 hands out", "150 hug.long out", "260 dance out", "380 dance.near out", "490 kiss.slow out", "800 dance in", "880 hands in", "960" };
+
+    private void show(Minecraft mc, MinecraftServer s, ServerPlayer p, Step k) {
+        if (this.since == 4) {
+            s.execute(() -> {
+                Talk.leave(p);
+                s.overworld().setDayTime(24000L * 40 + k.time);
+                s.overworld().setWeatherParameters(6000, 0, false, false);
+                net.minecraft.world.phys.Vec3 v = Town.of(s.overworld()).at("square", null);
+                p.teleportTo(s.overworld(), v.x - 4, v.y, v.z + 4, 0, 0);
+                Person f = Town.find(s.overworld(), Who.named(k.who));
+                f.moveTo(v.x - 4, v.y, v.z + 5.2, 180, 0);
+            });
+        }
+        if (k.name.equals("sway")) {
+            if (this.since == 40) {
+                eyes(false);
+                s.execute(() -> Duo.play(p, Town.find(s.overworld(), Who.named(k.who)), "kiss.yours", 0));
+            }
+            if (this.since == 480) {
+                end(s, p);
+            }
+            return;
+        }
+        for (String h : HOLD) {
+            String[] w = h.split(" ");
+            if (this.since == Integer.parseInt(w[0])) {
+                if (w.length == 1) {
+                    end(s, p);
+                } else {
+                    eyes(w[2].equals("in"));
+                    s.execute(() -> Duo.play(p, Town.find(s.overworld(), Who.named(k.who)), w[1], w[1].startsWith("dance") ? 1.1f : 0));
+                }
+            }
+        }
+    }
+
+    private void end(MinecraftServer s, ServerPlayer p) {
+        s.execute(() -> {
+            Duo d = Duo.of(p);
+            if (d != null) {
+                try {
+                    java.lang.reflect.Method m = Duo.class.getDeclaredMethod("end");
+                    m.setAccessible(true);
+                    m.invoke(d);
+                } catch (ReflectiveOperationException e) {
+                    LOG.error("SBCHECK can't let go", e);
+                }
+            }
+            next(s, p);
+        });
+    }
+
+    private static void eyes(boolean in) {
+        try {
+            java.lang.reflect.Field f = Class.forName("com.slowburn.client.Stage").getDeclaredField("inside");
+            f.setAccessible(true);
+            f.set(null, in);
+        } catch (ReflectiveOperationException e) {
+            LOG.error("SBCHECK no eyes", e);
+        }
+    }
 
     private static final String[][] WORDS = { { "i had a really bad day", "ur smile is so pretty", "hold my hand", "kiss me" }, { "i keep thinking about your voice", "come here and give me a hug" } };
     private int word, letter, open, kissed, over2;
@@ -467,12 +532,12 @@ public class Check {
         if (this.scene.equals("almost") && k.name.equals("nigh") && this.aged == 2) {
             s.execute(() -> Hearts.of(p).with(Who.named(k.who)).mem.put("brokeday", "" + s.overworld().getDayTime() / 24000L));
         }
-        if (this.since % 45 == 0 && !this.scene.equals("almost") && !k.name.equals("typing") && !k.name.equals("ai")) {
+        if (this.since % 45 == 0 && !this.scene.equals("almost") && !k.name.equals("typing") && !k.name.equals("ai") && !k.name.equals("sway") && !k.name.equals("hold")) {
             int n = k.pick;
             s.execute(() -> Talk.pick(p, n));
         }
         s.execute(() -> {
-            if (!k.name.equals("beside") && !k.name.equals("ai") && (this.since > 60 && Talk.of(p) == null || this.since > 2600)) {
+            if (!k.name.equals("beside") && !k.name.equals("sway") && !k.name.equals("hold") && !k.name.equals("ai") && (this.since > 60 && Talk.of(p) == null || this.since > 2600)) {
                 if (this.since > 2600) {
                     LOG.error("SBCHECK {} never ends", k.name);
                     Talk.leave(p);
