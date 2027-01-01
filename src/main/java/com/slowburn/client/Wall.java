@@ -69,8 +69,8 @@ public final class Wall {
         return near * k * k * (3 - 2 * k);
     }
 
-    private static float pressed;
-    private static int landed, breathed;
+    private static float pressed, held;
+    private static int landed, breathed, parted;
     private static boolean side;
 
     /** What it does to you, at the moment when it lands and at the moment when it lets go. */
@@ -79,20 +79,28 @@ public final class Wall {
         boolean slow = s.name.equals("kiss.slow");
         landed++;
         breathed++;
+        parted++;
         if (k > 0.15f && pressed <= 0.15f && landed > 14) {
             landed = 0;
-            sound(Reg.PRESS.get(), slow ? 1 : 1.06f, slow ? 0.85f : 0.55f);
+            sound(Reg.PRESS.get(), slow ? 1 : 1.06f, slow ? 0.5f : 0.35f);
         }
         if (k > 0.6f && pressed <= 0.6f) {
-            beat(0.9f, slow ? 0.75f : 0.55f);
+            beat(0.9f, slow ? 0.5f : 0.45f);
         } else if (k > 0.6f && s.age % 24 == 0) {
-            beat(0.3f + 0.3f * k, 0.2f + 0.45f * k);
+            beat(0.3f + 0.3f * k, 0.12f + 0.3f * k);
         }
+        float near = Mth.clamp(s.clip.at(0, Pose.PUCKER, Math.min(s.age, s.clip.ticks)), 0, 1);
+        if ((k < 0.4f && pressed >= 0.4f || near < 0.6f && held >= 0.6f) && parted > 16) {
+            // lips that have to let go of each other
+            parted = 0;
+            sound(Reg.KISS.get(), 0.94f + 0.12f * (float) Math.random(), slow ? 0.85f : 0.75f);
+        }
+        held = near;
         if (!slow && k < 0.4f && pressed >= 0.4f && breathed > 34) {
             breathed = 0;
             // they've only gone as far as a breath
             side = !side;
-            sound(side ? Reg.NEAR_LEFT.get() : Reg.NEAR_RIGHT.get(), 1, 0.55f);
+            sound(side ? Reg.NEAR_LEFT.get() : Reg.NEAR_RIGHT.get(), 1, 0.65f);
         }
         pressed = k;
     }
@@ -114,18 +122,91 @@ public final class Wall {
     private static boolean quiet;
     private static int next;
 
+    /** One that goes on for a while, and has to stop when they do. */
+    private static SoundInstance going;
+    private static String during = "";
+
     private static void sound(SoundEvent e, float pitch, float loud) {
         Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(e, pitch, loud));
+    }
+
+    private static void sound(SoundEvent e, float loud, Stage.Scene s) {
+        hush();
+        going = SimpleSoundInstance.forUI(e, 1, loud);
+        during = s.name;
+        Minecraft.getInstance().getSoundManager().play(going);
+    }
+
+    private static void hush() {
+        if (going != null) {
+            Minecraft.getInstance().getSoundManager().stop(going);
+            going = null;
+        }
+    }
+
+    /** Whether it's a time for listening to somebody breathe. */
+    static boolean quiet() {
+        return quiet;
+    }
+
+    /**
+     * What a pair of earphones can do: every one of these comes from a place, a few inches from your head. Their fingers by your left ear,
+     * their breath across your face, their hands in your hair.
+     */
+    private static void around(Stage.Scene s, int t) {
+        switch (s.name) {
+            case "kiss.slow" -> {
+                switch (t) {
+                    case 3 -> sound(Reg.CLOSER.get(), 1, 0.8f);
+                    case 26 -> sound(Reg.TOUCH.get(), 1, 0.9f);
+                    case 300 -> sound(Reg.CROSS.get(), 1, 0.85f);
+                    case 336 -> sound(Reg.HAIR.get(), 1, 0.8f);
+                    // while your eyes are shut
+                    case 410 -> sound(Reg.FINGERS.get(), 0.95f, s);
+                    default -> {
+                    }
+                }
+            }
+            case "kiss.deep" -> {
+                switch (t) {
+                    case 3 -> sound(Reg.CLOSER.get(), 1, 0.7f);
+                    case 180 -> sound(Reg.HAIR.get(), 1, 0.7f);
+                    case 246 -> sound(Reg.FINGERS.get(), 0.7f, s);
+                    default -> {
+                    }
+                }
+            }
+            case "kiss.first", "kiss.rain", "kiss.goodnight" -> {
+                if (t == 3) {
+                    sound(Reg.CLOSER.get(), 1, 0.7f);
+                } else if (t == (s.name.equals("kiss.goodnight") ? 84 : 38)) {
+                    sound(Reg.TOUCH.get(), 1, 0.8f);
+                }
+            }
+            case "hug.held", "hug", "hug.long" -> {
+                if (t == 2) {
+                    sound(Reg.ROUND.get(), 1, 0.85f);
+                } else if (!s.name.equals("hug") && t > 100 && t % 360 == 200) {
+                    sound(Reg.RUB.get(), 0.8f, s);
+                }
+            }
+            default -> {
+            }
+        }
     }
 
     static void tick(Minecraft mc, Stage.Scene s) {
         quiet = s != null && (s.name.equals("hug.held") || s.name.startsWith("kiss") || s.name.equals("glass"));
         title(mc, s);
+        if (s == null || !s.name.equals(during)) {
+            hush();
+        }
         if (s == null) {
-            pressed = 0;
+            pressed = held = 0;
             return;
         }
         int t = s.age;
+        around(s, t);
         if (Stage.kiss(s) && !s.name.equals("kiss.forehead")) {
             if (s.name.equals("kiss.slow") && t > 4) {
                 int u = ((t - FIRST) % EACH + EACH) % EACH;
@@ -147,7 +228,7 @@ public final class Wall {
             // your heart finds out that there's no hurry
             if (t == 1 || t >= next || next - t > 60) {
                 next = t + 17 + Math.min(11, t / 45);
-                beat(0.35f, 0.7f - Math.min(0.2f, t * 0.0004f));
+                beat(0.35f, 0.5f - Math.min(0.15f, t * 0.0003f));
             }
         } else if (s.name.equals("glass") && t % 26 == 0) {
             beat(0.4f, 0.4f);
@@ -194,6 +275,7 @@ public final class Wall {
 
     static void forget() {
         quiet = false;
+        hush();
         if (!title.isEmpty()) {
             title = "";
             Minecraft.getInstance().updateTitle();

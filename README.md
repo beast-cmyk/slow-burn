@@ -38,9 +38,10 @@ Kisses, hugs, dances and dates are in first person: you see their face come clos
 
 ## A kiss that answers
 
+* **Put your earphones in.** Every sound in a kiss comes from a place, a few inches from your head: fingertips that settle in front of your left ear, breath that goes over from one cheek to the other when they turn their head, hair against the side of your face, two hands that go slowly round the back of your head while your eyes are shut, and a small soft sound at your mouth each time that your lips let go of each other. Ears that are fooled well enough can take the skin along with them, and some people get real shivers. (Leave the left one on the left. In the game's sound options, keep Directional Audio off: it's been done already.)
 * **It breathes with you.** In a slow kiss they breathe quietly beside your cheek, and the view rises and falls with it. Many people fall in with that after a breath or two, without trying. Each kiss lands on the breath out, so it's your own warm breath that goes over your own lips just then. There's nothing that you have to do.
 * **It moves with your hand.** If you like, slide a finger gently up the touchpad (or push the mouse forward), and you lean in: their lips give a little, and then they press back. Draw away and yours cling for a moment, and then they come after you. Put your head to one side and so do they. It shows on their face.
-* **You can feel the heartbeat.** It's tuned to the kind of low knock that a laptop's case can pass on to your hands. Use the laptop's own speakers, turned up to what's comfortable, with your hands resting on either side of the touchpad. (With headphones you hear their breath beside one cheek and then the other instead.)
+* **You can feel the heartbeat.** It's tuned to the kind of low knock that a laptop's case can pass on to your hands. Use the laptop's own speakers, turned up to what's comfortable, with your hands resting on either side of the touchpad. Earphones or hands: try both, and keep the one that gets you.
 * **It works with your eyes shut.** In a slow kiss they'll ask you to close them. The screen glows warm whenever their lips are on yours.
 * Ask for one: pick "Kiss me. Slowly.", or type *kiss me slowly*.
 
@@ -113,3 +114,5 @@ Everything in it (skins, hair, clothes, movements, writing and music) was made f
 ## Thanks
 
 The bodies, faces, expressions, hands and eyes are made from the models of [MakeHuman](http://www.makehumancommunity.org), which the MakeHuman team gives to everybody (CC0). The hair, the clothes and everything else were made for this mod.
+
+Where a sound comes from was worked out with the head measurements that Bill Gardner and Keith Martin made at the MIT Media Lab in 1994 (the KEMAR set), which anybody may use. The sounds themselves were made for this mod.
