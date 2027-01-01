@@ -203,6 +203,10 @@ public class Person extends PathfinderMob {
     public void follow(Player p) {
         this.follows = p == null ? null : p.getUUID();
         this.place = "";
+        // whatever they were at can wait
+        act("", 0);
+        this.there = false;
+        this.stands = 0;
     }
 
     public boolean following(Player p) {

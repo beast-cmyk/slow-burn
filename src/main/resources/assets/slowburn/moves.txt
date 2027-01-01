@@ -120,6 +120,8 @@ b 94 ht=0 gx=0
 ab 100 hb=-3
 clip dine 160 loop
 ab 0 z=-13.4 y=-1.7 rlf=84 llf=80 rk=80 lk=74 rlo=4 llo=4 tb=9 raf=55 laf=52 re=54 le=58 rao=-4 lao=-6 rat=-12 lat=-12 smile=0.45 blush=0.5 hb=-2 table=1
+a 0 x=-5
+b 0 x=5
 a 24 hb=6 gy=-1 tb=12
 a 44 hb=-3 gy=0 smile=0.7 hs=4
 a 70 raf=62 re=118 rao=-20 rat=-16 hs=9 tb=13
@@ -129,12 +131,14 @@ b 60 hb=2 tb=12
 b 110 hs=-5 smile=0.6
 ab 160 hb=-2 tb=9 hs=0 smile=0.45 gy=0
 clip dine.hands 140 loop
-ab 0 z=-12.2 y=-1.7 rlf=84 llf=80 rk=80 lk=74 rlo=4 llo=4 tb=22 hb=-14 raf=44 laf=40 re=62 le=66 rao=-4 lao=-6 smile=0.5 blush=0.7 rh.low=1 lh.low=1 table=1
-a 30 gy=-1 lid=0.3 hb=-8
-a 54 gy=0 lid=0.1 hb=-15 smile=0.7
+ab 0 z=-10.7 y=-1.7 rlf=84 llf=80 rk=80 lk=74 rlo=4 llo=4 tb=24 hb=-17 raf=50 laf=50 re=60 le=60 rao=-8 lao=-8 smile=0.5 blush=0.7 table=1
+a 0 x=-5 lh.low=1
+b 0 x=5 rh.low=1
+a 30 gy=-1 lid=0.3 hb=-11
+a 54 gy=0 lid=0.1 hb=-18 smile=0.7
 b 80 hs=-4
 a 96 hs=6
-ab 140 hs=0 hb=-14 smile=0.5
+ab 140 hs=0 hb=-17 smile=0.5
 clip lean 120 loop
 a 0 z=-4.35 yaw=-90 y=-7.2 rlf=84 llf=80 rk=52 lk=40 rlo=5 llo=4 y=-8 tb=6 ts=15 hs=13 hb=5 lid=1 smile=0.6 blush=0.5 raf=30 re=40 laf=16 le=50
 b 0 z=-4.35 yaw=90 y=-7.2 rlf=84 llf=80 rk=52 lk=40 rlo=5 llo=4 tb=6 ts=0 hs=4 hb=6 ht=-8 lid=0.4 smile=0.6 blush=0.3 laf=34 le=34 lao=-6 raf=16 re=30

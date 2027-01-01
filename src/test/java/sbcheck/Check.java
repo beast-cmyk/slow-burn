@@ -34,7 +34,7 @@ public class Check {
     private record Step(String name, String who, String scene, int love, int time, boolean rain, Wear wear, int pick) {
     }
 
-    private static final Step[] STEPS = { new Step("deeds", "mira", "flirt.1", 700, 3000, false, null, 0), new Step("dinner", "theo", "date.dinner", 700, 12600, false, null, 3), new Step("yours", "isla", "yours", 700, 3000, false, null, 2), new Step("beside", "mira", "", 700, 3000, false, null, 0) };
+    private static final Step[] STEPS = { new Step("deeds", "mira", "flirt.stare", 700, 3000, false, null, 0), new Step("dinner", "mira", "date.dinner", 700, 12600, false, null, 3), new Step("beside", "theo", "", 700, 3000, false, null, 0) };
 
     /** From this moment to that one: how far a hand slides, and what it holds down. */
     private static final String HANDS = "20 30 0 0 W | 34 50 0 0 L | 60 70 2.4 -0.9 - | 74 90 0 0 L | 96 106 -4.6 1.0 - | 110 126 0 0 L | 132 142 2.4 0 - | 146 162 0 0 L | 176 196 0 0 L | 200 236 3.5 0 L | 240 262 -4.5 -1.0 L | 270 296 -2.0 1.6 L | 300 318 0 0 S | 318 336 0 0 W | 340 362 4 -0.5 O | 370 400 0 0 L";
@@ -96,14 +96,14 @@ public class Check {
                 s.execute(() -> {
                     Talk.leave(p);
                     net.minecraft.world.phys.Vec3 v = Town.of(s.overworld()).at("square", null);
-                    p.teleportTo(s.overworld(), v.x, v.y, v.z + 9, 180, 8);
-                    f.moveTo(v.x + 1.5, v.y, v.z + 10, 0, 0);
+                    p.teleportTo(s.overworld(), v.x - 4, v.y, v.z + 1, 180, 8);
+                    f.moveTo(v.x - 2.5, v.y, v.z + 2, 180, 0);
                     f.follow(p);
                 });
             }
             mc.options.keyUp.setDown(this.since > 40 && this.since < 250);
-            if (this.since > 120 && this.since < 145) {
-                mc.player.setYRot(mc.player.getYRot() - 2);
+            if (this.since > 45 && this.since < 240) {
+                mc.player.setYRot(mc.player.getYRot() + 2.6f);
             }
             if (this.since % 20 == 0) {
                 double step = Math.hypot(f.getX() - this.lastX, f.getZ() - this.lastZ);
