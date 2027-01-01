@@ -37,7 +37,7 @@ public final class Cues {
             case "wrong" -> Hud.danced(false);
             case "swell" -> {
                 Hud.warm = 1;
-                mc.getSoundManager().play(SimpleSoundInstance.forUI(Reg.SWELL.get(), 1, 0.8f));
+                mc.getSoundManager().play(SimpleSoundInstance.forUI(Reg.SWELL.get(), 1, 0.1f));
             }
             case "chime" -> mc.getSoundManager().play(SimpleSoundInstance.forUI(Reg.CHIME.get(), 1, 0.8f));
             case "tune" -> Tunes.play(t.getString("name"));

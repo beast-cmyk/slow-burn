@@ -63,14 +63,6 @@
    }
   ]
  },
- "press": {
-  "sounds": [
-   {
-    "name": "slowburn:press",
-    "stream": false
-   }
-  ]
- },
  "breath_in": {
   "sounds": [
    {

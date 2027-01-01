@@ -31,8 +31,8 @@ final class Tunes {
                     stop();
                 }
             } else {
-                // there are quieter things to listen to
-                this.volume += Mth.clamp((Wall.quiet() ? 0.1f : 0.75f) - this.volume, -0.02f, 0.015f);
+                // it goes nearly out of hearing while there are quieter things to listen to, and it's in no hurry to come back
+                this.volume += Mth.clamp((Wall.quiet() ? 0.025f : 0.6f) - this.volume, -0.05f, 0.008f);
             }
         }
 

@@ -71,24 +71,19 @@ public final class Wall {
     }
 
     private static float pressed, held;
-    private static int landed, breathed, parted;
+    private static int breathed, parted;
     private static boolean side;
 
     /** What it does to you, at the moment when it lands and at the moment when it lets go. */
     private static void kissed(Stage.Scene s) {
         float k = press(s, s.age);
         boolean slow = s.name.equals("kiss.slow");
-        landed++;
         breathed++;
         parted++;
-        if (k > 0.15f && pressed <= 0.15f && landed > 14) {
-            landed = 0;
-            sound(Reg.PRESS.get(), slow ? 1 : 1.06f, slow ? 0.3f : 0.2f);
-        }
         if (k > 0.6f && pressed <= 0.6f) {
-            beat(0.9f, slow ? 0.5f : 0.45f);
+            beat(0.9f, 0.3f);
         } else if (k > 0.6f && s.age % 24 == 0) {
-            beat(0.3f + 0.3f * k, 0.12f + 0.3f * k);
+            beat(0.3f + 0.3f * k, 0.08f + 0.18f * k);
         }
         float near = Mth.clamp(s.clip.at(0, Pose.PUCKER, Math.min(s.age, s.clip.ticks)), 0, 1);
         if ((k < 0.4f && pressed >= 0.4f || near < 0.6f && held >= 0.6f) && parted > 16) {
@@ -206,6 +201,10 @@ public final class Wall {
     static void tick(Minecraft mc, Stage.Scene s) {
         quiet = s != null && (s.name.equals("hug.held") || s.name.startsWith("kiss") || s.name.equals("glass"));
         title(mc, s);
+        if (quiet && s.age < 3) {
+            // the game's own music can wait
+            mc.getMusicManager().stopPlaying();
+        }
         if (s == null || !s.name.equals(during)) {
             hush();
         }
@@ -237,10 +236,10 @@ public final class Wall {
             // your heart finds out that there's no hurry
             if (t == 1 || t >= next || next - t > 60) {
                 next = t + 17 + Math.min(11, t / 45);
-                beat(0.35f, 0.5f - Math.min(0.15f, t * 0.0003f));
+                beat(0.35f, 0.32f - Math.min(0.1f, t * 0.0002f));
             }
         } else if (s.name.equals("glass") && t % 26 == 0) {
-            beat(0.4f, 0.4f);
+            beat(0.4f, 0.28f);
         }
     }
 
@@ -276,7 +275,7 @@ public final class Wall {
             return;
         }
         switch (s.getSource()) {
-            case WEATHER, BLOCKS, NEUTRAL, AMBIENT -> e.setSound(null);
+            case WEATHER, BLOCKS, NEUTRAL, AMBIENT, MUSIC -> e.setSound(null);
             default -> {
             }
         }
