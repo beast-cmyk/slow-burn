@@ -220,15 +220,18 @@ public final class Wall {
         around(s, t);
         if (s.lead != null) {
             // they breathe, whatever you do
-            int u = t % 92;
-            if (u == 20) {
+            int pace = s.lead.airless() ? 24 : s.lead.gone > 0 ? 44 : 92, u = t % pace * 92 / pace, step = 92 / pace + 1;
+            if (u >= 20 && u < 20 + step) {
                 sound(who(Reg.NEAR_IN, Reg.HIS_NEAR_IN), 1, 0.6f);
-            } else if (u == 50) {
+            } else if (u >= 50 && u < 50 + step) {
                 side = !side;
                 sound(side ? who(Reg.NEAR_LEFT, Reg.HIS_LEFT) : who(Reg.NEAR_RIGHT, Reg.HIS_RIGHT), 1, 0.7f);
             }
-            if (s.lead.warm() > 0.4f && t % 22 == 0) {
-                beat(0.3f + 0.3f * s.lead.warm(), 0.2f);
+            // your heart knows it first
+            int quick = s.lead.gone > 0 ? 8 : Math.round(22 - 11 * s.lead.tension);
+            if ((s.lead.warm() > 0.4f || s.lead.gone > 30) && t >= next || next - t > 60) {
+                next = t + quick;
+                beat(0.3f + 0.3f * s.lead.warm() + 0.25f * s.lead.tension, 0.2f + 0.14f * s.lead.tension);
             }
         } else if (s.name.equals("almost")) {
             // there's nothing to hear but the two of you, trying not to breathe too fast

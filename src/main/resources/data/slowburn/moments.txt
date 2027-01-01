@@ -627,6 +627,39 @@ It takes {them} a second, and then {they} {is} laughing.
 {They} smile{s} at you, slowly.
 The corner of {their} mouth goes up.
 
+# the same kiss, when nobody's being careful any more
+== yours.return
+@0
+{They} stop{s}. {They} {is} an inch away, breathing hard, looking at your mouth as if {they}'d only now seen it. Something in {their} face gives way.
+Everything goes quiet. {They} look{s} at you. You look at {them}. You both know, at the same moment, that you aren't going to be sensible about this.
+{They} draw{s} back just far enough to see you, and that's the mistake. {Their} hands close on your collar.
+There's a second where either of you could still laugh it off. Neither of you does.
+
+== yours.air
+@0
+You have to stop, because you've both forgotten to breathe. {Their} forehead's on yours. {Their} hands haven't let go of you.
+No air left, in either of you. You can feel {their} heart going, straight through your shirt, and you can't tell it from your own.
+{They} {is} laughing without any breath to laugh with, {their} forehead against yours, eyes shut. {Their} hands are shaking a little. So are yours.
+You come up for air, both at once. {Their} lips are red, and {their} hair's all over the place, and you did that.
+
+== yours.again
+@0
+One breath. That's all {they} give{s} you. Then {they} pull{s} you back in by the front of your shirt.
+You were going to say something. {They} kiss{es} you in the middle of it, slower this time, and much deeper, and it's gone for good.
+"Once more," one of you says, and neither of you will ever know which. It isn't once.
+It's slower now, and that's worse. Every time you think that it's over, {they} tip{s} {their} head the other way and start{s} again.
+
+== yours.after
+@0
+It ends by itself, a little at a time: one more, and a shorter one, and {their} mouth resting on yours without doing anything at all.
+{They} let{s} go of your collar, looks at what {they} did to it, and tries to smooth it flat. It won't go.
+You stay just like that. The world comes back in pieces: the ground, the air, a light somewhere. {Their} thumb's still moving on the back of your neck.
+
+== yours.letgo
+@0
+You draw back, and {they} let{s} go at once. {Their} hands are open. {They} {is} out of breath, and {they} {is} smiling.
+{They} feel{s} you lean away, and everything about {them} goes gentle. {They} only keep{s} hold of one of your fingers.
+
 == yours.almost
 @0
 You stop an inch away. {They} lean{s} after you, before {they} {has} thought about it.

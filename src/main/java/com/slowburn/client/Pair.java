@@ -95,8 +95,8 @@ public final class Pair {
         }
         Grasp[] g = new Grasp[4];
         for (int h = 0; h < 2; h++) {
-            g[h] = hand(c, 0, t, h, a, b, pa, sa, sb, much, this.lead != null && this.leads ? this.lead : null, this.drift);
-            g[h + 2] = hand(c, 1, t, h, b, a, pb, sb, sa, much, this.lead != null && !this.leads ? this.lead : null, -this.drift);
+            g[h] = hand(c, 0, t, h, a, b, pa, sa, sb, much, this.lead != null && this.leads ? this.lead : null, this.lead != null && !this.leads ? this.lead : null, this.drift);
+            g[h + 2] = hand(c, 1, t, h, b, a, pb, sb, sa, much, this.lead != null && !this.leads ? this.lead : null, this.lead != null && this.leads ? this.lead : null, -this.drift);
         }
         for (int h = 0; h < 2; h++) {
             a.turned[h] = b.turned[h] = Float.NaN;
@@ -124,8 +124,8 @@ public final class Pair {
                     }
                 }
             }
-            a.steady(pa, now, 1);
-            b.steady(pb, now, 1);
+            a.follow(pa, now, new boolean[] { g[0] != null && g[0].weave, g[1] != null && g[1].weave });
+            b.follow(pb, now, new boolean[] { g[2] != null && g[2].weave, g[3] != null && g[3].weave });
         }
     }
 
@@ -181,6 +181,7 @@ public final class Pair {
     /** How thick what they're wearing is. */
     private static final float WOOL = 0.16f, SOFT = 0.05f;
     private static final int TURNS = 9;
+    private static final float WRUNG = 1.6E-5f;
     private static final float HOLD = 1.6E-5f;
 
     /** Put a hand down, with the elbow out of everybody's way, and the palm on top of whatever's under it. */
@@ -201,6 +202,9 @@ public final class Pair {
             put(g, new Vector3f(g.pole).rotateAxis(a * Mth.DEG_TO_RAD, way.x, way.y, way.z));
             me.arm(h);
             cost[i] = bump(g, me, you) + a * a * 1.2E-6f + (Float.isNaN(d.turn[h]) ? 0 : (a - d.turn[h]) * (a - d.turn[h]) * HOLD);
+            // and no further round than a shoulder goes
+            float wrung = Math.max(0, Math.abs(d.wrung(h)) - 62);
+            cost[i] += wrung * wrung * WRUNG;
             least = Math.min(least, cost[i]);
         }
         float all = 0, turn = 0;
@@ -351,9 +355,10 @@ public final class Pair {
         Hand k = Hand.of(g.me.who);
         float[][] is = g.me.fingers(g.h, g.q.v), to = new float[Hand.FINGERS][];
         for (int f = 0; f < Hand.FINGERS; f++) {
-            float most = f == Hand.THUMB ? 0.6f : g.close, u = -1, was = room(k, g, me, on, f, -1);
+            // nobody holds their fingers quite flat, or their thumb right out
+            float most = f == Hand.THUMB ? 0.6f : g.close, u = f == Hand.THUMB ? -0.45f : -0.8f, was = room(k, g, me, on, f, u);
             if (was > 0) {
-                for (float v = -0.86f; ; v += 0.14f) {
+                for (float v = u + 0.14f; ; v += 0.14f) {
                     v = Math.min(v, most);
                     float now = room(k, g, me, on, f, v);
                     if (now <= 0) {
@@ -368,7 +373,7 @@ public final class Pair {
                     }
                 }
             }
-            to[f] = finger(f, u);
+            to[f] = finger(k, f, u);
         }
         g.me.fingers[g.h] = Hand.mix(is, to, g.k);
     }
@@ -489,13 +494,18 @@ public final class Pair {
         return f == Hand.THUMB ? new float[] { 0.5f * u, 0.8f * u, 0.7f * u, 0 } : new float[] { 0.10f + 0.25f * u, 1.25f * u, 0.85f * u, 0 };
     }
 
-    private static float[] finger(int f, float u) {
-        return f != Hand.THUMB ? Hand.curl(u) : u < 0 ? new float[] { 1.1f * u, 0.15f * u, 0.1f * u, 0 } : new float[] { 0.55f * u, 0.35f * u, 0.25f * u, 0 };
+    private static float[] finger(Hand k, int f, float u) {
+        if (f == Hand.THUMB) {
+            return u < 0 ? new float[] { 1.1f * u, 0.15f * u, 0.1f * u, 0 } : new float[] { 0.55f * u, 0.35f * u, 0.25f * u, 0 };
+        }
+        float[] c = Hand.curl(u);
+        c[3] = k.calm[f];
+        return c;
     }
 
     /** How far a finger that's bent this much is from whatever it's closing on. */
     private static float room(Hand k, Grasp g, Solid me, Solid on, int f, float u) {
-        Vector3f[] j = k.joints(f, finger(f, u));
+        Vector3f[] j = k.joints(f, finger(k, f, u));
         float gap = 9;
         for (int i = 1; i < 4; i++) {
             j[i] = me.share(Hand.put(g.me, g.h, j[i]));
@@ -764,6 +774,15 @@ public final class Pair {
         Lead.face(o, l, false, t);
         // their lips, when they only look at you, are in the middle between you
         o.v[Pose.HT] = o.v[Pose.HS] = o.v[Pose.HB] = 0;
+        // when they've stopped being careful, they come at you with all of themselves, and you go back a little under it
+        float storm = Math.max(l[Lead.GRAB], l[Lead.GONE]);
+        o.v[Pose.TB] += 4.5f * storm;
+        q.v[Pose.TB] -= 3.5f * storm;
+        for (Pose p : new Pose[] { o, q }) {
+            p.v[Pose.BROW] += 0.7f * storm;
+            p.v[Pose.FROWN] -= 0.8f * storm;
+            p.v[Pose.BLUSH] = Math.min(1.25f, p.v[Pose.BLUSH] + 0.45f * storm);
+        }
         you.solve(o);
         o.v[Pose.Z] += (PRESS - mouth(you, o, theirs).z) / theirs;
         Lead.head(o, l, t);
@@ -817,6 +836,16 @@ public final class Pair {
         crouch(o, sink / theirs);
         a.solve(pa);
         b.solve(pb);
+        if (l[Lead.BROWS] > 0.01f) {
+            float k = l[Lead.BROWS];
+            for (Pose p : new Pose[] { o, q }) {
+                p.v[Pose.HB] = Mth.lerp(k, p.v[Pose.HB], 11);
+                p.v[Pose.HT] *= 1 - k;
+            }
+            a.solve(pa);
+            b.solve(pb);
+            brows(k);
+        }
         q.v[Pose.RGRIP] = l[Lead.THERE] * (10 + 48 * l[Lead.GRIP]);
         q.v[Pose.LGRIP] = l[Lead.THERE + Lead.HAND] * (10 + 48 * l[Lead.GRIP + Lead.HAND]);
     }
@@ -838,35 +867,55 @@ public final class Pair {
     }
 
     /** How far fingers are closed, for everything that a hand can hold on to. In the order that they're written in. */
-    private static final float[] GRIPS = { 16, 34, 16, 38, 34, 8, 74, 10, 78, 20, 14, 30, -6, 16, 12, 40, 30, 60 };
+    private static final float[] GRIPS = { 16, 34, 16, 38, 34, 8, 74, 10, 78, 20, 14, 30, -6, 16, 12, 40, 30, 60, 18 };
 
     /** And how wide a way round a hand takes to get there. */
-    private static final float[] AROUND = { 1.2f, 2.4f, 3.0f, 1.6f, 2.0f, 0.4f, 0, 0, 0.5f, 0, 0, 0, 0, 3.2f, 0, 0, 1.2f, 0 };
+    private static final float[] AROUND = { 1.2f, 2.4f, 3.0f, 1.6f, 2.0f, 0.4f, 0, 0, 0.5f, 0, 0, 0, 0, 3.2f, 0, 0, 1.2f, 0, 2.2f };
 
     /** From where a hand would like to be on somebody's back or shoulder, to where it goes if that's too far: the place, what the palm looks at, and where the fingers point. */
     private static Vector3f[] round(String hold, float f, float side, int h) {
         if (hold.equals("shoulder")) {
             return new Vector3f[] { new Vector3f(side * Mth.lerp(f, 3.5f, 3.7f), Mth.lerp(f, 5.45f, 4.7f), Mth.lerp(f, 0.2f, 1.5f)), new Vector3f(-side * 0.3f, Mth.lerp(f, -1, -0.3f), -0.8f * f), new Vector3f(side * 0.1f, Mth.lerp(f, 0.1f, 1), Mth.lerp(f, -1, -0.15f)) };
         }
+        if (hold.equals("neck")) {
+            // behind their neck; or if they're too tall for that, as far over the shoulder as it goes
+            return new Vector3f[] { new Vector3f(side * Mth.lerp(f, 0.8f, 3.1f), Mth.lerp(f, 5.0f, 5.5f), Mth.lerp(f, -1.9f, 0.4f)), new Vector3f(-side * 0.15f * f, -Mth.lerp(f, 0.35f, 1), 1 - 0.9f * f), new Vector3f(-side * (1 - 0.7f * f), -0.55f * (1 - f), -0.5f - 0.5f * f) };
+        }
+        if (hold.equals("waist")) {
+            // round the small of their back, with the thumb in front of it
+            float a = Mth.lerp(f, 52, 96) * Mth.DEG_TO_RAD, s = Mth.sin(a), c = Mth.cos(a);
+            return new Vector3f[] { new Vector3f(side * 3.25f * s, -1.1f, 0.15f - 2.6f * c), new Vector3f(-side * s, 0, c), new Vector3f(-side * c, 0.16f, -s) };
+        }
         boolean back = hold.equals("back");
         if (!back && h == 1) {
             // over the shoulder, and down behind it
-            return new Vector3f[] { new Vector3f(side * Mth.lerp(f, 0.9f, 2.6f), Mth.lerp(f, 3.3f, 5.0f), Mth.lerp(f, -2.2f, -0.6f)), new Vector3f(0, -f, 1 - 0.6f * f), new Vector3f(-side * 0.5f, Mth.lerp(f, -0.9f, -0.5f), -f) };
+            return new Vector3f[] { new Vector3f(side * Mth.lerp(f, 0.9f, 2.6f), Mth.lerp(f, 4.2f, 5.1f), Mth.lerp(f, -2.1f, -0.6f)), new Vector3f(0, -f, 1 - 0.6f * f), new Vector3f(-side * 0.5f, Mth.lerp(f, -0.9f, -0.5f), -f) };
         }
         float a = Mth.lerp(f, back ? 25 : -9, 90) * Mth.DEG_TO_RAD, s = Mth.sin(a), c = Mth.cos(a), y = Mth.lerp(f, back ? 0.8f : h == 1 ? 3.6f : 0.2f, back ? -0.4f : h == 1 ? 2.6f : -0.6f);
         return new Vector3f[] { new Vector3f(side * 3.35f * s, y, 0.2f - (back ? 3.3f : 2.75f) * c), new Vector3f(-side * s, 0, c), new Vector3f(-side * c, Mth.lerp(f, 0.32f, 0.15f), -s) };
     }
 
-    private static Grasp hand(Clip c, int role, float t, int h, Doll me, Doll you, Pose q_, float sm, float sy, float much, float[] lead, float drift) {
+    /** Whether the arm on that side of the other one is round somebody's waist as well. */
+    private static boolean crossed(Clip c, int role, int h, float t) {
+        int from = h == 0 ? Clip.LEFT : Clip.RIGHT;
+        return c.at(1 - role, from + 1, t) + c.at(1 - role, from + 2, t) > 0.3f;
+    }
+
+    private static Grasp hand(Clip c, int role, float t, int h, Doll me, Doll you, Pose q_, float sm, float sy, float much, float[] lead, float[] led, float drift) {
         int from = h == 0 ? Clip.RIGHT : Clip.LEFT;
-        float all = 0, x = 0, y = 0, z = 0, px = 0, py = 0, pz = 0, flat = 0, close = 0, mineToo = 0, weave = 0, wide = 0;
+        float all = 0, x = 0, y = 0, z = 0, px = 0, py = 0, pz = 0, flat = 0, close = 0, mineToo = 0, weave = 0, wide = 0, high = 0;
         // what a palm looks at there, and where its fingers point
         Vector3f palm = new Vector3f(), along = new Vector3f();
         // my right hand is at -x, and touches the left side of somebody who's facing me, which is their +x
         float mine = h == 0 ? -1 : 1, theirs = -mine;
         for (int i = 0; i < Clip.HOLDS.length; i++) {
             float w = c.at(role, from + i, t);
-            if (w <= 0) {
+            if (led != null && led[Lead.GRAB] + led[Lead.GONE] > 0.001f) {
+                // first your collar, and then one hand in your hair, and the other arm round your neck
+                float grab = Mth.clamp(led[Lead.GRAB], 0, 1), gone = Mth.clamp(led[Lead.GONE], 0, 1) * (1 - grab);
+                w = w * (1 - grab) * (1 - gone) + (Clip.HOLDS[i].equals("collar") ? grab : Clip.HOLDS[i].equals(h == 0 ? "hair" : "neck") ? gone : 0);
+            }
+            if (w <= 0.001f) {
                 continue;
             }
             boolean own = false;
@@ -895,23 +944,30 @@ public final class Pair {
                 case "waist" -> {
                     p = you.real ? you.point(you.belly, theirs * 3.3f, 2.9f, 0.1f) : you.point(you.chest, theirs * 4.6f, -1.4f, 0.4f);
                     // where two arms cross, one goes over the other
-                    pole.set(mine, role == 0 ? 0.25f : -0.95f, -0.3f);
+                    pole.set(mine, crossed(c, role, h, t) ? role == 0 ? 0.25f : -0.95f : -0.7f, -0.35f);
                     in = new Vector3f(-theirs, 0, 0);
                     to = new Vector3f(0, 0.15f, -1);
                 }
                 case "back" -> {
                     p = you.point(you.chest, theirs * 1.4f, 0.8f, -2.9f);
-                    pole.set(mine, role == 0 ? 0.25f : -0.9f, 0);
+                    pole.set(mine, crossed(c, role, h, t) ? role == 0 ? 0.25f : -0.9f : -0.7f, -0.1f);
                     in = new Vector3f(0, 0, 1);
                     to = new Vector3f(-theirs, 0.35f, 0);
                 }
                 case "round" -> {
                     // all the way: one hand high up on their back, and the other low down
                     // their head is over that shoulder, so the left arm goes over, on the other side, and the right one under: and it's the same for them, so there's room for all four
-                    p = you.point(you.chest, theirs * (h == 1 ? 0.9f : -0.5f), h == 1 ? 3.3f : 0.2f, you.real ? -2.05f : -2.6f);
+                    p = you.point(you.chest, theirs * (h == 1 ? 0.9f : -0.5f), h == 1 ? 4.2f : 0.2f, you.real ? -2.05f : -2.6f);
                     pole.set(mine * (h == 1 ? 0.35f : 1), h == 1 ? 1 : -0.9f, 0);
                     in = new Vector3f(0, 0, 1);
                     to = new Vector3f(-theirs, h == 1 ? -1.1f : 0.3f, 0);
+                }
+                case "neck" -> {
+                    // both arms over their shoulders, and loosely round their neck
+                    p = you.real ? you.point(you.chest, theirs * 0.8f, 5.0f, -1.9f) : you.point(you.chest, theirs * 1.5f, 6.0f, -2.6f);
+                    pole.set(mine * 0.9f, -0.35f, 0);
+                    in = new Vector3f(0, -0.35f, 1);
+                    to = new Vector3f(-theirs, -0.55f, -0.5f);
                 }
                 case "shoulder" -> {
                     p = you.real ? you.point(you.chest, theirs * 3.5f, 5.3f, 0.2f) : you.point(you.chest, theirs * 5.0f, 6.4f, 0.3f);
@@ -1001,7 +1057,7 @@ public final class Pair {
             if (!own) {
                 p.set(-p.x * sy / sm, p.y * sy / sm, -p.z * sy / sm);
             }
-            if (in != null && you.real && me.real && (on == you.chest) && switch (Clip.HOLDS[i]) { case "back", "round", "shoulder" -> true; default -> false; }) {
+            if (in != null && you.real && me.real && (on == you.chest) && switch (Clip.HOLDS[i]) { case "back", "round", "shoulder", "neck", "waist" -> true; default -> false; }) {
                 // as far round them as an arm can go, and no further
                 float lo = 0, hi = 1, f = 0;
                 for (int n = 0; n < 8; n++) {
@@ -1038,6 +1094,7 @@ public final class Pair {
             }
             close += GRIPS[i] * w;
             wide += AROUND[i] * w;
+            high += w * switch (Clip.HOLDS[i]) { case "neck" -> 2.2f; case "round" -> h == 1 ? 2.2f : -0.8f; case "shoulder" -> 1.4f; case "waist", "back" -> -0.4f; default -> 0; };
             mineToo += own ? w : 0;
             weave += Clip.HOLDS[i].equals("low") || Clip.HOLDS[i].equals("high") || Clip.HOLDS[i].equals("beside") ? w : 0;
             all += w;
@@ -1051,6 +1108,7 @@ public final class Pair {
         if (all > 0 && all < 1) {
             // on its way there, and on its way back, a hand goes round people and not through them
             x += mine * wide * 4 * (1 - all) * all;
+            y += high * 4 * (1 - all) * all;
         }
         float there = lead == null ? 0 : Mth.clamp(lead[Lead.THERE + h * Lead.HAND], 0, 1);
         if (there > 0.001f) {

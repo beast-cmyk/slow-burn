@@ -64,6 +64,8 @@ final class Hand {
     final Vector3f[][] joint = new Vector3f[FINGERS][4];
     private final Vector3f[] bends = new Vector3f[FINGERS], aside = new Vector3f[FINGERS];
     final float[][] thick = new float[FINGERS][3];
+    /** How far each has to go sideways to lie next to the others, as they do when nobody's thinking about them. */
+    final float[] calm = new float[FINGERS];
     /** The middle of the palm between its two sides, and half of how thick it is. */
     float mid = 0.14f, half = 0.32f;
 
@@ -130,6 +132,16 @@ final class Hand {
             thick[f][1] = sum[f][thumb ? 10 : 10][4];
             thick[f][2] = sum[f][thumb ? 5 : 5][4];
         }
+        float[] slant = new float[THUMB];
+        float mean = 0;
+        for (int f = 0; f < THUMB; f++) {
+            Vector3f d = new Vector3f(joint[f][TIP]).sub(joint[f][KNUCKLE]);
+            slant[f] = (float) Math.atan2(d.z, Math.sqrt(d.x * d.x + d.y * d.y));
+            mean += slant[f] / THUMB;
+        }
+        for (int f = 0; f < THUMB; f++) {
+            calm[f] = (mean - slant[f]) * 0.62f;
+        }
     }
 
     private static float sq(float x) {
@@ -144,11 +156,11 @@ final class Hand {
     // ------------------------------------------------------------------ what it does
 
     /** A hand that's closed this far, in degrees, and otherwise does nothing in particular. */
-    static float[][] grip(float r) {
+    float[][] grip(float r) {
         float[][] s = new float[FINGERS][];
         for (int f = 0; f < THUMB; f++) {
             float k = r * Mth.DEG_TO_RAD * (0.94f + 0.05f * f);
-            s[f] = new float[] { 0.74f * k, 0.50f * k, 0.28f * k, 0 };
+            s[f] = new float[] { 0.74f * k, 0.50f * k, 0.28f * k, calm[f] };
         }
         float k = Math.max(0, r) * Mth.DEG_TO_RAD;
         s[THUMB] = new float[] { 0.30f * k, 0.25f * k, 0.20f * k, 0 };

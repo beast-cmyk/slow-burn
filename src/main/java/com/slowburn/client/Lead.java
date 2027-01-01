@@ -27,7 +27,9 @@ final class Lead {
     /** Which way each hand is moving, as it's felt by hair; and how far they've opened their eyes. */
     static final int DRAG = 14, EYES = 18;
     /** How far you've both gone up or down together, how they've tilted their own head, whether they're staying where they are, how much the two of you rock from foot to foot, and where in it you are. */
-    static final int NOD = 19, HERS = 20, STAY = 21, SWAY = 22, BEAT = 23, N = 24;
+    static final int NOD = 19, HERS = 20, STAY = 21, SWAY = 22, BEAT = 23;
+    /** How hard they've got hold of your collar, how little either of you is thinking about it any more, and how far your foreheads rest on each other. */
+    static final int GRAB = 24, GONE = 25, BROWS = 26, N = 27;
     /** Whether only you move, or both of you, mouth on mouth. It's remembered from one kiss to the next. */
     static boolean together;
     /** How quickly the two of you are turning round. */
@@ -41,6 +43,22 @@ final class Lead {
     private final int[] rest = new int[2];
     private final Stroke[] strokes = new Stroke[2];
 
+    /** When somebody last asked for a kiss that nobody's careful in. */
+    private static long eager;
+
+    static void eager() {
+        eager = System.currentTimeMillis();
+    }
+
+    /** How near they are to the moment when they stop holding back, and how long ago that was; how often it's happened in this kiss. */
+    float tension;
+    int gone;
+    private int storms, back;
+    private float side = 1;
+    /** When they only look at you; when they pull you in; when there's no air left; when that doesn't matter; and when it's over. */
+    private static final int PULL = 22, AIR = 268, AGAIN = 338, CALM = 560;
+    static final int RETURN = 15, AIRLESS = 16, ONCE_MORE = 17, AFTER = 18, LET_GO = 19;
+
     /** From nothing, a few inches away; or out of a kiss that was going on already. */
     Lead(boolean near) {
         this.to[GAP] = near ? 0.05f : 2.6f;
@@ -51,6 +69,11 @@ final class Lead {
         for (int h = 0; h < 2; h++) {
             this.to[ROUND + h * HAND] = 0.16f;
             this.to[HIGH + h * HAND] = 0.33f;
+        }
+        if (eager > 0 && System.currentTimeMillis() - eager < 4000) {
+            this.tension = 0.6f;
+            // there isn't much patience left in either of you
+            this.to[GAP] = Math.min(this.to[GAP], 0.8f);
         }
         System.arraycopy(this.to, 0, this.is, 0, N);
         this.is[SWAY] = 0;
@@ -215,11 +238,15 @@ final class Lead {
         t[BEAT] += Mth.TWO_PI / (Pair.BEAT - 8 + 14 * this.is[SWAY]);
         t[LIPS] = click ? 1 : 0;
         lead(click, other);
+        storm(closer, tilt);
         // how quickly each of them gets there
         for (int i = 0; i < N; i++) {
             float q = switch (i) {
                 case X, Y -> 0.34f;
-                case GAP -> 0.20f;
+                case GAP -> this.gone >= PULL ? 0.34f : 0.20f;
+                case GRAB -> 0.20f;
+                case BROWS -> 0.16f;
+                case GONE -> 0.12f;
                 case TILT, HERS -> 0.16f;
                 case NOD -> 0.14f;
                 case SWAY -> 0.06f;
@@ -244,6 +271,116 @@ final class Lead {
             // you've let go of them a while ago
             Keys.ask(AskMsg.NEXT, 0);
         }
+    }
+
+    /**
+     * A kiss that goes on for long enough gets to where neither of you is holding back any more, and quicker with a hand in their hair.
+     * First they stop, and look at you. Then they've got you by the collar. It stays a kiss; it's only that nobody's in charge of it.
+     */
+    private void storm(int closer, int tilt) {
+        float[] t = this.to;
+        float near = on(this.is) * lips(this.is);
+        if (this.gone == 0) {
+            float hands = (this.is[THERE] + this.is[THERE + HAND]) / 2;
+            if (near > 0.5f && warm() > 0.3f) {
+                this.tension += (1 + 0.7f * hands + 0.3f * this.is[SWAY] + 0.7f * Hud.hot()) * (this.storms > 0 ? 0.55f : 1) / 330;
+            } else if (this.is[GAP] < 1.3f && lips(this.is) > 0.4f) {
+                // a breath away is nearly as bad
+                this.tension += this.tension < 0.85f ? 1 / 700f : 0;
+            } else {
+                this.tension = Math.max(0, this.tension - 1 / 260f);
+            }
+            t[GRAB] = 0;
+            t[GONE] *= 0.97f;
+            if (this.tension >= 1 && near > 0.5f) {
+                this.tension = 1;
+                this.gone = 1;
+                this.back = 0;
+                this.side = t[TILT] < 0 ? -1 : 1;
+                Keys.ask(AskMsg.TOUCH, RETURN);
+            }
+            return;
+        }
+        int g = this.gone++;
+        // and still, whoever draws back is let go of at once
+        this.back = closer < 0 ? this.back + 1 : 0;
+        if (this.back > 8) {
+            calm(0.3f);
+            t[GAP] = Math.max(t[GAP], 0.9f);
+            Keys.ask(AskMsg.TOUCH, LET_GO);
+            return;
+        }
+        t[X] *= 0.75f;
+        t[Y] *= 0.75f;
+        t[BROWS] = g >= AIR && g < AGAIN ? 1 : 0;
+        if (g < PULL) {
+            // everything stops
+            t[GAP] = 0.42f;
+            t[LIPS] = t[THEIRS] = 0;
+            t[EYES] = 0.75f;
+            t[GRAB] = g > 12 ? 1 : 0;
+            t[SWAY] *= 0.9f;
+            if (g == 7) {
+                Wall.beat(1, 0.55f);
+            }
+        } else if (g < AIR || g >= AGAIN && g < CALM) {
+            boolean first = g < AIR;
+            int u = first ? (g - PULL) % 27 : (g - AGAIN) % 54, most = first ? 21 : 47;
+            boolean on = u < most;
+            if (u == most + 2 && (first ? (g - PULL) / 27 % 3 == 2 : (g - AGAIN) / 54 % 2 == 1)) {
+                this.side = -this.side;
+            }
+            t[THEIRS] = on ? 1 : 0.25f;
+            t[LIPS] = on ? 1 : Math.min(t[LIPS], 0.4f);
+            t[GAP] = on ? -0.10f : 0.03f;
+            t[HERS] = 0.9f * this.side;
+            if (tilt == 0) {
+                t[TILT] += (0.85f * this.side - t[TILT]) * 0.2f;
+            }
+            t[NOD] = (first ? 0.34f : 0.2f) * Mth.sin(g * (first ? 0.23f : 0.09f));
+            t[GRAB] = g < PULL + 54 ? 1 : 0;
+            t[GONE] = g > PULL + 40 ? 1 : 0;
+            t[EYES] = 0;
+            t[SWAY] += ((first ? 0.25f : 0.85f) - t[SWAY]) * 0.05f;
+            if (g == PULL + 1 || g == AGAIN) {
+                Wall.beat(1, 0.6f);
+            }
+            if (g == AGAIN) {
+                Keys.ask(AskMsg.TOUCH, ONCE_MORE);
+            }
+        } else if (g < AGAIN) {
+            // there's no air left. Foreheads together, and nobody lets go
+            t[GAP] = 0.5f;
+            t[LIPS] = t[THEIRS] = 0;
+            t[EYES] = g < AIR + 34 ? 0.1f : 0.6f;
+            t[NOD] = 0;
+            t[GONE] = 0.85f;
+            t[HERS] = 0.15f * this.side;
+            if (tilt == 0) {
+                t[TILT] += (0.15f * this.side - t[TILT]) * 0.15f;
+            }
+            if (g == AIR + 8) {
+                Keys.ask(AskMsg.TOUCH, AIRLESS);
+            }
+        } else {
+            calm(0.2f);
+            t[GAP] = 0.2f;
+            Keys.ask(AskMsg.TOUCH, AFTER);
+        }
+    }
+
+    private void calm(float left) {
+        this.gone = 0;
+        this.storms++;
+        this.tension = left;
+        this.to[GRAB] = this.to[BROWS] = 0;
+        this.to[NOD] *= 0.3f;
+        this.to[GONE] = 0.75f;
+    }
+
+    /** Whether you're both out of breath. */
+    boolean airless() {
+        return this.gone >= AIR && this.gone < AGAIN;
     }
 
     private static float[] spot(float x, float y) {
@@ -421,7 +558,7 @@ final class Lead {
             v[Pose.PUCKER] = Mth.clamp(near * (0.45f + 0.55f * k), 0, 1);
             v[Pose.OPEN] = near * 0.34f * (1 - k) * (0.6f + 0.4f * slow);
             v[Pose.PRESS] = 0.5f * k * on;
-            v[Pose.LID] = Math.max(0.9f * on, 0.25f);
+            v[Pose.LID] = Math.max(Math.max(0.9f * on, 0.25f), 0.92f * l[BROWS]);
             v[Pose.SMILE] = 0.3f * (1 - near);
             return;
         }

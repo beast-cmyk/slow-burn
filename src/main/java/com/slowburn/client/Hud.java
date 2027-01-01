@@ -66,6 +66,77 @@ public final class Hud {
         shown = 110;
     }
 
+    /** How hot it is between you: what it's going to be, what it is, and how long it's still shown for. */
+    private static float want, hot, hotO, flare;
+    private static int hotFor;
+
+    static void hot(int h) {
+        float to = h / 100f;
+        if (to > want + 0.01f) {
+            flare = 1;
+        }
+        want = to;
+        hotFor = 240;
+    }
+
+    static float hot() {
+        return want;
+    }
+
+    /** The last quarter of it can't be had for words. */
+    private static float level() {
+        Stage.Scene s = Stage.on() ? Stage.mine() : null;
+        float base = 0.75f * want;
+        return s == null || s.lead == null ? base : base + (1 - base) * Mth.clamp(s.lead.tension, 0, 1);
+    }
+
+    private static final int[] HEAT = { 0xFF7C5BA6, 0xFFD3568F, 0xFFFF5470, 0xFFFF8A42, 0xFFFFD98A };
+
+    private static int mix(float t) {
+        float p = Mth.clamp(t, 0, 0.9999f) * (HEAT.length - 1);
+        int i = (int) p, a = HEAT[i], b = HEAT[i + 1];
+        float f = p - i;
+        return 0xFF000000 | (int) Mth.lerp(f, a >> 16 & 255, b >> 16 & 255) << 16 | (int) Mth.lerp(f, a >> 8 & 255, b >> 8 & 255) << 8 | (int) Mth.lerp(f, a & 255, b & 255);
+    }
+
+    private static void meter(GuiGraphics g, Font font, int w, int h, float pt) {
+        Stage.Scene s = Stage.on() ? Stage.mine() : null;
+        boolean kiss = s != null && s.lead != null, gone = kiss && s.lead.gone > 0;
+        if (!com.slowburn.Conf.HEAT.get() || hotFor <= 0 && !kiss) {
+            return;
+        }
+        float k = kiss ? 1 : Math.min(1, hotFor / 20f), v = Mth.lerp(pt, hotO, hot), b = Mth.lerp(pt, beatO, beat);
+        int a = (int) (k * 255), tall = Math.min(110, h / 2 - 20), wide = 7, x = 14, y0 = h / 2 + tall / 2, y1 = y0 - tall, top = y0 - Math.round(tall * v);
+        if (a < 8) {
+            return;
+        }
+        float glow = Math.min(1, 0.18f + 0.5f * v * v + 0.5f * b * v + 0.4f * flare + (gone ? 0.35f : 0));
+        for (int i = 4; i > 0; i--) {
+            g.fill(x - i, top - i, x + wide + i, y0 + i, (int) (a * glow * 0.11f) << 24 | mix(v) & 0xFFFFFF);
+        }
+        g.fill(x - 1, y1 - 1, x + wide + 1, y0 + 1, a * 3 / 4 << 24 | 0x1A0E16);
+        for (int y = y0 - 1; y >= top; y--) {
+            float at = (y0 - y) / (float) tall;
+            // it isn't still: it licks at the edges, the hotter the quicker
+            float flick = 0.86f + 0.14f * Mth.sin((ticks + pt) * (0.16f + 0.3f * v) + y * 0.45f);
+            int c = gone ? 0xFFFFF0E4 : mix(at);
+            g.fill(x, y, x + wide, y + 1, a << 24 | (int) ((c >> 16 & 255) * flick) << 16 | (int) ((c >> 8 & 255) * flick) << 8 | (int) ((c & 255) * flick));
+        }
+        // where words stop, and where there's no way back
+        g.fill(x - 3, y0 - Math.round(tall * 0.75f), x, y0 - Math.round(tall * 0.75f) + 1, a * 2 / 3 << 24 | 0xFFDDE4);
+        g.fill(x - 3, y1 - 1, x + wide + 3, y1, a << 24 | (gone ? 0xFFFFFF : 0xFFB0A0));
+        int size = 15 + Math.round(5 * b + 3 * flare);
+        blit(g, x + wide / 2 - size / 2 + 1, y0 + 11 - size / 2, size, 0, 1, 0.3f + 0.35f * v, 0.45f - 0.15f * v, k);
+        String n = Math.round(v * 100) + "%";
+        g.drawString(font, n, x + wide + 6, Mth.clamp(top - 4, y1, y0 - 8), a << 24 | mix(v) & 0xFFFFFF, true);
+        if (kiss || hotFor > 60 || flare > 0) {
+            String word = "slowburn.heat." + (gone ? s.lead.airless() ? 6 : 5 : v >= 0.88f ? 4 : v >= 0.62f ? 3 : v >= 0.38f ? 2 : v >= 0.15f ? 1 : 0);
+            g.drawString(font, Component.translatable(word), x - 4, y1 - 13, a << 24 | (gone ? 0xFFFFFF : 0xFFDDE4), true);
+        }
+    }
+
+    private static int ticks;
+
     static void near(int h, boolean n) {
         near = true;
         nigh = n;
@@ -116,6 +187,8 @@ public final class Hud {
     static void forget() {
         met();
         talking = turn = false;
+        hotFor = 0;
+        want = 0;
         thinker = null;
         answers = 0;
         dark = -1;
@@ -126,6 +199,13 @@ public final class Hud {
         beatO = beat;
         warmO = warm;
         beat = Math.max(0, beat - 0.09f);
+        ticks++;
+        hotO = hot;
+        hot += (level() - hot) * 0.14f;
+        flare = Math.max(0, flare - 0.05f);
+        if (hotFor > 0 && !(talking && hotFor <= 60)) {
+            hotFor--;
+        }
         warm = Math.max(0, warm - 0.006f);
         good = Math.max(0, good - 0.08f);
         bad = Math.max(0, bad - 0.08f);
@@ -190,6 +270,12 @@ public final class Hud {
         float b = Mth.lerp(pt, beatO, beat), k = Mth.lerp(pt, warmO, warm);
         float rose = near ? 0.25f + heat * 0.2f + Math.min(0.2f, nearFor / 900f) + b * 0.42f : b * 0.4f;
         rose = Math.max(rose, k * 0.75f);
+        Stage.Scene led = Stage.on() ? Stage.mine() : null;
+        if (led != null && led.lead != null) {
+            // it closes in from the edges
+            float t = Mth.clamp(led.lead.tension, 0, 1);
+            rose = Math.max(rose, 0.20f * t * t + (led.lead.gone > 0 ? 0.14f : 0) + b * (0.2f + 0.24f * t));
+        }
         if (rose > 0.01f) {
             RenderSystem.enableBlend();
             g.setColor(1, 0.36f + 0.2f * k, 0.46f + 0.1f * k, Math.min(1, rose));
@@ -220,6 +306,7 @@ public final class Hud {
         if (yours != null && yours.lead != null) {
             yours.lead.draw(g, font, w, h, pt);
         }
+        meter(g, font, w, h, pt);
         int top = h / 14 + 4;
         if (thinker != null && !near && !dancing) {
             String s = thinker + " " + ".".repeat(1 + thinkFor / 7 % 3);

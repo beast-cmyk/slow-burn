@@ -29,6 +29,8 @@ public final class Cues {
             }
             case "turn" -> Keys.turn(t);
             case "near" -> Hud.near(t.getInt("heat"), t.getBoolean("nigh"));
+            case "heat" -> Hud.hot(t.getInt("n"));
+            case "eager" -> Lead.eager();
             case "beat" -> Hud.beat = 1;
             case "met" -> Hud.met();
             case "step" -> Hud.step(t.getInt("dir"), t.getInt("left"), t.getInt("n"), t.getInt("of"));

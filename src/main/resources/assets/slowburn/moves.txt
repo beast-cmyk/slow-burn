@@ -73,8 +73,8 @@ b 0 z=-7.6 raf=4 laf=4 re=10 le=10 rao=3 lao=3 tb=1 hb=2 lid=0.1 smile=0.2 blush
 a 60 hs=6 smile=0.4 z=-7.2 lid=0.2
 a 120 hs=3 smile=0.25 z=-7.4 lid=0.12
 clip dance 80 loop
-a 0 z=-6.8 hb=2 smile=0.5 blush=0.5 rh.high=1 lh.shoulder=1 lid=0.15 sway=1
-b 0 z=-6.8 hb=3 smile=0.4 blush=0.3 lh.high=1 rh.waist=1 sway=1
+a 0 z=-5.3 hb=2 smile=0.5 blush=0.5 rh.high=1 lh.shoulder=1 lid=0.15 sway=1
+b 0 z=-5.3 hb=3 smile=0.4 blush=0.3 lh.high=1 rh.waist=1 sway=1
 a 40 gy=0
 a 50 gy=-1
 a 60 gy=0
@@ -222,14 +222,14 @@ ab 0 z=-9.5 raf=4 laf=4 re=10 le=10 rao=3 lao=3 blush=0.35
 a 0 hb=6 smile=0.5
 b 0 hb=2
 a 16 gy=-1 lid=0.3 z=-8 smile=0.3
-a 30 z=-7.4 tb=3 hs=6 rh.cheek=0 lh.waist=0 blush=0.7 open=0.4
+a 30 z=-7.4 tb=3 hs=6 rh.cheek=0 lh.shoulder=0 blush=0.7 open=0.4
 b 30 z=-8 tb=2 hs=5 blush=0.6 lh.hair=0
 ab 34 pucker=0 meet=0
 a 44 rh.cheek=1 lid=0.45 hs=13 ht=-6
 b 40 lh.waist=0 rh.waist=0
 b 54 lh.waist=1 rh.waist=1 hs=11 ht=6
 ab 52 meet=0.55 pucker=0 lid=0.45 tb=7
-a 58 lh.waist=1
+a 58 lh.shoulder=1
 ab 62 lid=1 hb=4
 ab 68 meet=1 pucker=1 hs=17 tb=9 blush=0.9 open=0
 a 68 ht=-17
@@ -249,7 +249,7 @@ b 226 lh.hair=1 lh.waist=0
 a 232 lid=0.4 gy=-1 smile=0.2
 a 244 meet=0 z=-7.4 gy=0 lid=0.3 smile=0.7 open=0 blush=1 ht=0 hs=4 hb=8 tb=4
 b 244 meet=0 z=-7.8 lid=0 smile=0.6 blush=1 ht=0 hs=0 hb=2 tb=3 lh.hair=0 lh.waist=1
-a 250 rh.cheek=1 lh.waist=1
+a 250 rh.cheek=1 lh.shoulder=1
 b 250 rh.waist=1
 # very slowly: first there is only a breath between them. When it lands, and lands again, is in Wall.press
 clip kiss.slow 724
@@ -312,13 +312,13 @@ b 724 rh.waist=1 lh.back=1
 # this one's led by whoever's playing: see Lead. Here's only how they stand, and where hands are until they go somewhere else
 clip kiss.yours 400 loop
 ab 0 z=-5.4 tb=8 raf=4 laf=4 re=10 le=10 rao=3 lao=3 blush=0.8
-a 0 lh.shoulder=1 rh.waist=1
+a 0 rh.shoulder=1 lh.neck=1 rh.hair=0
+a 165 rh.shoulder=1 rh.hair=0
+a 205 rh.shoulder=0 rh.hair=1
+a 330 rh.hair=1 rh.shoulder=0
+a 372 rh.hair=0 rh.shoulder=1
+a 400 rh.shoulder=1 rh.hair=0
 b 0 rh.waist=1 lh.back=1
-a 150 rh.waist=1 rh.back=0 lh.shoulder=1 lh.back=0
-a 200 rh.back=1 rh.waist=0
-a 210 lh.back=1 lh.shoulder=0
-a 350 rh.back=1 rh.waist=0 lh.back=1 lh.shoulder=0
-a 400 lh.back=0 lh.shoulder=1 rh.back=0 rh.waist=1
 ab 200 tb=8.8
 ab 400 tb=8
 clip kiss.peck 86
@@ -351,8 +351,8 @@ a 36 ht=-18
 b 36 ht=18
 a 78 hs=12 tb=8
 b 78 hs=22 tb=12
-a 104 lh.collar=1 lh.back=0
-a 123 hs=22 tb=11 lh.collar=0 lh.back=1
+a 104 lh.collar=1 lh.neck=0
+a 123 hs=22 tb=11 lh.collar=0 lh.neck=1
 b 123 hs=13 tb=9 rh.waist=1 rh.back=0
 ab 146 pucker=1 meet=1
 a 148 ht=-18
@@ -393,8 +393,8 @@ a 66 ht=-17
 b 66 ht=17 rh.waist=1
 a 128 hs=21
 b 128 hs=13
-a 62 lh.collar=1 lh.waist=0
-a 87 lh.collar=0 lh.waist=1
+a 62 lh.collar=1 lh.neck=0
+a 87 lh.collar=0 lh.neck=1
 a 186 hs=14 rh.collar=1 rh.hair=0
 a 217 rh.collar=0 rh.hair=1
 b 196 hs=20
@@ -420,9 +420,9 @@ ab 60 meet=1 pucker=1 lid=1 open=0 hs=19 tb=12 blush=1
 a 60 ht=-18 rh.hair=0
 b 60 ht=18
 b 75 rh.waist=1 lh.hair=1
-a 75 lh.collar=1 lh.waist=0
+a 75 lh.collar=1 lh.neck=0
 a 85 rh.hair=1
-a 110 lh.collar=0 lh.waist=1
+a 110 lh.collar=0 lh.neck=1
 a 122 hs=14 ht=-18
 b 122 hs=22 ht=18
 ab 134 pucker=0.4 meet=0.7 ht=0 hs=2

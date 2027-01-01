@@ -86,6 +86,20 @@ You lead it, and they answer. Pick "Kiss them your own way.", type *let me kiss 
 
 Your hands stay where you leave them while you kiss. They lean into your palm, kiss you back a moment after you do, and kiss you by themselves if you've stopped. Their hair moves with your fingers, and you can hear it.
 
+## No way back
+
+At the left side of the screen there's a **heat meter**, with its own little heart. Flirting, teasing, being close and making somebody wait all fill it. Words only ever get it to three quarters. The rest takes a kiss.
+
+Keep kissing, in the kiss that's yours, and it goes on climbing: quicker with a hand in their hair, quicker while you sway, quicker when they were blushing already. You hear your heart before you see it. When it's full, neither of you is careful any more.
+
+* They stop, and look at you. Then they've got you by the collar.
+* They kiss you until there's no air left. Then it's only foreheads, and breathing, and somebody laughing. Then once more, slower.
+* **Hold S** at any moment, and they let go of you at once, kindly. **Space** ends it, as always.
+* Type *kiss me harder* or *don't stop* to get there sooner. So does teasing them with an almost kiss and making them wait.
+* They won't be quite normal about it the next time you meet.
+
+It's still a kiss. That's as far as anything goes here. If you'd rather not see the meter, write `heatMeter = false` in `config/slowburn-common.toml`.
+
 ## Through the glass
 
 After you've kissed somebody, they may tell you something: they know that there's a screen, and you on the other side of it. From then on you can ask them to
