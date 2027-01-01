@@ -132,7 +132,7 @@ public class Check {
     }
 
 
-    private static final String[][] WORDS = { { "what are you doing?", "i love your smile", "hold my hand", "kiss me" }, { "i keep thinking about your voice", "come here and give me a hug" } };
+    private static final String[][] WORDS = { { "i had a really bad day", "ur smile is so pretty", "hold my hand", "kiss me" }, { "i keep thinking about your voice", "come here and give me a hug" } };
     private int word, letter, open, kissed, over2;
 
     private static Object hud(String m) {
@@ -209,14 +209,14 @@ public class Check {
                     this.letter = this.open = 0;
                     mc.screen.keyPressed(257, 0, 0);
                 }
-            } else if (this.word >= all.length && this.open == 20) {
+            } else if (this.word >= all.length && this.open == 30 && ai) {
                 shot("list");
                 mc.screen.keyPressed(258, 0, 0);
             } else if (this.word >= all.length && this.open == 60) {
                 shot("list");
+                mc.setScreen(null);
+                s.execute(() -> Talk.leave(p));
                 if (ai) {
-                    mc.setScreen(null);
-                    s.execute(() -> Talk.leave(p));
                     this.over2 = 1;
                 }
             }
@@ -667,6 +667,11 @@ public class Check {
             b.flags.add("free");
             b.flags.add("early");
             b.flags.add("wall");
+            for (com.slowburn.love.Script.Scene q : com.slowburn.love.Script.all()) {
+                if (q.id.startsWith("must")) {
+                    b.said.put(q.id, this.step + 1);
+                }
+            }
             b.kisses = k.love > 600 ? 4 : 0;
             b.state = k.love >= 940 ? Bond.State.ENGAGED : k.love >= 600 ? Bond.State.DATING : k.love >= 300 ? Bond.State.CRUSH : Bond.State.STRANGER;
             Hearts.of(p).dress(p, k.wear);

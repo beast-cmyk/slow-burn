@@ -907,7 +907,7 @@ public final class Talk {
         Choice c = from.get(n - 1);
         t.open.clear();
         t.ideas.clear();
-        t.turn = false;
+        t.turn = t.whither = false;
         t.typed = "";
         Net.to(p, "asked");
         c.then.run();
@@ -1915,8 +1915,12 @@ public final class Talk {
             return;
         }
         l.add(new Choice("Never mind.", this::menu));
+        this.whither = true;
         ask(l);
     }
+
+    /** Whether it's a list of places that's waiting for an answer. */
+    private boolean whither;
 
     /** Whether they'd let you come that near. */
     private boolean nearly() {
@@ -2180,7 +2184,8 @@ public final class Talk {
             this.kept = new Kept(this.scene, this.line, this.after, new ArrayList<>(this.open));
         }
         // a list of places, say, and nothing that's going on
-        List<Choice> list = this.scene == null ? new ArrayList<>(this.open) : List.of();
+        List<Choice> list = this.whither && this.scene == null ? new ArrayList<>(this.open) : List.of();
+        this.whither = false;
         this.open.clear();
         this.turn = false;
         Net.to(this.you, "asked");
@@ -2260,7 +2265,7 @@ public final class Talk {
     /** Without an AI: what they've said is one of the ways to go on, or something that can be answered as it is. */
     private void local(String text) {
         Kept k = this.kept;
-        if (k != null && !k.open().isEmpty()) {
+        if (k != null && !k.open().isEmpty() && !Wits.stops(this, text)) {
             List<String> ways = new ArrayList<>(), leads = new ArrayList<>();
             for (Choice c : k.open()) {
                 ways.add(fill(c.text()));
@@ -2348,7 +2353,7 @@ public final class Talk {
             fallback();
             return;
         }
-        if (free()) {
+        if (free() && this.about.contains("walks up")) {
             // it's only the one answer that went wrong
             speak(this.bond.hurt >= 40 ? "@hurt" : this.bond.together() ? "@hello.love" : "@hello");
             this.next = this::menu;
@@ -2467,7 +2472,7 @@ public final class Talk {
         return can.containsKey(w) && !NOT.matcher(s).find() ? w : "";
     }
 
-    private static final java.util.regex.Pattern NOT = java.util.regex.Pattern.compile("(?i)\\b(don'?t|do not|didn'?t|not|never|stop|no more|won'?t|why|did|when|if)\\b.{0,24}\\b(kiss|hug|hold|hands?|dance|touch)");
+    private static final java.util.regex.Pattern NOT = java.util.regex.Pattern.compile("(?i)\\b(don'?t|do not|didn'?t|not|never|stop|no more|won'?t|why|did|when|if|who|first|ever|was|how|what|last)\\b.{0,24}\\b(kiss|hug|hold|hands?|dance|touch)");
 
     /** What's made of an answer, whoever thought of it: an AI, or the town itself. */
     private void takes(Mind.Reply r, boolean written) {
@@ -2563,7 +2568,7 @@ public final class Talk {
         }
         // whoever has only just come up to you waits for an answer first
         String what = can.containsKey(r.does()) && !this.coming ? r.does() : "";
-        if (what.isEmpty() && !this.coming && !r.care()) {
+        if (what.isEmpty() && !this.coming && !r.care() && !written) {
             // they've written that they do it, or you've asked and they haven't said no: then it happens
             what = !this.wants.isEmpty() ? this.wants : r.love() > 0 && !refuses(r.say()) ? asked(can) : "";
         }

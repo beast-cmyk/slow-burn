@@ -34,7 +34,7 @@
 == kissforehead.no mood:shy
 : That's for people who are dear to you. ... Give it a bit longer.
 == kiss do:kiss love+4 heat+6 mood:flustered
-/ \bkiss(es|ing)?\b(?! (you|me) (goodbye|good ?night)\b.{0,3}\?)|\bsmooch\b|\bmake out\b|\b(want|need|feel|touch|taste) .{0,10}\b(your|my) lips\b|\blips on (mine|yours|my|your)\b|\bpucker\b
+/ ^(?!(and |so |but )?(who|when|why|what|how|did|have|was|where)\b)(?!.*\bfirst kiss\b).*\bkiss(es|ing)?\b|\bsmooch\b|\bmake out\b|\b(want|need|feel|touch|taste) .{0,10}\b(your|my) lips\b|\blips on (mine|yours|my|your)\b|\bpucker\b
 : @close
 : I was wondering which one of us would say it.
 : I thought you'd never ask. I was about to ask, and I'd have done it much worse.
@@ -43,8 +43,13 @@
 : @turned
 : Not yet. But I've noticed that you asked, and I'm going to go on noticing it.
 : [love<60] We've hardly met! Buy me a bun first. ... That isn't a no. It's a bun.
+== kisstalk love+3 heat+5 mood:shy
+/ \bkiss(es|ed|ing)?\b
+: [kisses>=1] I remember ours. I remember it about once every ten minutes. I've dropped two cups.
+: [kisses>=1] The best one? It was with you. I haven't got a second. I'm not looking for a second.
+: [kisses<1] I couldn't tell you. It's been so long that I'd have to be reminded how it goes.
 == hug do:hug love+4 heat+3 mood:warm
-/ \b(hug|hugs|cuddle|cuddles|snuggle|embrace|squeeze me|hold me|hold you|in your arms|in my arms|need a hug|come here)\b
+/ \b(hug|hugs|cuddle|cuddles|snuggle|embrace|squeeze me|hold me|hold you|in your arms|in my arms|need a hug|come here|warm me( up)?|i'm (so |really )?(cold|freezing))\b
 : Come here, then.
 : I've been wanting somebody to say that all day.
 : Mind, I don't let go first. I ought to have warned you.
@@ -138,7 +143,29 @@
 : What for? You haven't done anything. Have you done something?
 : Don't be. You've got nothing to be sorry for. You look nice when you're sorry, though.
 
-== forgive mood:warm love+3
+== losing love+6 heat+4 mood:love noq
+/ \b(lose|losing) you\b|\blive without you\b|\bwithout you\b
+: You'd have to try very hard. I've got a habit of turning up.
+: I'm here. I'm not a thing that you leave on a bench. I'd come and find you.
+: Then hold on tight. I'm not going to mind.
+== kidding love+1 mood:happy
+/ ^(?!.*\bnot\b).*\b(kidding|joking|jk|just a joke)\b
+: I knew that. I very nearly knew that.
+: Good. I was about to be dignified about it, and I'm no good at it.
+== mayask love+2 mood:warm
+/ \b(can|could|may) i (ask|tell) (you )?(something|a question|a secret|a thing)\b|\bi (have|want|need) to (tell|ask) you something\b|\bi have (a question|something to (say|tell|ask))
+: Anything. I might even answer it.
+: Go on. I'm holding on to something.
+== callyou love+3 heat+3 mood:smirk
+/ \bwhat (should|can|do) i call you\b|\b(babe|baby|honey|darling|sweetheart|my love|sweetie|dear|cutie)\b
+: Nobody's ever called me that. I looked behind me. Say it again.
+: You can call me that. Only you. If anybody else does it, I'll throw something.
+: Is that me now? I'm going to need a minute to get used to it. I've got used to it.
+== sleepq love+2 mood:dreamy
+/ \b(did|do) you sleep\b|\bsleep(ing)? well\b
+: Like a stone. I dreamt about something. It had your coat on.
+: Not much. I was thinking. It's all right. They were good ones.
+== forgive mood:warm love+3 noq
 : All right. It stung a bit. It's stopped.
 : It's forgotten. Come here. I didn't like it, over there, being cross.
 : I know. I knew when you said it. Thank you for coming back to say so.
@@ -228,7 +255,7 @@
 : @dare
 : Oh, I can wait. Can you? You don't look as if you can wait.
 == heartbeat heat+6 love+4 mood:flustered
-/ \b(my|your) heart('s| is)? .{0,10}(racing|beating|pounding|fast|loud|stopp\w+|skipp\w+|melt\w*)\b|\bfeel my heart\b|\b(butterflies|goosebumps|out of breath|breathless)\b|\bwhat (are you|you're) doing to me\b|\byou drive me (crazy|mad)\b
+/ \b(my|your) heart('s| is)? .{0,10}(racing|beating|pounding|fast|loud|stopp\w+|skipp\w+|melt\w*)\b|\bfeel my heart\b|\b(butterflies|goosebumps|out of breath|breathless)\b|\bwhat (are you|you're) doing to me\b|\byou make me (so |really )?(nervous|shy|blush|weak|melt|dizzy|crazy)\b|\byou drive me (crazy|mad)\b
 : Mine too. Can you hear it? I'd be surprised if they can't hear it in the harbour.
 : Good. I was afraid that it was only me.
 == flirty heat+6 love+4 mood:smirk
@@ -281,6 +308,16 @@
 : I had something clever ready for if you ever said that. It's gone.
 
 // ---------------------------------------------------------------- about them
+== withyou love+4 heat+4 mood:shy
+/ ^(it's |just |only |probably |maybe |and |with |because of |for |about )*(with |because of |for |about )?you( (too|silly|dummy|idiot|of course|obviously))?[.!]*$
+: With me? I'd pack a bag. I'd pack a very small bag, so as not to hold you up.
+: Me? ... Right. I'll just stand here and be that, then.
+: You say that so quickly. As if you hadn't had to think.
+== reproach love+1 mood:sad noq
+/ ^(but |and )?you (never|don't|didn't|forgot|ignored?|hurt|made me (cry|sad|wait))\b|\byou always (forget|ignore|leave|do that)\b
+: Don't I? Then I've been doing it badly. Tell me again. I've stopped moving. I'm listening with both ears.
+: That's fair. I'm sorry. Give me another go at it.
+: I didn't know that. I ought to have known that. Thank you for saying it to my face.
 == howareyou love+2 mood:warm
 / \bhow (are|r) (you|u|ya)\b|\bhow('s| is) it going\b|\bhow('s| are) (things|life|you doing|everything)\b|\bare you (ok|okay|all ?right|good|well|fine)\b|\byou (ok|okay|all ?right|good)\b\??$|\bhow do you feel\b
 : [hurt>=15] I've been better. You know why.
@@ -325,7 +362,7 @@
 / \b(favou?rite|like to|do you like|you like) (food|dish|meal|cake|snack|eat|eating)\b|\bwhat do you (like to )?eat\b|\bare you hungry\b|\bwhat('s| is) for (dinner|lunch|breakfast)\b
 : @food
 == fear love+4 mood:shy
-/ \b(afraid|scared|frightened) of\b(?!.*\bi'm\b)|\bwhat (scares|frightens) you\b|\byour (fears?|biggest fear)\b
+/ ^(?!.*\bi('m| am)\b).*\b(afraid|scared|frightened) of\b(?!.*\bi'm\b)|\bwhat (scares|frightens) you\b|\byour (fears?|biggest fear)\b
 : @fear
 == laugh love+3 mood:happy
 / \bwhat makes you (laugh|happy|smile)\b
@@ -380,13 +417,14 @@
 : I'm standing in front of you, aren't I? What a question. Have you hit your head?
 
 // ---------------------------------------------------------------- about you
-== mysad love+4 mood:sad
+== mysad love+4 mood:sad noq
+/ \b(my|me|i)\b.{0,40}\b(yell(ed|s)? at|shout(ed|s)? at|scream(ed|s)? at|argued|a fight|an argument|died|passed away|broke up with|dumped|fired|bullied|ignored|left me|cheated|hospital|funeral|failed)\b
 / \b(i'm|i am|i feel|i've been|feeling|i was) (so |really |very |a bit |kind of |a little |just )*(sad|down|lonely|upset|depressed|crying|heartbroken|miserable|hurt|unhappy|alone|empty|bad|awful|terrible|not (ok|okay|good|great|fine|well))\b|\b(bad|awful|terrible|horrible|rough|hard|long|worst) (day|week|night|time)\b|\bi (failed|cried|lost)\b
 : Come here. You don't have to be cheerful for me. Tell me, or don't. I'll stand here either way.
 : I'm sorry. That's rotten. Do you want it fixed, or do you want company? I'm better at company.
 : Then I'm glad that you came here with it. Is there somebody out there that you can tell as well? Good. Tell them too.
-== mytired love+3 mood:warm
-/ \b(i'm|i am|i feel|feeling|so|really) (so |really |very |a bit |kind of )*(tired|exhausted|sleepy|worn out|sick|ill|not feeling well|stressed|overwhelmed|busy|burnt out|burned out)\b|\bcan't sleep\b|\b(i have|i've got|got) (a )?(headache|cold|fever|exam|exams|test|homework|work)\b
+== mytired love+3 mood:warm noq
+/ \b(i'm|i am|i feel|feeling|so|really) (so |really |very |a bit |kind of )*(tired|exhausted|sleepy|worn out|sick|ill|not feeling well|stressed|overwhelmed|busy|burnt out|burned out)\b|\b(can't|couldn't|didn't) sleep\b|\bslept (so |really |very )?(bad|badly|terribly|poorly)\b|\b(i have|i've got|got) (a )?(headache|cold|fever|exam|exams|test|homework|work)\b
 : Then sit down. I'll do the talking. You just do the breathing.
 : Have you had any water? Have some water. I'll wait. I mean it, I'll wait.
 : You've been going too hard. Get some proper sleep tonight. I'm not going anywhere.
@@ -398,7 +436,7 @@
 / \b(i'm|i am|i feel|feeling|so) (so |really |very |pretty )*(happy|excited|great|good|amazing|fine|glad|proud|in a good mood|okay|ok|well|better|alright|all right)\b|\b(good|great|best|amazing|lovely|nice) (day|week|night|time)\b|\bi (won|passed|did it|got the job)\b
 : Good! It suits you. Stand there and be it for a bit. I'll just look.
 : That's the best news I've had all day. Tell me why. I want to be happy about it in detail.
-== myscared love+4 mood:warm
+== myscared love+4 mood:warm noq
 / \b(i'm|i am|i feel|feeling) (so |really |very |a bit |kind of )*(scared|afraid|nervous|anxious|worried|shy|embarrassed|awkward|angry|mad|annoyed)\b
 : So am I, if that's any help. We could do it at the same time.
 : That's all right. Do it anyway, and I'll hold your coat.
@@ -498,6 +536,7 @@
 : Would I lie to you? ... Not about that.
 == yes weak love+2 mood:happy
 / ^(oh |well |ok |hell |but )*(yes|yeah|yep|yup|sure|ok|okay|of course|definitely|absolutely|certainly|please|alright|all right|fine|i do|i would|i will|gladly|aye|true|exactly|agreed|deal|good idea)\b.{0,14}$
+/ ^(that's |it's |very |so |pretty )?(good|great|nice|cool|perfect|lovely|interesting|better|much better|wonderful|sweet)[.!]*$
 : Good. I'd hoped so.
 : That's what I like to hear.
 : Then that's settled. I've no idea what we've settled, but I'm pleased about it.

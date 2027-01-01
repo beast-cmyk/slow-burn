@@ -46,7 +46,7 @@ final class Wits {
 
     /** What they're in the middle of, with one person: what was asked, what was said, and what there's been enough of. */
     static final class Thread {
-        private String asked = "", before = "";
+        private String asked = "", before = "", last = "";
         private final Map<String, Integer> often = new HashMap<>();
         private int quiet;
     }
@@ -256,7 +256,11 @@ final class Wits {
     private static final Pattern GOING = Pattern.compile("\\b(go|going|let's|want to|would you like|shall we|should we|can we|could we|take|come|date|together|with (me|you)|visit|see|watch|how about|what about|have|ride|up for|join me)\\b"), LIKES = Pattern.compile("^(do|did|are|have) you (ever |like|love|enjoy|hungry)");
 
     /** Where that would be, if it's somewhere. */
-    private static String place(String s) {
+    private static String place(String s, boolean sure) {
+        if (sure && s.split(" ").length < 6) {
+            // they're choosing, and it's only the name of it
+            s = "go to " + s;
+        }
         if (!GOING.matcher(s).find() || LIKES.matcher(s).find() && !s.contains("with me")) {
             return "";
         }
@@ -338,7 +342,7 @@ final class Wits {
     }
 
     private static final Pattern EITHER = Pattern.compile("^(?:so |ok |okay )?(?:would you rather|do you (?:prefer|like)|which(?: one)?(?: is better| do you (?:like|prefer))?,?|what(?:'s| is) better,?|what do you (?:like|prefer)(?: more)?,?)? ?(?:have |be |go |eat |drink )?([\\w' ]{2,24}) or ([\\w' ]{2,24})\\??$"), LIKE = Pattern.compile("\\bdo you (?:really |also |even )?(?:like|love|enjoy|want|fancy|prefer) (?!me\\b)(.{2,40}?)\\??$"), FAV = Pattern.compile("\\b(?:what(?:'s| is| are) your |your |who(?:'s| is) your |do you have a )favou?rite (.{2,30}?)\\??$"), EVER = Pattern.compile("\\b(have you (?:ever )?|did you ever |ever )(.{3,50}?)\\??$"), CAN = Pattern.compile("^(?:so |and |but )?(?:can|could) you (.{3,40}?)\\??$"),
-            BELIEVE = Pattern.compile("\\bbelieve in (.{2,30}?)\\??$"), THINK = Pattern.compile("\\bwhat do you (?:think|feel|know|say) (?:about|of) (.{2,40}?)\\??$|\\btell me about (.{2,40}?)[.?!]*$|\\b(?:do|did) you know (.{2,30}?)\\??$|\\bhow do you feel about (.{2,40}?)\\??$");
+            BELIEVE = Pattern.compile("\\bbelieve in (.{2,30}?)\\??$"), THINK = Pattern.compile("\\bdo you (?:ever |often |still |sometimes )?think about (.{2,40}?)\\??$|\\bwhat do you (?:think|feel|know|say) (?:about|of) (.{2,40}?)\\??$|\\btell me about (.{2,40}?)[.?!]*$|\\b(?:do|did) you know (.{2,30}?)\\??$|\\bhow do you feel about (.{2,40}?)\\??$");
 
     /** Questions that can be about anything at all. */
     private static Said anything(Talk t, String s) {
@@ -352,7 +356,10 @@ final class Wits {
         }
         m = THINK.matcher(s);
         if (m.find()) {
-            String w = m.group(1) != null ? m.group(1) : m.group(2) != null ? m.group(2) : m.group(3) != null ? m.group(3) : m.group(4);
+            String w = "";
+            for (int i = 1; i <= m.groupCount(); i++) {
+                w = m.group(i) != null ? m.group(i) : w;
+            }
             Said of = about(t, w);
             return of != null ? of : said(t, "opinion", gist(w));
         }
@@ -494,6 +501,8 @@ final class Wits {
     private static final Set<String> SOFT = Set.of("mylike", "myhate", "myhave", "myfrom", "mydid"), SWEET = Set.of("likeme", "missyou", "didyoumiss", "blush", "jealousq", "staring", "look", "waitme", "heartbeat", "flirty", "eyes", "smile", "hair", "voice", "clothes", "scent", "beauty", "special", "iloveyou", "closer", "flirtme", "single"), FAIR = Set.of("colour", "secret", "fear", "family", "eyes", "smile", "hair", "voice", "clothes", "scent", "kindness", "clever", "beauty", "special", "flirty", "book", "music", "season", "place", "pet", "food", "dream", "job", "real", "reading"), PLAYS = Set.of("joke", "pet", "book", "food", "fear", "laugh", "howday", "dream");
     private static final Pattern ME = Pattern.compile("\\b(you|your|you're|you've|yours|u)\\b"), BID = Pattern.compile("^(please |just |now |then |and |ok |okay |hey |come )*(can you |could you |would you |will you |i want you to |i'd like you to )?(please |just )*(and )?(whisper|murmur|touch|stroke|caress|tuck|fix|straighten|lean|rest|put|pull|lay|smile|laugh|wave|nod|shrug|look (at me|into|in)|hide|tilt|place|press|brush|play with|bring|cup|run|wrap)\\b");
 
+    private static final Pattern QUESTION = Pattern.compile("\\S+ \\S+ \\S+.*\\?$|^(and |so |but )?(where|what|who|why|how|when|which|do you|are you|can you|would you|could you|did you|have you|will you|am i|may i|can i|is it|is there|should i|was it|what's|who's|where's)\\b");
+
     private static boolean holds(Talk t, List<String> needs) {
         for (String n : needs) {
             if (!t.is(n)) {
@@ -537,7 +546,7 @@ final class Wits {
     static Worth worth(Talk t, String text) {
         String s = plain(text);
         String[] it = { "" };
-        Meant m = place(s).isEmpty() ? meant(t, s, false, !t.wits.asked.isEmpty(), it) : get("go");
+        Meant m = place(s, false).isEmpty() ? meant(t, s, false, !t.wits.asked.isEmpty(), it) : get("go");
         if (m == null) {
             m = meant(t, s, true, false, it);
         }
@@ -574,10 +583,9 @@ final class Wits {
         String[] it = { "" };
         Said a = null;
         Meant m = null;
-        String where = place(s);
+        String where = place(s, w.last.startsWith("out") || w.last.startsWith("go"));
         Meant first = meant(t, s, false, !asked.isEmpty(), it);
-        Set<String> sooner = Set.of("limit", "rules", "dont", "break", "insult");
-        if (first != null && sooner.contains(first.key)) {
+        if (first != null && SOONER.contains(first.key)) {
             m = first;
         } else if (!where.isEmpty() && !midway) {
             m = get("go");
@@ -598,7 +606,7 @@ final class Wits {
             a = said(t, "same", "");
             m = a == null ? null : a.meant;
         }
-        if (m == null && !asked.isEmpty() && !(s.endsWith("?") && s.split(" ").length > 2)) {
+        if (m == null && !asked.isEmpty() && !QUESTION.matcher(s).find()) {
             // it's the answer to what they wanted to know
             for (Asked q : questions) {
                 if (q.id.equals(asked)) {
@@ -643,7 +651,7 @@ final class Wits {
                     deed = d.word();
                 }
             }
-            if (key.equals("sorry.no") && t.bond().hurt > 0) {
+            if ((key.equals("sorry.no") || key.equals("kidding")) && t.bond().hurt > 0) {
                 key = "forgive";
                 does = key;
                 m = get(key);
@@ -685,6 +693,7 @@ final class Wits {
             a = said(t, "lost", "");
         }
         m = a.meant;
+        w.last = m.key;
         int n = w.often.merge(m.key, 1, Integer::sum) - 1;
         int love = m.love > 0 ? Math.max(1, m.love * 2 / (n + 2)) : m.love, heat = m.heat > 0 ? m.heat * 2 / (n + 2) : m.heat;
         String line = full(t, a.line, a.it);
@@ -718,7 +727,7 @@ final class Wits {
                 l.add(q);
             }
         }
-        if (l.isEmpty() || w.quiet < 1 && R.nextInt(100) < 50) {
+        if (l.isEmpty() || R.nextInt(100) >= (w.quiet < 1 ? 28 : w.quiet < 2 ? 55 : 80)) {
             w.quiet++;
             return "";
         }
@@ -814,7 +823,7 @@ final class Wits {
     static int nearest(String text, List<String> ways, List<String> leads) {
         String s = plain(text);
         Set<String> w = words(text);
-        boolean yes = YES.matcher(s).find() || s.matches("^(please|ok|okay|i love it|let's|good|go on)\\b.*"), no = NO.matcher(s).find();
+        boolean yes = YES.matcher(s).find() || s.matches("^(please|ok|okay|i love it|let's|good idea|go on)\\b.*|^good[.!]*$"), no = NO.matcher(s).find();
         int best = 0;
         double most = 0.9;
         for (int i = 0; i < ways.size(); i++) {
@@ -849,6 +858,16 @@ final class Wits {
     }
 
     /** Whether it's something that they'd stop for, in the middle of something else. */
+    static boolean stops(Talk t, String text) {
+        String[] it = { "" };
+        Meant m = meant(t, plain(text), false, false, it);
+        return m != null && SOONER.contains(m.key);
+    }
+
+    /** What's heard before anything else. */
+    private static final Set<String> SOONER = Set.of("limit", "rules", "dont", "break", "insult");
+
+    /** Whether it's something that they know how to answer. */
     static boolean matters(Talk t, String text) {
         String[] it = { "" };
         return meant(t, plain(text), false, false, it) != null;

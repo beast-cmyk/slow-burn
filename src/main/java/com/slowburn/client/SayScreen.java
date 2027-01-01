@@ -139,7 +139,11 @@ final class SayScreen extends Screen {
         int x = this.box.getX(), w = this.box.getWidth(), y = this.box.getY(), up = y - 14;
         if (list()) {
             int t = top(), over = under(mx, my);
-            g.fill(x, t - 3, x + w, y - 14, 0x901A0E16);
+            // what was said is still on the screen, underneath
+            g.pose().pushPose();
+            g.pose().translate(0, 0, 50);
+            g.fill(x - 1, t - 4, x + w + 1, y - 13, 0xFF5A2A3A);
+            g.fill(x, t - 3, x + w, y - 14, 0xF21A0E16);
             for (int i = 0; i < this.ideas.size(); i++) {
                 int yy = t + i * ROW;
                 boolean on = i == over || over < 0 && i == this.at;
@@ -150,6 +154,7 @@ final class SayScreen extends Screen {
                 String s = this.ideas.get(i);
                 g.drawString(this.font, this.font.width(s) > w - 26 ? this.font.plainSubstrByWidth(s, w - 34) + "..." : s, x + 18, yy + 1, on ? 0xFFFFFFFF : 0xFFFFD28A, true);
             }
+            g.pose().popPose();
             up = t - 5;
         }
         // by now the chat has faded, and it's hard to answer what you can't read any more
