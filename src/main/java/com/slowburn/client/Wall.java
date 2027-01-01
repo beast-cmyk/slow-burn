@@ -19,6 +19,7 @@ import net.minecraftforge.client.event.ScreenshotEvent;
 import net.minecraftforge.client.event.sound.PlaySoundEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.registries.RegistryObject;
 
 import java.time.LocalTime;
 
@@ -82,7 +83,7 @@ public final class Wall {
         parted++;
         if (k > 0.15f && pressed <= 0.15f && landed > 14) {
             landed = 0;
-            sound(Reg.PRESS.get(), slow ? 1 : 1.06f, slow ? 0.5f : 0.35f);
+            sound(Reg.PRESS.get(), slow ? 1 : 1.06f, slow ? 0.3f : 0.2f);
         }
         if (k > 0.6f && pressed <= 0.6f) {
             beat(0.9f, slow ? 0.5f : 0.45f);
@@ -100,7 +101,7 @@ public final class Wall {
             breathed = 0;
             // they've only gone as far as a breath
             side = !side;
-            sound(side ? Reg.NEAR_LEFT.get() : Reg.NEAR_RIGHT.get(), 1, 0.65f);
+            sound(side ? who(Reg.NEAR_LEFT, Reg.HIS_LEFT) : who(Reg.NEAR_RIGHT, Reg.HIS_RIGHT), 1, 0.65f);
         }
         pressed = k;
     }
@@ -121,6 +122,13 @@ public final class Wall {
     private static String title = "";
     private static boolean quiet;
     private static int next;
+
+    /** Everybody breathes like themselves. */
+    private static boolean his;
+
+    private static SoundEvent who(RegistryObject<SoundEvent> her, RegistryObject<SoundEvent> him) {
+        return (his ? him : her).get();
+    }
 
     /** One that goes on for a while, and has to stop when they do. */
     private static SoundInstance going;
@@ -159,7 +167,7 @@ public final class Wall {
                 switch (t) {
                     case 3 -> sound(Reg.CLOSER.get(), 1, 0.8f);
                     case 26 -> sound(Reg.TOUCH.get(), 1, 0.9f);
-                    case 300 -> sound(Reg.CROSS.get(), 1, 0.85f);
+                    case 300 -> sound(who(Reg.CROSS, Reg.HIS_CROSS), 1, 0.85f);
                     case 336 -> sound(Reg.HAIR.get(), 1, 0.8f);
                     // while your eyes are shut
                     case 410 -> sound(Reg.FINGERS.get(), 0.95f, s);
@@ -206,24 +214,25 @@ public final class Wall {
             return;
         }
         int t = s.age;
+        his = mc.level.getEntity(mc.player != null && s.a == mc.player.getId() ? s.b : s.a) instanceof Person p && !p.who().her;
         around(s, t);
         if (Stage.kiss(s) && !s.name.equals("kiss.forehead")) {
             if (s.name.equals("kiss.slow") && t > 4) {
                 int u = ((t - FIRST) % EACH + EACH) % EACH;
                 if (u == 0) {
                     // on one of your cheeks, and after they've turned their head, on the other
-                    sound(t < FIRST + 2 * EACH ? Reg.NEAR_RIGHT.get() : Reg.NEAR_LEFT.get(), 0.94f, 0.95f);
+                    sound(t < FIRST + 2 * EACH ? who(Reg.NEAR_RIGHT, Reg.HIS_RIGHT) : who(Reg.NEAR_LEFT, Reg.HIS_LEFT), 0.94f, 0.95f);
                 } else if (u == AGAIN && t < OPEN) {
-                    sound(Reg.NEAR_IN.get(), 1, 0.8f);
+                    sound(who(Reg.NEAR_IN, Reg.HIS_NEAR_IN), 1, 0.8f);
                 }
             }
             kissed(s);
         } else if (s.name.equals("hug.held")) {
             int u = t % BREATH;
             if (u == 1) {
-                sound(Reg.BREATH_IN.get(), 1, 0.8f);
+                sound(who(Reg.BREATH_IN, Reg.HIS_IN), 1, 0.8f);
             } else if (u == IN) {
-                sound(Reg.BREATH_OUT.get(), 1, 0.9f);
+                sound(who(Reg.BREATH_OUT, Reg.HIS_OUT), 1, 0.9f);
             }
             // your heart finds out that there's no hurry
             if (t == 1 || t >= next || next - t > 60) {

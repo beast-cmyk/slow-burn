@@ -32,7 +32,7 @@ final class Tunes {
                 }
             } else {
                 // there are quieter things to listen to
-                this.volume += Mth.clamp((Wall.quiet() ? 0.2f : 0.75f) - this.volume, -0.02f, 0.015f);
+                this.volume += Mth.clamp((Wall.quiet() ? 0.1f : 0.75f) - this.volume, -0.02f, 0.015f);
             }
         }
 

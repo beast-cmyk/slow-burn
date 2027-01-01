@@ -74,7 +74,15 @@
  "breath_in": {
   "sounds": [
    {
-    "name": "slowburn:breath_in",
+    "name": "slowburn:breath_in_1",
+    "stream": false
+   },
+   {
+    "name": "slowburn:breath_in_2",
+    "stream": false
+   },
+   {
+    "name": "slowburn:breath_in_3",
     "stream": false
    }
   ]
@@ -82,7 +90,15 @@
  "breath_out": {
   "sounds": [
    {
-    "name": "slowburn:breath_out",
+    "name": "slowburn:breath_out_1",
+    "stream": false
+   },
+   {
+    "name": "slowburn:breath_out_2",
+    "stream": false
+   },
+   {
+    "name": "slowburn:breath_out_3",
     "stream": false
    }
   ]
@@ -90,7 +106,15 @@
  "near_l": {
   "sounds": [
    {
-    "name": "slowburn:near_l",
+    "name": "slowburn:near_l_1",
+    "stream": false
+   },
+   {
+    "name": "slowburn:near_l_2",
+    "stream": false
+   },
+   {
+    "name": "slowburn:near_l_3",
     "stream": false
    }
   ]
@@ -98,7 +122,15 @@
  "near_r": {
   "sounds": [
    {
-    "name": "slowburn:near_r",
+    "name": "slowburn:near_r_1",
+    "stream": false
+   },
+   {
+    "name": "slowburn:near_r_2",
+    "stream": false
+   },
+   {
+    "name": "slowburn:near_r_3",
     "stream": false
    }
   ]
@@ -106,7 +138,15 @@
  "near_in": {
   "sounds": [
    {
-    "name": "slowburn:near_in",
+    "name": "slowburn:near_in_1",
+    "stream": false
+   },
+   {
+    "name": "slowburn:near_in_2",
+    "stream": false
+   },
+   {
+    "name": "slowburn:near_in_3",
     "stream": false
    }
   ]
@@ -187,6 +227,114 @@
    },
    {
     "name": "slowburn:kiss_5",
+    "stream": false
+   },
+   {
+    "name": "slowburn:kiss_6",
+    "stream": false
+   },
+   {
+    "name": "slowburn:kiss_7",
+    "stream": false
+   },
+   {
+    "name": "slowburn:kiss_8",
+    "stream": false
+   },
+   {
+    "name": "slowburn:kiss_9",
+    "stream": false
+   },
+   {
+    "name": "slowburn:kiss_10",
+    "stream": false
+   }
+  ]
+ },
+ "near_l_m": {
+  "sounds": [
+   {
+    "name": "slowburn:near_l_m_1",
+    "stream": false
+   },
+   {
+    "name": "slowburn:near_l_m_2",
+    "stream": false
+   },
+   {
+    "name": "slowburn:near_l_m_3",
+    "stream": false
+   }
+  ]
+ },
+ "near_r_m": {
+  "sounds": [
+   {
+    "name": "slowburn:near_r_m_1",
+    "stream": false
+   },
+   {
+    "name": "slowburn:near_r_m_2",
+    "stream": false
+   },
+   {
+    "name": "slowburn:near_r_m_3",
+    "stream": false
+   }
+  ]
+ },
+ "near_in_m": {
+  "sounds": [
+   {
+    "name": "slowburn:near_in_m_1",
+    "stream": false
+   },
+   {
+    "name": "slowburn:near_in_m_2",
+    "stream": false
+   },
+   {
+    "name": "slowburn:near_in_m_3",
+    "stream": false
+   }
+  ]
+ },
+ "breath_in_m": {
+  "sounds": [
+   {
+    "name": "slowburn:breath_in_m_1",
+    "stream": false
+   },
+   {
+    "name": "slowburn:breath_in_m_2",
+    "stream": false
+   },
+   {
+    "name": "slowburn:breath_in_m_3",
+    "stream": false
+   }
+  ]
+ },
+ "breath_out_m": {
+  "sounds": [
+   {
+    "name": "slowburn:breath_out_m_1",
+    "stream": false
+   },
+   {
+    "name": "slowburn:breath_out_m_2",
+    "stream": false
+   },
+   {
+    "name": "slowburn:breath_out_m_3",
+    "stream": false
+   }
+  ]
+ },
+ "cross_m": {
+  "sounds": [
+   {
+    "name": "slowburn:cross_m",
     "stream": false
    }
   ]

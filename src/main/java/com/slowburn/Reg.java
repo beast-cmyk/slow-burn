@@ -26,7 +26,9 @@ public final class Reg {
     private static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, SlowBurn.ID);
 
     public static final RegistryObject<SoundEvent> HEART = sound("heart"), CHIME = sound("chime"), SWELL = sound("swell"), WALTZ = sound("waltz"), NIGHT = sound("night"), TENDER = sound("tender"), WEDDING = sound("wedding"), PAGE = sound("page"), PRESS = sound("press"), BREATH_IN = sound("breath_in"), BREATH_OUT = sound("breath_out"), NEAR_LEFT = sound("near_l"), NEAR_RIGHT = sound("near_r"), NEAR_IN = sound("near_in"),
-            KISS = sound("kiss"), TOUCH = sound("touch"), CROSS = sound("cross"), HAIR = sound("hair"), FINGERS = sound("fingers"), CLOSER = sound("closer"), ROUND = sound("round"), RUB = sound("rub");
+            KISS = sound("kiss"), TOUCH = sound("touch"), CROSS = sound("cross"), HAIR = sound("hair"), FINGERS = sound("fingers"), CLOSER = sound("closer"), ROUND = sound("round"), RUB = sound("rub"),
+            // and the same from a man
+            HIS_IN = sound("breath_in_m"), HIS_OUT = sound("breath_out_m"), HIS_LEFT = sound("near_l_m"), HIS_RIGHT = sound("near_r_m"), HIS_NEAR_IN = sound("near_in_m"), HIS_CROSS = sound("cross_m");
 
     public static final RegistryObject<EntityType<Person>> PERSON = ENTITIES.register("person", () -> EntityType.Builder.<Person>of(Person::new, MobCategory.MISC).sized(0.6f, 1.8f).clientTrackingRange(10).updateInterval(2).build("person"));
 
