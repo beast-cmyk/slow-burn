@@ -64,6 +64,24 @@ public class Town extends SavedData {
         return s == null ? null : new Vec3(this.middle.getX() + s[0], this.middle.getY() + s[1], this.middle.getZ() + s[2]);
     }
 
+    private boolean mended;
+
+    /** What was built badly, in towns that are there already. */
+    public void mend(ServerLevel level) {
+        Vec3 out = at("lighthouse", null), in = at("wren.home", null);
+        if (this.mended || !this.built || out == null || in == null) {
+            return;
+        }
+        // the lighthouse had a door, and behind it a wall at the height of your head
+        BlockPos p = BlockPos.containing(out.add(in).scale(0.5)).above();
+        if (level.isLoaded(p)) {
+            this.mended = true;
+            if (level.getBlockState(p).is(net.minecraft.world.level.block.Blocks.WHITE_CONCRETE) && !level.getBlockState(p.below()).is(net.minecraft.world.level.block.Blocks.WHITE_CONCRETE)) {
+                level.setBlock(p, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+            }
+        }
+    }
+
     public float yaw(String name) {
         float[] s = this.spots.get(name);
         return s == null ? 0 : s[3];

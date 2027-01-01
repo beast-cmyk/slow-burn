@@ -34,10 +34,10 @@ public class Check {
     private record Step(String name, String who, String scene, int love, int time, boolean rain, Wear wear, int pick) {
     }
 
-    private static final Step[] STEPS = { new Step("nigh", "mira", "almost", 700, 3000, false, null, 1), new Step("tease", "theo", "almost", 700, 9000, false, null, 1) };
+    private static final Step[] STEPS = { new Step("deeds", "mira", "flirt.1", 700, 3000, false, null, 0), new Step("dinner", "theo", "date.dinner", 700, 12600, false, null, 3), new Step("yours", "isla", "yours", 700, 3000, false, null, 2), new Step("beside", "mira", "", 700, 3000, false, null, 0) };
 
     /** From this moment to that one: how far a hand slides, and what it holds down. */
-    private static final String HANDS = "20 34 0 0 R | 34 44 1.2 -0.5 R | 44 56 -1.5 0.4 R | 56 64 0.2 -0.3 R | 64 74 0 0 W | 78 92 0 0 L | 108 126 0 0 L | 150 178 0 0 O | 190 216 1.6 -0.6 R | 216 228 -1.3 0.4 R | 228 242 1.5 -0.2 R | 242 262 0 0 RL | 270 288 0 0 L | 308 318 2.6 -1.0 - | 322 336 0 0 L | 346 358 -2.15 -3.7 - | 362 378 0 0 L | 388 398 0 3.6 - | 402 413 0 0 L | 420 426 0 2.3 - | 428 446 0 0 S | 448 458 -4.2 1.5 R | 458 470 0 0 R | 470 484 0.3 -0.2 B | 484 494 -0.5 0.3 B | 496 508 0 0 W | 510 530 0 0 L | 548 562 0 0 L";
+    private static final String HANDS = "20 30 0 0 W | 34 50 0 0 L | 60 70 2.4 -0.9 - | 74 90 0 0 L | 96 106 -4.6 1.0 - | 110 126 0 0 L | 132 142 2.4 0 - | 146 162 0 0 L | 176 196 0 0 L | 200 236 3.5 0 L | 240 262 -4.5 -1.0 L | 270 296 -2.0 1.6 L | 300 318 0 0 S | 318 336 0 0 W | 340 362 4 -0.5 O | 370 400 0 0 L";
 
     private void hands(Minecraft mc) {
         boolean on = this.scene.equals("kiss.yours");
@@ -50,23 +50,85 @@ public class Check {
                 held = w[4];
             }
         }
+        if (on && this.aged == 168 && this.turned != 168) {
+            this.turned = 168;
+            try {
+                java.lang.reflect.Method m = Class.forName("com.slowburn.client.Lead").getDeclaredMethod("change");
+                m.setAccessible(true);
+                m.invoke(null);
+            } catch (ReflectiveOperationException e) {
+                LOG.error("SBCHECK can't change", e);
+            }
+        }
         mc.options.keyShift.setDown(held.contains("R"));
         mc.options.keySprint.setDown(held.contains("B"));
         mc.options.keyAttack.setDown(held.contains("L"));
         mc.options.keyUse.setDown(held.contains("O"));
         mc.options.keyUp.setDown(held.contains("W"));
         mc.options.keyDown.setDown(held.contains("S"));
-        if (on && (this.aged == 184 || this.aged == 294) && this.turned != this.aged) {
+        if (on && (this.aged == 250 || this.aged == 330) && this.turned != this.aged) {
             this.turned = this.aged;
             net.minecraft.client.KeyMapping.click(mc.options.keyTogglePerspective.getKey());
         }
-        if (on && this.aged == 640 && this.turned != 640) {
-            this.turned = 640;
+        if (on && this.aged == 420 && this.turned != 420) {
+            this.turned = 420;
             com.slowburn.net.Net.CHANNEL.sendToServer(new com.slowburn.net.AskMsg(com.slowburn.net.AskMsg.NEXT, 0));
         }
     }
 
     private int turned;
+    private static final String[] DEEDS = { "hands", "near.lean", "near.cheek", "near.hair", "near.collar", "near.shoulder", "near.whisper", "near.peck" };
+    private double lastX, lastZ;
+
+    /** One thing after another; and then a walk. */
+    private void play(Minecraft mc, MinecraftServer s, ServerPlayer p, Step k) {
+        if (k.name.equals("deeds")) {
+            if (this.since % 84 == 60 && this.since / 84 < DEEDS.length) {
+                String c = DEEDS[this.since / 84];
+                s.execute(() -> Duo.play(p, Town.find(s.overworld(), Who.named(k.who)), c, 0));
+            } else if (this.since == 84 * DEEDS.length + 70) {
+                s.execute(() -> Talk.leave(p));
+            }
+        } else if (k.name.equals("beside")) {
+            Person f = Town.find(s.overworld(), Who.named(k.who));
+            if (this.since == 4) {
+                mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+                s.execute(() -> {
+                    Talk.leave(p);
+                    net.minecraft.world.phys.Vec3 v = Town.of(s.overworld()).at("square", null);
+                    p.teleportTo(s.overworld(), v.x, v.y, v.z + 9, 180, 8);
+                    f.moveTo(v.x + 1.5, v.y, v.z + 10, 0, 0);
+                    f.follow(p);
+                });
+            }
+            mc.options.keyUp.setDown(this.since > 40 && this.since < 250);
+            if (this.since > 120 && this.since < 145) {
+                mc.player.setYRot(mc.player.getYRot() - 2);
+            }
+            if (this.since % 20 == 0) {
+                double step = Math.hypot(f.getX() - this.lastX, f.getZ() - this.lastZ);
+                this.lastX = f.getX();
+                this.lastZ = f.getZ();
+                net.minecraft.world.phys.Vec3 d = f.position().subtract(p.position());
+                float a = p.getYRot() * 0.017453f;
+                LOG.info("SBCHECK beside: {} blocks away, {} to the side, {} ahead, {} blocks a second, doing '{}', body {} head {}", String.format("%.1f", d.length()), String.format("%.1f", -(d.x * Math.cos(a) + d.z * Math.sin(a))), String.format("%.1f", -d.x * Math.sin(a) + d.z * Math.cos(a)), String.format("%.1f", step), f.act(), (int) f.yBodyRot, (int) f.yHeadRot);
+            }
+            if (this.since == 380) {
+                // and now only to look at them all
+                s.execute(() -> {
+                    f.follow(null);
+                    for (Who w : Who.values()) {
+                        Person o = Town.find(s.overworld(), w);
+                        LOG.info("SBCHECK {} at {} doing '{}' walking {}", w, o.blockPosition(), o.act(), !o.getNavigation().isDone());
+                    }
+                });
+            }
+            if (this.since == 400) {
+                next(s, p);
+            }
+        }
+    }
+
 
     private int t, step = -1, since, shots, lines;
     private boolean asked, over;
@@ -204,6 +266,7 @@ public class Check {
         this.film(k.name);
         where();
         hands(mc);
+        play(mc, s, p, k);
         if (this.since % 40 == 10) {
             shot(k.name);
         }
@@ -222,7 +285,7 @@ public class Check {
             s.execute(() -> Talk.pick(p, n));
         }
         s.execute(() -> {
-            if (this.since > 60 && Talk.of(p) == null || this.since > 2600) {
+            if (!k.name.equals("beside") && (this.since > 60 && Talk.of(p) == null || this.since > 2600)) {
                 if (this.since > 2600) {
                     LOG.error("SBCHECK {} never ends", k.name);
                     Talk.leave(p);
@@ -431,7 +494,9 @@ public class Check {
                 o.moveTo(v.x + 4, v.y, v.z + 3, 90, 0);
                 n.moveTo(v.x + 4, v.y, v.z + 5, 90, 0);
             }
-            Talk.run(p, f, k.scene);
+            if (!k.scene.isEmpty()) {
+                Talk.run(p, f, k.scene);
+            }
         });
     }
 

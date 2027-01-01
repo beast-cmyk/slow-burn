@@ -60,7 +60,9 @@ final class FolkRenderer extends EntityRenderer<Person> {
         float age = p.tickCount + pt, much = Math.min(1, p.walkAnimation.speed(pt)), swing = p.walkAnimation.position(pt);
         int seed = p.who().ordinal() * 13;
         q.clear();
-        Body.stand(q, swing, much, age, seed, p.who().her);
+        boolean busy = !p.doing.isEmpty() || p.speaking() || !p.getMainHandItem().isEmpty();
+        Body.stand(q, swing, much, age, seed, p.who().her, Body.way(p.who()), !busy);
+        Body.turn(q, Mth.lerp(pt, p.stepO, p.step), p.stepping, p.spin, p.start);
         Body.look(q, Mth.wrapDegrees(Mth.rotLerp(pt, p.yHeadRotO, p.yHeadRot) - Mth.rotLerp(pt, p.yBodyRotO, p.yBodyRot)), Mth.lerp(pt, p.xRotO, p.getXRot()));
         Body.face(q, p.mood(), age, seed);
         Clip c = p.doing.isEmpty() ? null : Clip.get(p.doing);

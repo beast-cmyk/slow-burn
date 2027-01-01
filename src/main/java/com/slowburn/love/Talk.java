@@ -657,6 +657,33 @@ public final class Talk {
         }
     }
 
+    /** Whether there's nothing going on just now that a step or two would spoil. */
+    public static boolean easy(ServerPlayer p) {
+        Talk t = of(p);
+        return t != null && t.scene == null && t.near < 0 && t.step < 0 && t.todo.isEmpty() && t.telling.isEmpty();
+    }
+
+    /** Whether it's up to the player to say or pick something. */
+    public static boolean waits(ServerPlayer p) {
+        Talk t = of(p);
+        return t != null && t.near < 0 && t.step < 0 && (t.turn || !t.open.isEmpty());
+    }
+
+    /** Whoever they're talking to. */
+    public static Person with(ServerPlayer p) {
+        Talk t = of(p);
+        return t == null ? null : t.them;
+    }
+
+    /** They want to use their own feet again. */
+    public static void loose(ServerPlayer p) {
+        Talk t = of(p);
+        Duo d = Duo.of(p);
+        if (d != null && (t == null || waits(p))) {
+            d.end();
+        }
+    }
+
     /** Read faster. */
     public static void hurry(ServerPlayer p) {
         Talk t = of(p);
@@ -752,6 +779,13 @@ public final class Talk {
 
     void act(String s) {
         s = fill(s);
+        // if it says that they shrug, they do
+        if (Duo.of(this.you) == null && this.them.act().isEmpty() && s.matches("^(He|She|His|Her|" + java.util.regex.Pattern.quote(this.who.first()) + ")\\b.*")) {
+            Deeds.Deed d = Deeds.of(s, Deeds.alone());
+            if (d != null) {
+                this.them.act(d.clip(), d.ticks());
+            }
+        }
         hear("(" + s + ")");
         say(this.you, Component.literal("* " + s).withStyle(style(GREY, true)));
         this.wait = Math.max(this.wait, 0) + (int) (reading(s) * 0.8f);
@@ -1384,6 +1418,15 @@ public final class Talk {
         t.wait = length("yours");
     }
 
+    /** They've turned round together, in a kiss that's the player's. */
+    public static void turn(ServerPlayer p, int yaw) {
+        Talk t = of(p);
+        Duo d = Duo.of(p);
+        if (t != null && t.yours && d != null && d.clip.equals("kiss.yours") && yaw >= 0 && yaw < 360) {
+            d.face(yaw);
+        }
+    }
+
     /** They've put their mouth somewhere, or a hand. */
     public static void touch(ServerPlayer p, int where) {
         Talk t = of(p);
@@ -1451,9 +1494,25 @@ public final class Talk {
                 act(BROKE[this.you.getRandom().nextInt(BROKE.length)]);
                 Script.Scene s = Script.get(this.who, "almost.again");
                 if (s != null) {
-                    if (this.after == null) {
-                        this.after = this::menu;
-                    }
+                    // and afterwards, back to wherever you were: an evening out isn't over because of a gull
+                    Script.Scene from = this.scene;
+                    Runnable then = this.after;
+                    int had = this.bond.kisses;
+                    this.after = () -> {
+                        this.scene = from;
+                        this.after = then;
+                        boolean met = this.bond.kisses > had;
+                        if (jump(met ? "kissed" : "broken") || !met && jump("parted")) {
+                            return;
+                        }
+                        if (met) {
+                            afterwards();
+                        } else if (from != null) {
+                            this.line = from.lines.size();
+                        } else {
+                            over();
+                        }
+                    };
                     go(s);
                     return;
                 }
@@ -2130,6 +2189,77 @@ public final class Talk {
         }
     }
 
+    /** What their body can do just now: less when they're sitting beside you, and nothing that takes two with somebody who wouldn't. */
+    List<Deeds.Deed> deeds() {
+        Duo d = Duo.of(this.you);
+        Bond b = this.bond;
+        boolean busy = d != null && !d.clip.startsWith("near.") && !d.clip.equals("hands") && !d.clip.equals("forehead") && !d.clip.equals("look") && !d.clip.equals("close"), young = Hearts.of(this.you).young;
+        List<Deeds.Deed> l = new ArrayList<>();
+        for (Deeds.Deed e : Deeds.ALL) {
+            boolean ok = !busy;
+            if (e.both()) {
+                int love = switch (e.word()) {
+                    case "shoulder" -> 20;
+                    case "lean" -> 35;
+                    case "collar", "hands" -> 60;
+                    case "hair", "whisper" -> 80;
+                    case "cheek" -> 100;
+                    default -> 150;
+                };
+                ok &= !young && b.hurt < 40 && b.state != Bond.State.EX && (b.together() || b.love >= love || b.heat >= Math.min(60, love * 2 / 3));
+            }
+            if (ok) {
+                l.add(e);
+            }
+        }
+        return l;
+    }
+
+    /** What they do as they say it. It's always the same thing that's told and that's seen. */
+    private void deed(String s) {
+        this.wants = "";
+        Duo d = Duo.of(this.you);
+        Deeds.Deed e = Deeds.of(s, deeds());
+        if (e == null || !e.both() || Deeds.KISS.matcher(s).find()) {
+            java.util.LinkedHashMap<String, String> can = can();
+            // some things are more than a gesture
+            this.wants = Deeds.KISS.matcher(s).find() && can.containsKey("kiss") ? "kiss" : Deeds.HUG.matcher(s).find() && can.containsKey("hug") ? "hug" : Deeds.DANCE.matcher(s).find() && can.containsKey("dance") ? "dance" : "";
+            if (!this.wants.isEmpty()) {
+                e = null;
+            }
+        }
+        if (e == null) {
+            if (d != null && d.clip.startsWith("near.") && (this.them.mood() == Mood.CROSS || this.them.mood() == Mood.COLD || this.them.mood() == Mood.SAD)) {
+                d.end();
+            }
+            return;
+        }
+        if (e.both()) {
+            Duo.play(this.you, this.them, e.clip(), 0);
+        } else {
+            if (d != null) {
+                d.end();
+            }
+            this.them.act(e.clip(), e.ticks());
+        }
+        String how = Tell.one("deed." + e.word());
+        if (how != null) {
+            act(how);
+        }
+    }
+
+    /** Something that they've as good as said they'd do. */
+    private String wants = "";
+    private static final java.util.regex.Pattern NO = java.util.regex.Pattern.compile("(?i)\\b(not (yet|now|here|today|like)|no\\b|don't|can't|won't|wait|later|stop|slow down|patience)");
+    private static final java.util.regex.Pattern P_HANDS = java.util.regex.Pattern.compile("(?i)\\b(hold|take|give me|squeeze)\\b.{0,12}\\b(hands?)\\b"), P_HUG = java.util.regex.Pattern.compile("(?i)\\b(hug|cuddle|hold (you|me)|come here)\\b"), P_DANCE = java.util.regex.Pattern.compile("(?i)\\b(dance)\\b"), P_KISS = java.util.regex.Pattern.compile("(?i)\\bkiss\\b");
+
+    /** What the player has asked for, if it's one of those things, and it can happen. */
+    private String asked(java.util.Map<String, String> can) {
+        String s = this.about;
+        String w = P_KISS.matcher(s).find() ? "kiss" : P_HANDS.matcher(s).find() ? "hands" : P_HUG.matcher(s).find() ? "hug" : P_DANCE.matcher(s).find() ? "dance" : "";
+        return can.containsKey(w) ? w : "";
+    }
+
     private void takes(Mind.Reply r) {
         Hearts.Heart h = Hearts.of(this.you);
         if (r.young() && !h.young) {
@@ -2140,10 +2270,13 @@ public final class Talk {
         // some things have an answer of their own, and it isn't a short one
         boolean own = !r.care() && can.containsKey(r.does()) && Set.of("steady", "back", "propose", "wedding", "iloveyou", "break", "gift").contains(r.does());
         if (!own) {
-            if (!r.act().isEmpty()) {
-                act(r.act());
-            }
+            deed(r.act());
             speak(r.say().startsWith("@") ? r.say().substring(1) : r.say());
+            Duo d = Duo.of(this.you);
+            if (d != null && d.clip.equals("near.whisper")) {
+                // and then you can see their face again
+                does("wait:70 clip:near.lean");
+            }
         }
         if (r.care()) {
             say(this.you, Component.translatable("slowburn.care").withStyle(style(0x9FD8C0, false)));
@@ -2184,8 +2317,13 @@ public final class Talk {
         }
         // whoever has only just come up to you waits for an answer first
         String what = can.containsKey(r.does()) && !this.coming ? r.does() : "";
+        if (what.isEmpty() && !this.coming && !r.care()) {
+            // they've written that they do it, or you've asked and they haven't said no: then it happens
+            what = !this.wants.isEmpty() ? this.wants : r.love() > 0 && !NO.matcher(r.say()).find() ? asked(can) : "";
+        }
+        String then = what;
         this.coming = false;
-        this.next = () -> happens(what);
+        this.next = () -> happens(then);
     }
 
     /** What comes of it: a hand, a kiss, an evening somewhere. */

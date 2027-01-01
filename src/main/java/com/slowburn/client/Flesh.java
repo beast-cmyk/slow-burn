@@ -407,11 +407,27 @@ final class Flesh {
                     f = f * co - b0 * si;
                 }
                 int p = part[i * 3 + e];
-                if (b < -5.1f && (p == 5 && right != 0 || p == 6 && left != 0)) {
-                    // fingers bend towards the palm, and the tips of them furthest
-                    float s = p == 5 ? 1 : -1, r = (p == 5 ? right : left) * Mth.clamp((-5.1f - b) / 1.5f, 0, 1), si = Mth.sin(r), co = Mth.cos(r), b0 = b + 5.1f, a0 = a * s;
-                    a = (a0 * co - b0 * si) * s;
-                    b = b0 * co + a0 * si - 5.1f;
+                if (b < -4.7f && (p == 5 && right != 0 || p == 6 && left != 0)) {
+                    float s = p == 5 ? 1 : -1, r = p == 5 ? right : left, a0 = a * s;
+                    // a thumb has its own ideas
+                    if (a0 > 0.5f && b > -5.9f && f > 0.45f && a0 - 0.5f > (-5.6f - b) * 1.4f) {
+                        // it comes round over whatever's in the hand
+                        float g = Mth.clamp((a0 - 0.5f) / 0.35f, 0, 1) * Math.max(0, r) * 0.5f, si = Mth.sin(g), co = Mth.cos(g), a1 = a0 - 0.5f, f1 = f - 0.78f;
+                        a = (a1 * co + f1 * si * 0.6f + 0.5f) * s;
+                        f = f1 * co - a1 * si + 0.78f;
+                    } else if (b < -5.3f) {
+                        // fingers bend where they've got joints: first in the middle, and then at the knuckle
+                        float g = Mth.clamp((-6.0f - b) / 0.34f, 0, 1) * r * 0.62f, si = Mth.sin(g), co = Mth.cos(g), a1 = a0 - 0.42f, b1 = b + 6.0f;
+                        a0 = a1 * co - b1 * si + 0.42f;
+                        float b2 = b1 * co + a1 * si - 6.0f;
+                        g = Mth.clamp((-5.3f - b) / 0.42f, 0, 1) * r * 0.74f;
+                        si = Mth.sin(g);
+                        co = Mth.cos(g);
+                        a1 = a0 - 0.16f;
+                        b1 = b2 + 5.45f;
+                        a = (a1 * co - b1 * si + 0.16f) * s;
+                        b = b1 * co + a1 * si - 5.45f;
+                    }
                 }
                 if ((p == 5 || p == 6) && d.swing[p - 5] != null) {
                     float r = d.twist[p - 5] * Mth.clamp((-b - 0.6f) / 3.0f, 0, 1), si = Mth.sin(r), co = Mth.cos(r), a0 = a, j = Mth.clamp((-b - 3.6f) / 1.0f, 0, 1);

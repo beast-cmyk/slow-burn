@@ -44,6 +44,9 @@ public final class Events {
         Town.of(over).grow(over);
         Street.tick(over);
         Street.lifts(over);
+        if (over.getGameTime() % 200 == 0) {
+            Town.of(over).mend(over);
+        }
         Talk.tick();
         Duo.tick();
         Two.tick();

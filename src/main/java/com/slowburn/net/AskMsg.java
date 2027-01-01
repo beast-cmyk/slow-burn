@@ -11,7 +11,7 @@ import java.util.function.Supplier;
 
 /** A player does something: picks an answer, hurries somebody along, dances a step, gets dressed. */
 public record AskMsg(int what, int value) {
-    public static final int PICK = 0, NEXT = 1, STEP = 2, DRESS = 3, KISS = 4, LEAVE = 5, DIARY = 6, VIEW = 7, NOTICE = 8, TOUCH = 9, TAKE = 10;
+    public static final int PICK = 0, NEXT = 1, STEP = 2, DRESS = 3, KISS = 4, LEAVE = 5, DIARY = 6, VIEW = 7, NOTICE = 8, TOUCH = 9, TAKE = 10, LOOSE = 11, TURN = 12;
 
     public AskMsg(FriendlyByteBuf b) {
         this(b.readByte(), b.readByte());
@@ -43,6 +43,8 @@ public record AskMsg(int what, int value) {
             case DIARY -> Hearts.of(p).diary(p);
             case TOUCH -> Talk.touch(p, this.value);
             case TAKE -> Talk.take(p);
+            case TURN -> Talk.turn(p, this.value);
+            case LOOSE -> Talk.loose(p);
             case NOTICE -> Talk.notice(p, this.value);
             case VIEW -> com.slowburn.love.Duo.watches(p, this.value == 1);
             default -> {

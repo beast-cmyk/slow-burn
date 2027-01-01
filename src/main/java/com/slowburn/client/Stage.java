@@ -43,7 +43,7 @@ public final class Stage {
         // what they were doing before, to come out of it gently
         Pair now = new Pair(), was = new Pair();
         Clip old;
-        int oldAge;
+        int oldAge, silent;
         float sway, swayO;
         // a kiss answers: how far you've leant into it, and how far they've come after you. In sixteenths, towards them
         float lean, leanO, follow, followO, tilt, tiltO;
@@ -116,6 +116,9 @@ public final class Stage {
                 s = o;
             }
         }
+        if (s != null) {
+            s.silent = 0;
+        }
         if (s != null && !fresh) {
             return;
         }
@@ -174,6 +177,33 @@ public final class Stage {
         s.tilt = Mth.clamp(s.tilt + dx * 0.02f, -1, 1) * 0.975f;
     }
 
+    private static float told;
+
+    /** Round you go, both of you, if there's room to. */
+    private static void turn(Minecraft mc, Scene s) {
+        float by = s.lead.turning;
+        if (Math.abs(by) > 0.05f) {
+            float a = (s.yaw + by) * Mth.DEG_TO_RAD;
+            Vec3 f = new Vec3(-Mth.sin(a) * 0.42, 0, Mth.cos(a) * 0.42);
+            if (room(mc, s.at.add(f)) && room(mc, s.at.subtract(f))) {
+                s.yaw += by;
+                s.lead.round(mc, by);
+            } else {
+                s.lead.turning = 0;
+            }
+        }
+        if (s.age < 3) {
+            told = s.yaw;
+        } else if (s.age % 8 == 0 && Math.abs(s.yaw - told) > 3) {
+            told = s.yaw;
+            Keys.ask(com.slowburn.net.AskMsg.TURN, Math.floorMod(Math.round(s.yaw), 360));
+        }
+    }
+
+    private static boolean room(Minecraft mc, Vec3 v) {
+        return mc.level.noCollision(null, new net.minecraft.world.phys.AABB(v.x - 0.24, v.y + 0.6, v.z - 0.24, v.x + 0.24, v.y + 1.7, v.z + 0.24));
+    }
+
     /** How hard your lips are on theirs because of what you're doing: under nothing when you're drawing away. */
     static float given(Scene s) {
         return s.lean - s.follow;
@@ -209,6 +239,8 @@ public final class Stage {
             s.swayO = s.sway;
             s.sway += (s.spin * 0.7f - s.sway) * 0.1f;
         }
+        // the server says every few seconds that it's still going on. If it doesn't, it isn't
+        ALL.stream().filter(s -> ++s.silent > 400).toList().forEach(s -> end(s.a, s.b));
         ALL.removeIf(s -> mc.level.getEntity(s.a) == null || mc.level.getEntity(s.b) == null);
         camera(mc);
         Wall.tick(mc, mine());
@@ -243,6 +275,7 @@ public final class Stage {
         out++;
         if (s.lead != null) {
             s.lead.tick(mc);
+            turn(mc, s);
             s.lead.taught();
             wasX = mc.player.getYRot();
             wasY = mc.player.getXRot();
@@ -359,7 +392,7 @@ public final class Stage {
             return yours(s, me, you, mine, theirs, my, your, ahead, up);
         }
         // from where eyes really are, a face that's this close is nothing but a nose
-        double near = to.length(), back = Mth.clamp((kiss(s) ? 0.34 : 0.39) - near, 0, 0.26);
+        double near = to.length(), back = Mth.clamp((kiss(s) ? 0.34 : 0.39) - near, 0, s.name.startsWith("near.") ? 0.07 : 0.26);
         to = to.normalize();
         at = at.subtract(to.scale(back));
         // and nobody looks out from inside somebody else's hair
@@ -412,6 +445,10 @@ public final class Stage {
             default -> 0;
         });
         Vec3 look = ahead.scale(1 - k).add(to.scale(k)).normalize();
+        if (s.name.startsWith("near.")) {
+            // it's their face that you look at
+            look = new Vec3(look.x, Math.max(look.y, -0.2), look.z).normalize();
+        }
         if (s.name.equals("kiss.forehead")) {
             // into their hair, and not down past it
             look = new Vec3(look.x, Math.max(look.y, -0.16), look.z).normalize();
@@ -519,7 +556,7 @@ public final class Stage {
         rollO = roll;
         roll += (lean - roll) * 0.35f;
         wideO = wide;
-        wide += ((s.lead != null ? 69 - 11 * Mth.clamp(s.now.lead[Lead.GAP] * 0.4f, 0, 1) : kiss ? 69 : s.name.equals("glass") || s.name.equals("look") ? 60 : Hud.isNear() ? 58 - Math.min(8, s.age * 0.02f) : 66) - wide) * 0.08f;
+        wide += ((s.lead != null ? 69 - 11 * Mth.clamp(s.now.lead[Lead.GAP] * 0.4f, 0, 1) : kiss ? 69 : s.name.startsWith("dine") ? 46 : s.name.equals("glass") || s.name.equals("look") ? 60 : Hud.isNear() ? 58 - Math.min(8, s.age * 0.02f) : 66) - wide) * 0.08f;
         lids(s, q, kiss);
         flipped = false;
     }
@@ -537,7 +574,7 @@ public final class Stage {
         closed = lid > 0.72f ? closed + 1 : 0;
         if (closed > 4) {
             int n = closed % 120;
-            want = s.name.equals("kiss.slow") ? s.age > Wall.DARK && s.age < Wall.OPEN ? 1 : 0.24f * Wall.press(s.age) : s.name.equals("hug.held") ? 0.10f + 0.24f * Wall.breath(s.age) : kiss ? closed < 11 || n > 111 ? 1 : 0.04f + 0.16f * Wall.press(s, s.age) : n > 100 ? 0.9f : 0.2f;
+            want = s.name.equals("near.peck") ? 0.85f : s.name.equals("kiss.slow") ? s.age > Wall.DARK && s.age < Wall.OPEN ? 1 : 0.24f * Wall.press(s.age) : s.name.equals("hug.held") ? 0.10f + 0.24f * Wall.breath(s.age) : kiss ? closed < 11 || n > 111 ? 1 : 0.04f + 0.16f * Wall.press(s, s.age) : n > 100 ? 0.9f : 0.2f;
         } else if (lid > 0.28f && lid <= 0.72f) {
             want = 0.1f;
         }

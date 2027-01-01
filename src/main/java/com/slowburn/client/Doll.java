@@ -127,7 +127,7 @@ public final class Doll {
         Vector3f n = back.transformDirection(new Vector3f(palm)).normalize();
         // a wrist doesn't bend further than this
         Vector3f down = new Vector3f(0, -1, 0);
-        float a = (float) Math.acos(Mth.clamp(f.dot(down), -1, 1)), most = 1.25f;
+        float a = (float) Math.acos(Mth.clamp(f.dot(down), -1, 1)), most = 1.38f;
         if (a > most) {
             f.lerp(down, 1 - most / a).normalize();
             a = most;

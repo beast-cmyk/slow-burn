@@ -25,7 +25,13 @@ final class Lead {
     /** For each hand: how far round their head it is, from the cheek to the back; how high; whether it's there at all; whether it's holding on. */
     static final int ROUND = 6, HIGH = 7, THERE = 8, GRIP = 9, HAND = 4;
     /** Which way each hand is moving, as it's felt by hair; and how far they've opened their eyes. */
-    static final int DRAG = 14, EYES = 18, N = 19;
+    static final int DRAG = 14, EYES = 18;
+    /** How far you've both gone up or down together, how they've tilted their own head, whether they're staying where they are, and how far you've both leant one way. */
+    static final int NOD = 19, HERS = 20, STAY = 21, ALONG = 22, N = 23;
+    /** Whether only you move, or both of you, mouth on mouth. It's remembered from one kiss to the next. */
+    static boolean together;
+    /** How quickly the two of you are turning round. */
+    float turning;
 
     private final float[] to = new float[N], is = new float[N], was = new float[N];
     private float lastX, lastY, moved;
@@ -38,7 +44,8 @@ final class Lead {
     /** From nothing, a few inches away; or out of a kiss that was going on already. */
     Lead(boolean near) {
         this.to[GAP] = near ? 0.05f : 2.6f;
-        this.to[TILT] = 0.8f;
+        this.to[TILT] = this.to[HERS] = 0.8f;
+        this.to[STAY] = together ? 0 : 1;
         this.to[EYES] = near ? 0 : 1;
         for (int h = 0; h < 2; h++) {
             this.to[ROUND + h * HAND] = 0.16f;
@@ -94,6 +101,12 @@ final class Lead {
         go(dx, dy, free && mc.options.keyAttack.isDown(), free && mc.options.keyUse.isDown(), right ? 0 : left ? 1 : -1, free ? axis(mc.options.keyUp.isDown(), mc.options.keyDown.isDown()) : 0, free ? axis(mc.options.keyRight.isDown(), mc.options.keyLeft.isDown()) : 0);
     }
 
+    /** Your own feet have turned as well. */
+    void round(Minecraft mc, float by) {
+        this.lastX += by;
+        mc.player.setYRot(mc.player.getYRot() + by);
+    }
+
     private static int axis(boolean more, boolean less) {
         return (more ? 1 : 0) - (less ? 1 : 0);
     }
@@ -128,6 +141,15 @@ final class Lead {
         } else {
             // sliding goes across their face, and it's slower where there's something to stay for
             float k = 0.085f * (click ? 0.45f : 1);
+            if (together) {
+                // wherever you go, they come along, and their lips stay on yours
+                t[X] *= 0.8f;
+                t[Y] *= 0.8f;
+                this.turning += (Mth.clamp(dx * 0.55f, -7, 7) - this.turning) * 0.35f;
+                t[TILT] = Mth.clamp(t[TILT] + dx * 0.014f, -1, 1);
+                t[NOD] = Mth.clamp(t[NOD] * 0.985f - dy * 0.045f, -1, 1);
+                dx = dy = 0;
+            }
             t[X] = Mth.clamp(t[X] + dx * k, -2.7f, 2.7f);
             t[Y] = Mth.clamp(t[Y] - dy * k, -1.3f, 5.4f);
             if (slid < 0.3f) {
@@ -138,6 +160,9 @@ final class Lead {
                     t[Y] += (s[1] - t[Y]) * 0.09f;
                 }
             }
+        }
+        if (!together || hand >= 0) {
+            this.turning *= 0.7f;
         }
         for (int h = 0; h < 2; h++) {
             if (hand != h) {
@@ -155,6 +180,16 @@ final class Lead {
             this.lent = 0;
         }
         // closer, or back. A kiss gets there by itself
+        if (together) {
+            t[ALONG] = Mth.clamp(t[ALONG] * 0.97f + closer * 0.11f, -1, 1);
+            if (t[GAP] < 0.5f) {
+                // there's no getting away from them like this
+                closer = 0;
+            }
+        } else {
+            t[ALONG] *= 0.9f;
+            t[NOD] *= 0.9f;
+        }
         float gap = t[GAP] - closer * 0.16f;
         if (click || other) {
             gap = Math.min(gap, 0) * 0.5f + Math.max(0, gap - 0.45f);
@@ -168,6 +203,8 @@ final class Lead {
         }
         t[GAP] = Mth.clamp(gap, closer > 0 ? -0.12f : 0, 5);
         t[TILT] = Mth.clamp(t[TILT] + tilt * 0.09f, -1, 1);
+        t[HERS] = together ? t[HERS] + (t[TILT] - t[HERS]) * 0.25f : Math.abs(t[HERS]) < 0.5f ? t[HERS] + 0.05f : t[HERS];
+        t[STAY] = together ? 0 : 1;
         t[LIPS] = click ? 1 : 0;
         lead(click, other);
         // how quickly each of them gets there
@@ -175,7 +212,9 @@ final class Lead {
             float q = switch (i) {
                 case X, Y -> 0.34f;
                 case GAP -> 0.20f;
-                case TILT -> 0.16f;
+                case TILT, HERS -> 0.16f;
+                case NOD, ALONG -> 0.14f;
+                case STAY -> 0.1f;
                 case LIPS -> click ? 0.30f : 0.42f;
                 case THEIRS -> 0.24f;
                 case EYES -> 0.12f;
@@ -393,9 +432,10 @@ final class Lead {
     static void head(Pose q, float[] l, float t) {
         float near = Mth.clamp(1.5f - l[GAP] * 0.5f, 0, 1), side = Mth.clamp(l[X] / 2.1f, -1, 1), up = Mth.clamp(l[Y] / 4.7f, -0.3f, 1), mouth = lips(l);
         // whoever's cheek it is turns it to you
-        q.v[Pose.HT] += near * 27 * side * (1 - 0.6f * mouth) - 14 * l[TILT] * near * mouth;
-        q.v[Pose.HB] += near * (20 * Math.max(0, up) + 9 * Math.min(0, up)) - 2;
-        q.v[Pose.HS] += near * 15 * l[TILT] * mouth;
+        float give = 1 - 0.72f * l[STAY];
+        q.v[Pose.HT] += near * 27 * side * (1 - 0.6f * mouth) * give - 14 * l[HERS] * near * mouth;
+        q.v[Pose.HB] += near * (20 * Math.max(0, up) + 9 * Math.min(0, up)) * give - 2 - 17 * l[NOD];
+        q.v[Pose.HS] += near * 15 * l[HERS] * mouth;
         for (int h = 0; h < 2; h++) {
             int o = h * HAND;
             float s = h == 0 ? 1 : -1, there = l[THERE + o], cheek = there * Mth.clamp(1.6f - l[ROUND + o] * 2, 0, 1);
@@ -444,7 +484,13 @@ final class Lead {
         seen = 0;
     }
 
-    private static final String[] HOW = { "slide", "click", "other", "near", "tilt", "right", "left", "grip", "end", "hide" };
+    private static final String[] HOW = { "slide", "click", "other", "near", "tilt", "right", "left", "grip", "end", "hide", "mode" };
+
+    /** Only you, or the two of you. */
+    static void change() {
+        together = !together;
+        Hud.note(Component.translatable(together ? "slowburn.yours.both.on" : "slowburn.yours.only.on"));
+    }
 
     void draw(GuiGraphics g, Font f, int w, int h, float pt) {
         float[] l = at(pt);
@@ -466,7 +512,7 @@ final class Lead {
         }
         int a = (int) (255 * Mth.clamp(Math.min(this.age / 12f, 1), 0, 1)), y = h / 14 + 6;
         for (String s : HOW) {
-            Component c = Component.translatable("slowburn.yours." + s);
+            Component c = Component.translatable("slowburn.yours." + (s.equals("mode") ? together ? "both" : "only" : s));
             g.drawString(f, c, w - 8 - f.width(c), y, a * 3 / 4 << 24 | 0xFFE2E8, true);
             y += 11;
         }

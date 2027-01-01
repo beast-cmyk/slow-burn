@@ -181,6 +181,21 @@ public final class Street {
         }
         for (ServerPlayer p : level.players()) {
             String on = null;
+            // it's small, up in the wheel: nobody can walk away from anybody there, so it has to let you down whatever you're doing
+            Vec3 car = t.at("lift.wheel.1", null), top = t.at("lift.needle.1", null);
+            boolean wheel = car != null && Math.abs(car.x - 1 - p.getX()) < 2.6 && Math.abs(car.z - 1 - p.getZ()) < 2.6 && Math.abs(car.y - p.getY()) < 3, needle = top != null && top.distanceToSqr(p.position()) < 15 * 15 && Math.abs(top.y - p.getY()) < 2;
+            boolean busy = com.slowburn.love.Duo.busy(p) || com.slowburn.love.Talk.of(p) != null && !com.slowburn.love.Talk.easy(p);
+            if (!busy && (wheel || needle) && (p.tickCount + p.getId()) % 120 == 0) {
+                p.displayClientMessage(net.minecraft.network.chat.Component.translatable(wheel ? "slowburn.lift.wheel" : "slowburn.lift.needle"), true);
+            }
+            if (wheel && p.isShiftKeyDown() && busy && com.slowburn.love.Talk.waits(p)) {
+                // that's an answer as well
+                com.slowburn.love.Talk.leave(p);
+                busy = false;
+            }
+            if (wheel && p.isShiftKeyDown()) {
+                on = "lift.wheel.0";
+            }
             for (String l : LIFTS) {
                 for (int i = 0; i < 2; i++) {
                     Vec3 a = t.at("lift." + l + "." + i, null);
@@ -189,7 +204,7 @@ public final class Street {
                     }
                 }
             }
-            if (on == null || com.slowburn.love.Talk.of(p) != null || com.slowburn.love.Duo.busy(p)) {
+            if (on == null || busy) {
                 IN.remove(p.getUUID());
                 continue;
             }
@@ -206,7 +221,7 @@ public final class Street {
                 Vec3 was = p.position();
                 p.teleportTo(level, to.x, to.y, to.z, t.yaw(on + ".out"), 0);
                 // whoever was walking with you got in as well
-                for (com.slowburn.person.Person w : level.getEntitiesOfClass(com.slowburn.person.Person.class, new AABB(was, was).inflate(8), w -> w.following(p))) {
+                for (com.slowburn.person.Person w : level.getEntitiesOfClass(com.slowburn.person.Person.class, new AABB(was, was).inflate(8), w -> w.following(p) || w == com.slowburn.love.Talk.with(p) || wheel && w.distanceToSqr(was) < 14)) {
                     w.moveTo(to.x, to.y, to.z, t.yaw(on + ".out"), 0);
                 }
             }

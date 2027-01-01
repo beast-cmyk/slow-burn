@@ -75,6 +75,10 @@
  "slowburn.yours.grip": "...and click: hold on gently",
  "slowburn.yours.end": "SPACE: finish",
  "slowburn.yours.hide": "H: hide this",
+ "slowburn.yours.only": "G: only you move [now]",
+ "slowburn.yours.both": "G: you move together [now]",
+ "slowburn.yours.only.on": "They stay still. Only you move",
+ "slowburn.yours.both.on": "You move together. Their lips stay on yours",
  "slowburn.view": "Press %s to see it from outside",
  "slowburn.view.in": "Through your own eyes",
  "slowburn.view.out": "From outside",
@@ -93,5 +97,7 @@
  "slowburn.city.done": "The city is open. Follow Harbour Street north from the square, and look up.",
  "slowburn.city.none": "There isn't a town yet. Read the letter first.",
  "slowburn.lift.up": "Going up",
- "slowburn.lift.down": "Going down"
+ "slowburn.lift.down": "Going down",
+ "slowburn.lift.wheel": "Hold Shift to get down, or stand on the glowing block",
+ "slowburn.lift.needle": "To go down, stand on the glowing block in the middle"
 }

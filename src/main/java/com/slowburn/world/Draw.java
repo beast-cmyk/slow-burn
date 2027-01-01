@@ -739,6 +739,8 @@ final class Draw {
         }
         box(0, 19, 0, 0, 20, 0, Blocks.SEA_LANTERN);
         door(0, 1, -4, Direction.SOUTH, Blocks.SPRUCE_DOOR);
+        // the wall's thick, and heads have to get through it as well
+        box(0, 1, -3, 0, 2, -3, Blocks.AIR);
         bed(1, 1, 0, Direction.EAST, Blocks.LIGHT_BLUE_BED);
         put(-2, 1, -1, Blocks.POTTED_BLUE_ORCHID);
         spot("lighthouse", 0, 1, -5, 180);
