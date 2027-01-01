@@ -137,6 +137,19 @@ public class Check {
     private static final String[] HOLD = { "60 hands out", "150 hug.long out", "260 dance out", "380 dance.near out", "490 kiss.slow out", "800 dance in", "880 hands in", "960" };
 
     private void show(Minecraft mc, MinecraftServer s, ServerPlayer p, Step k) {
+        // nobody's talking, so somebody has to say that it goes on
+        s.execute(() -> {
+            Duo d = Duo.of(p);
+            if (d != null) {
+                try {
+                    java.lang.reflect.Field f = Duo.class.getDeclaredField("age");
+                    f.setAccessible(true);
+                    f.setInt(d, 0);
+                } catch (ReflectiveOperationException e) {
+                    LOG.error("SBCHECK can't hold on", e);
+                }
+            }
+        });
         if (this.since == 4) {
             s.execute(() -> {
                 Talk.leave(p);

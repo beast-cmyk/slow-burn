@@ -181,6 +181,7 @@ public final class Pair {
     /** How thick what they're wearing is. */
     private static final float WOOL = 0.16f, SOFT = 0.05f;
     private static final int TURNS = 9;
+    private static final float HOLD = 1.6E-5f;
 
     /** Put a hand down, with the elbow out of everybody's way, and the palm on top of whatever's under it. */
     private static void rest(Grasp g, Solid me, Solid you, int n) {
@@ -199,7 +200,7 @@ public final class Pair {
             float a = (i - TURNS / 2) * 26;
             put(g, new Vector3f(g.pole).rotateAxis(a * Mth.DEG_TO_RAD, way.x, way.y, way.z));
             me.arm(h);
-            cost[i] = bump(g, me, you) + a * a * 1.2E-6f + (Float.isNaN(d.turn[h]) ? 0 : (a - d.turn[h]) * (a - d.turn[h]) * 1.6E-5f);
+            cost[i] = bump(g, me, you) + a * a * 1.2E-6f + (Float.isNaN(d.turn[h]) ? 0 : (a - d.turn[h]) * (a - d.turn[h]) * HOLD);
             least = Math.min(least, cost[i]);
         }
         float all = 0, turn = 0;
