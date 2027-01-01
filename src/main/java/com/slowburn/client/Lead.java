@@ -29,7 +29,7 @@ final class Lead {
 
     private final float[] to = new float[N], is = new float[N], was = new float[N];
     private float lastX, lastY, moved;
-    private int age, still, turn, place = -1, closed, lent, asked, there, quiet = 99;
+    private int age, still, turn, place = -1, closed, lent, asked, hung, there, quiet = 99;
     private final int[] hand = { -1, -1 };
     private boolean first = true, kissing, theirs, grip;
     private final int[] rest = new int[2];
@@ -75,7 +75,7 @@ final class Lead {
 
     /** Places that a mouth finds by itself when it's nearly there: lips, their corners, cheeks, the nose, the forehead, eyelids, the chin. */
     private static final float[][] SPOTS = { { 0, 0, 0 }, { 0.95f, 0.02f, 1 }, { -0.95f, 0.02f, 1 }, { 2.15f, 0.9f, 2 }, { -2.15f, 0.9f, 2 }, { 0, 1.15f, 3 }, { 0, 4.7f, 4 }, { 1.25f, 2.75f, 5 }, { -1.25f, 2.75f, 5 }, { 0, -1.05f, 6 } };
-    static final int LIPS_ = 0, CHEEK = 2, FACE_ = 7, EAR = 8, HAIR = 9, BACK = 10, HOLD = 11, AWAY = 12, CHIN = 13;
+    static final int LIPS_ = 0, CHEEK = 2, FACE_ = 7, EAR = 8, HAIR = 9, BACK = 10, HOLD = 11, AWAY = 12, CHIN = 13, ALMOST = 14;
 
     void tick(Minecraft mc) {
         float dx = this.first ? 0 : Mth.wrapDegrees(mc.player.getYRot() - this.lastX), dy = this.first ? 0 : mc.player.getXRot() - this.lastY;
@@ -263,6 +263,13 @@ final class Lead {
                 this.place = p;
                 this.there = 0;
                 Keys.ask(AskMsg.TOUCH, p);
+            }
+        } else if (this.is[GAP] > 0.45f && this.is[GAP] < 1.5f && lips(this.is) > 0.5f && this.place != ALMOST && this.age > 40) {
+            // a breath away from it, and staying there
+            if (++this.hung > 24) {
+                this.hung = 0;
+                this.place = ALMOST;
+                Keys.ask(AskMsg.TOUCH, ALMOST);
             }
         } else if (this.is[GAP] > 2.2f && this.place >= 0 && this.age > 60) {
             this.place = -1;

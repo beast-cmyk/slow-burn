@@ -10,6 +10,8 @@
  "key.slowburn.diary": "Your diary (people and clothes)",
  "slowburn.pick": "Click, or press %s",
  "slowburn.near": "Wait until they look at your mouth... then lean in (mouse forward), or SPACE",
+ "slowburn.nigh": "A breath away. SPACE, click or lean in to kiss them",
+ "slowburn.nigh.back": "Or don't move, and see who gives in first. BACKSPACE, or slide back, to pull away",
  "slowburn.near.back": "BACKSPACE to step back",
  "slowburn.oops": "Oops",
  "slowburn.leave": "Press Backspace to let go.",
@@ -77,6 +79,7 @@
  "slowburn.view.in": "Through your own eyes",
  "slowburn.view.out": "From outside",
  "slowburn.title.kiss": "%s is kissing you",
+ "slowburn.title.almost": "%s is a breath away",
  "slowburn.title.hold": "%s is holding you",
  "slowburn.title.dance": "%s is dancing with you",
  "slowburn.title.hands": "%s is holding your hand",
@@ -90,5 +93,7 @@
  "slowburn.city.done": "The city is open. Follow Harbour Street north from the square, and look up.",
  "slowburn.city.none": "There isn't a town yet. Read the letter first.",
  "slowburn.lift.up": "Going up",
- "slowburn.lift.down": "Going down"
+ "slowburn.lift.down": "Going down",
+ "slowburn.lift.wheel": "Hold Shift to get down, or stand on the glowing block",
+ "slowburn.lift.needle": "To go down, stand on the glowing block in the middle"
 }

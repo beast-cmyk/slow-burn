@@ -180,5 +180,7 @@ own slow.1 = Slowly, then. There are more nerves in your lips than nearly anywhe
 own slow.2 = The tingling is quite normal. It may last for hours. ... I hope that it lasts for hours.
 own glass.2 = Thirty-four degrees, at a guess. Hands always run cold. ... I'm not taking your temperature. I don't know why I said that. Stay there.
 own wall.photo = For your records, I assume. || I was in the middle of a word. I look like a trout in the middle of a word. Delete it. ... Don't delete it.
+own dare = A test of self-control, is it? I'm a doctor. I've got plenty. // * She hasn't.
+own tease = That's cruel, and I'm fairly sure it's bad for the heart. Mine's doing a hundred and twelve.
 own yours.1 = I'll hold still. I tell everybody else to. I've no idea how they manage it.
 own yours.2 = Good hands. Steady. Considerably steadier than mine are now.

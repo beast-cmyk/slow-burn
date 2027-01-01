@@ -47,6 +47,16 @@ Kisses, hugs, dances and dates are in first person: you see their face come clos
 
 Nothing in a computer can touch you, so what you feel is up to you and your imagination. This does its best to help.
 
+## Almost
+
+Your noses touch, and you both stop. There's room between your lips for a breath, and that's all.
+
+* Ask for it: pick "Almost kiss them.", or type *almost kiss me* or *tease me*. Sometimes it happens by itself, just when you thought that you were being kissed, and quite often before the very first time.
+* **Kiss them:** Space, a click, or lean in with the mouse or touchpad.
+* **Don't move**, and see who gives in first. The faster their heart's going, the sooner it's them.
+* **Pull away, smiling:** Backspace, or slide back. They follow your mouth, and find that it's gone.
+* Now and then somebody interrupts. You can pick up where you left off.
+
 ## A kiss that's yours
 
 You lead it, and they answer. Pick "Kiss them your own way.", type *let me kiss you* or *I want to touch your hair*, or just left-click in the middle of any kiss on the lips to take it over.
@@ -89,6 +99,7 @@ Everybody has the shape, the face and the hands of a real person. Lips shape the
 
 Follow Harbour Street north from the square. There are avenues with cars, taxis and buses, a train over the second street, and crowds who walk, stop and stare, and have something to say when you right-click them. Step onto the light at the foot of the Needle or the big wheel to go up, and onto the one at the top to come down.
 
+* To get down from the big wheel, hold Shift, or stand on the glowing block. The glowing block in the middle of the Needle takes you down as well. If it's your turn to say something while somebody's holding you, you can simply walk, and they let go.
 * A new town gets its city by itself. In a world whose town was built with an older version, click **Build the city** in the chat when you join, or use `/slowburn city`. It takes the land to the north of the square (about 230 by 150 blocks), so move anything you've built there first.
 * Fewer people and cars, for a slower computer: `crowd` and `cars` in `config/slowburn-common.toml`. No city at all: `city = false`.
 

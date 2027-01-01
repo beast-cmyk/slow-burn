@@ -131,6 +131,33 @@ a 62 gy=0
 b 44 gy=-1 ts=-3
 b 76 gy=0
 ab 100 ts=0
+clip almost 180 loop
+a 0 z=-5.6 meet=1 gap=0.62 pucker=0.2 raf=4 laf=4 re=10 le=10 rao=3 lao=3 tb=6 hb=5 hs=9 ht=-10 lid=0.5 gy=-1 blush=0.95 smile=0.12 open=0.45 brow=0.15 rh.shoulder=1 lh.cheek=1
+b 0 z=-5.6 meet=1 pucker=0.2 raf=4 laf=4 re=10 le=10 rao=3 lao=3 tb=6 hb=3 hs=9 ht=10 lid=0.4 gy=-1 blush=0.8 smile=0.1 open=0.3 rh.waist=1 lh.cheek=1
+a 34 gap=0.34 lid=0.62 gy=-1
+a 52 gy=0 lid=0.34
+b 60 hs=7 lid=0.5
+a 74 gy=-1 lid=0.6
+a 92 gap=0.10 lid=0.95 pucker=0.34 open=0.3 hs=12 brow=0.35
+b 92 lid=0.72 pucker=0.3 hs=11
+a 106 gap=0.14 lid=0.95 pucker=0.36
+a 124 gap=0.46 lid=0.42 pucker=0.2 open=0.5 gy=-1 smile=0.3 brow=0.1
+b 124 lid=0.4 pucker=0.2 hs=8
+a 150 gap=0.28 lid=0.6 hs=8 smile=0.15
+a 180 gap=0.62 lid=0.5 hs=9 pucker=0.2 open=0.45 smile=0.12 brow=0.15
+b 180 lid=0.4 hs=9 pucker=0.2
+clip almost.tease 90
+a 0 z=-5.6 meet=0 pucker=0.3 raf=4 laf=4 re=10 le=10 rao=3 lao=3 tb=6 hb=5 hs=9 ht=-8 lid=0.9 blush=1 smile=0.1 open=0.3 rh.shoulder=1 lh.cheek=1 rh.heart=0
+b 0 z=-5.9 raf=4 laf=4 re=10 le=10 rao=3 lao=3 tb=5 hb=3 hs=9 ht=8 lid=0.3 smile=0.3 blush=0.6 rh.waist=1 lh.cheek=1
+b 20 z=-6.8 tb=-1 hb=-3 hs=2 ht=0 smile=0.95 lid=0.15 gy=0 rh.waist=0
+a 24 z=-5.2 tb=9 hb=-2 lid=1 pucker=0.75 open=0.1 hs=6 ht=0 rh.shoulder=1
+a 42 z=-5.2 tb=9 lid=1 pucker=0.7 lh.cheek=1 rh.shoulder=1
+b 50 lh.cheek=1
+a 52 lid=-0.3 pucker=0.1 open=0.35 brow=0.7 gy=0 tb=6 z=-5.6 rh.heart=0
+a 68 smile=0.9 lid=0.25 brow=0.1 blush=1.15 hb=8 tb=3 z=-6.4 gy=0 rh.shoulder=0 lh.cheek=0 rh.heart=1
+b 74 lh.cheek=0
+a 90 z=-7.4 tb=1 rh.heart=1
+b 90 z=-7.9 tb=0 smile=0.7
 clip kiss.first 250
 ab 0 z=-9.5 raf=4 laf=4 re=10 le=10 rao=3 lao=3 blush=0.35
 a 0 hb=6 smile=0.5

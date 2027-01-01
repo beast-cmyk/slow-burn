@@ -186,6 +186,36 @@
 : @after.deep
 !wait:20 stop tune:off
 # end
+== almost often
+!clip:look mood:shy tune:tender wait:12
+: @dare
+!nearly:
+# kissed
+!after:
+# tease
+.
+# parted
+!stop tune:off
+== almost.again often
+!mood:flustered wait:16
+: @broke
+? "Where were we?" | heat+10 love+6 mood:flustered | again
+? (Laugh until you have to hold on to each other.) | love+10 mood:happy | laugh
+# again
+* {They} look{s} up the road, and down the road, and then at you.
+!tune:tender nearly:again
+# kissed
+.
+# laugh
+!clip:hug wait:70 stop tune:off
+.
+# tease
+.
+# parted
+!stop tune:off
+== after.first often
+: @after.first
+!mood:love hearts
 == glass often
 !clip:look mood:shy tune:tender wait:20
 : @glass.1
@@ -1036,6 +1066,7 @@ own title.doorway = Take the long way home. (a little trespassing)
 # home
 !fact:the_big_wheel_stopped_with_the_two_of_you_at_the_very_top last:the_big_wheel
 !love+22 tune:off stop mood:love
+!fade:Back_on_the_ground go:fair wait:24
 .
 
 == date.aquarium city often
@@ -1404,5 +1435,7 @@ own wall.back = You're back. Everything stopped, just now. The gulls stopped in 
 own wall.late = It's {clock}, where you are. I'd keep you until breakfast, but I like you better rested. Go to bed. I'm not going anywhere, I promise. || Do you know that it's {clock}, out there? Sleep. I'll be here, and I'll be exactly this pleased to see you.
 own wall.numbers = What's all that writing in front of your face? Is that... is that how tall I am? || You've got numbers all over you. Is that what I look like, from out there? Sums?
 own wall.still = You've gone very still. Have you put me down to make tea? Good. Have some water as well. || Are you still there? You needn't say anything. I'll just stand here with you.
+own dare = Closer. A bit closer. ... There. Stop there.
+own tease = That's not fair. I'd shut my eyes.
 own yours.1 = Go on, then. I won't do a thing. Well. I'll try not to.
 own yours.2 = ... You took your time. I didn't mind. I didn't mind at all.

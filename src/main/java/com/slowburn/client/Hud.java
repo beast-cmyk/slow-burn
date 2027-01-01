@@ -23,7 +23,7 @@ public final class Hud {
     /** Fresh from a beat, and warm from a kiss. */
     static float beat, warm;
     private static float beatO, warmO, heat;
-    private static boolean near;
+    private static boolean near, nigh;
     private static int nearFor, steps, stepOf, dir, left, whole;
     private static float good, bad;
     static boolean dancing;
@@ -66,8 +66,9 @@ public final class Hud {
         shown = 110;
     }
 
-    static void near(int h) {
+    static void near(int h, boolean n) {
         near = true;
+        nigh = n;
         nearFor = 0;
         heat = h / 100f;
     }
@@ -78,6 +79,9 @@ public final class Hud {
 
     /** Whether this is the moment for it: they've looked at your mouth. */
     static boolean ripe() {
+        if (near && nigh) {
+            return nearFor > 24;
+        }
         int t = nearFor % 100;
         return near && nearFor > 24 && t >= 22 && t <= 72;
     }
@@ -206,8 +210,8 @@ public final class Hud {
         if (near) {
             int s = 18 + Math.round(b * 7);
             blit(g, w / 2 - s / 2, h / 14 + 20 - s / 2, s, 0, 1, 0.35f, 0.45f, 0.95f);
-            centre(g, font, Component.translatable("slowburn.near"), w / 2, h / 14 + 36, 0xFFFFDDE4);
-            centre(g, font, Component.translatable("slowburn.near.back"), w / 2, h / 14 + 47, 0x90FFDDE4);
+            centre(g, font, Component.translatable(nigh ? "slowburn.nigh" : "slowburn.near"), w / 2, h / 14 + 36, 0xFFFFDDE4);
+            centre(g, font, Component.translatable(nigh ? "slowburn.nigh.back" : "slowburn.near.back"), w / 2, h / 14 + 47, 0x90FFDDE4);
         }
         if (noteFor > 4 && note != null) {
             g.drawString(font, note, w - 8 - font.width(note), h - h / 14 - 14, Math.min(255, noteFor * 12) << 24 | 0xFFDDE4, true);

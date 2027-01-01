@@ -25,6 +25,7 @@ public final class Duo {
     public float yaw, spin;
     public String clip;
     public int age;
+    private int idle;
     private boolean over;
 
     private Duo(ServerPlayer you, LivingEntity them) {
@@ -179,6 +180,15 @@ public final class Duo {
             if (d.you.isRemoved() || d.them.isRemoved() || !d.them.isAlive() || !d.you.isAlive() || d.you.level() != d.them.level()) {
                 d.end();
                 continue;
+            }
+            if (d.them instanceof Person && Talk.of(d.you) == null) {
+                // nobody's holding you for any reason: then nobody should
+                if (++d.idle > 40) {
+                    d.end();
+                    continue;
+                }
+            } else {
+                d.idle = 0;
             }
             d.yaw += d.spin;
             Vec3 f = ahead(d.yaw).scale(0.42);

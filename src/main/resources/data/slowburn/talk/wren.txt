@@ -188,5 +188,7 @@ own slow.1 = I want to do it so slowly that I notice all of it. I miss bits, whe
 own slow.2 = It's still on. My mouth's still on, like a lamp. Is yours still on?
 own glass.2 = You're so much bigger than the window. And you've got a whole weather in your hand.
 own wall.photo = You put me in a little square! Am I still in there as well? Is she all right? || Will you look at it when it's dark? Then I'll have been a light for somebody again.
+own dare = Nearly is my favourite. It's what the moon does with the water.
+own tease = You went away! You were right here, and then you were a little bit over there!
 own yours.1 = I'll be the shore, and you be the sea. You come in whenever you like.
 own yours.2 = You went everywhere! I didn't know that I had so many places.

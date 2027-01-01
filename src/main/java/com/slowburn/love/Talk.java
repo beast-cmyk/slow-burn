@@ -55,6 +55,8 @@ public final class Talk {
     private final java.util.ArrayDeque<String> todo = new java.util.ArrayDeque<>();
     // holding still, a breath away from each other
     private int near = -1, beats;
+    /** Whether there's only a breath left between you, and which day that last happened by itself. */
+    private boolean nigh;
     private String nearDone;
     private boolean leaning;
     // the steps of a dance: which one is asked for, how long is left, how many were right
@@ -649,9 +651,36 @@ public final class Talk {
     public static void away(ServerPlayer p) {
         Talk t = of(p);
         if (t != null && t.near >= 0 && !t.open.isEmpty()) {
-            t.parted("back");
+            t.parted(t.nigh ? "tease" : "back");
         } else {
             leave(p);
+        }
+    }
+
+    /** Whether there's nothing going on just now that a step or two would spoil. */
+    public static boolean easy(ServerPlayer p) {
+        Talk t = of(p);
+        return t != null && t.scene == null && t.near < 0 && t.step < 0 && t.todo.isEmpty() && t.telling.isEmpty();
+    }
+
+    /** Whether it's up to the player to say or pick something. */
+    public static boolean waits(ServerPlayer p) {
+        Talk t = of(p);
+        return t != null && t.near < 0 && t.step < 0 && (t.turn || !t.open.isEmpty());
+    }
+
+    /** Whoever they're talking to. */
+    public static Person with(ServerPlayer p) {
+        Talk t = of(p);
+        return t == null ? null : t.them;
+    }
+
+    /** They want to use their own feet again. */
+    public static void loose(ServerPlayer p) {
+        Talk t = of(p);
+        Duo d = Duo.of(p);
+        if (d != null && (t == null || waits(p))) {
+            d.end();
         }
     }
 
@@ -964,6 +993,15 @@ public final class Talk {
             case "petals" -> level.sendParticles(ParticleTypes.CHERRY_LEAVES, this.you.getX(), this.you.getY() + 4, this.you.getZ(), 80, 4, 1.5, 4, 0.02);
             case "date" -> this.bond.dateDay = day(this.you);
             case "kiss" -> kissed(v);
+            case "nearly" -> {
+                this.nearDone = "";
+                this.again = v.equals("again");
+                if (this.again) {
+                    this.bond.flags.remove("almost");
+                }
+                nigh();
+            }
+            case "after" -> afterwards();
             case "near" -> {
                 // a breath away. it goes on to "kissed", "turned" or "broke"
                 this.near = 0;
@@ -1109,10 +1147,14 @@ public final class Talk {
         }
         this.near++;
         // the heart: faster with every breath
-        int every = Math.max(9, 24 - this.near / 14 - this.bond.heat / 14);
+        int every = Math.max(9, 24 - this.near / 14 - this.bond.heat / 14 - (this.nigh ? 4 : 0));
         if (this.near % every == 0) {
             this.you.playNotifySound(Reg.HEART.get(), SoundSource.PLAYERS, Math.min(1.3f, 0.5f + this.near / 260f), 1 + this.near / 700f);
             Net.to(this.you, "beat");
+        }
+        if (this.nigh) {
+            breath();
+            return;
         }
         if (this.near % 100 == 0) {
             this.bond.heat(3);
@@ -1132,6 +1174,11 @@ public final class Talk {
 
     /** The moment has been tried. In the clip they look at your mouth from about the 20th tick to the 66th of every hundred. */
     private void lean() {
+        if (this.nigh) {
+            // it was only ever a breath away
+            begun();
+            return;
+        }
         int t = this.near % 100;
         boolean good = t >= 15 && t <= 78;
         if (!would()) {
@@ -1140,8 +1187,88 @@ public final class Talk {
         } else if (!good && !this.bond.together() && this.bond.kisses < 3 && this.bond.flags.add("early")) {
             // only ever once: the next time they're ready for it
             parted("early");
+        } else if (stops()) {
+            act("{who} stops, just before your lips touch.");
+            nigh();
         } else {
             begun();
+        }
+    }
+
+    /** Now and then it's nearly a kiss first: once before the very first one, and after that not every day. */
+    private boolean stops() {
+        Bond b = this.bond;
+        if (!this.nearDone.isEmpty() || b.flags.contains("fight") || b.hurt >= 30) {
+            return false;
+        }
+        RandomSource r = this.you.getRandom();
+        if (b.kisses == 0) {
+            return r.nextInt(100) < 55 && b.flags.add("nigh");
+        }
+        String today = "" + day(this.you);
+        if (today.equals(b.mem.get("nighday")) || r.nextInt(100) >= 18) {
+            return false;
+        }
+        b.mem.put("nighday", today);
+        return true;
+    }
+
+    /** So near that it would only take a breath. Whoever can't bear it any longer has lost. */
+    private void nigh() {
+        this.near = 0;
+        this.beats = 0;
+        this.leaning = false;
+        this.nigh = true;
+        Duo.play(this.you, this.them, "almost", 0);
+        CompoundTag t = new CompoundTag();
+        t.putInt("heat", Math.max(60, this.bond.heat));
+        t.putBoolean("nigh", true);
+        Net.to(this.you, "near", t);
+        tell("almost");
+        List<Choice> l = new ArrayList<>();
+        l.add(new Choice("Kiss {them}.", this::lean));
+        l.add(new Choice("Stay there. Make {them} wait.", this::linger));
+        l.add(new Choice("Pull away, smiling.", () -> parted("tease")));
+        ask(l);
+    }
+
+    private void linger() {
+        this.bond.heat(8);
+        List<Choice> l = new ArrayList<>();
+        l.add(new Choice("Kiss {them}.", this::lean));
+        l.add(new Choice("Pull away, smiling.", () -> parted("tease")));
+        ask(l);
+    }
+
+    /** What happens if nobody moves. */
+    private void breath() {
+        int most = Math.max(300, 620 - this.bond.heat * 3);
+        if (this.near % 100 == 0) {
+            this.bond.heat(4);
+        }
+        if (this.near == 190 && !this.again && !("" + day(this.you)).equals(this.bond.mem.get("brokeday")) && this.you.getRandom().nextInt(100) < (this.bond.kisses == 0 ? 30 : 14)) {
+            this.bond.mem.put("brokeday", "" + day(this.you));
+            parted("broken");
+        } else if (this.near >= most) {
+            act("{who} gives in first.");
+            love(6);
+            this.bond.fact(day(this.you), "you both stopped a breath away from a kiss to see who'd give in first, and you did");
+            begun();
+        }
+    }
+
+    /** Whether you've been interrupted already, and this is the second try. */
+    private boolean again;
+    private String last = "";
+
+    /** What they say after that kiss. */
+    private void afterwards() {
+        Script.Scene s = Script.get(this.who, "after." + this.last);
+        if (s == null) {
+            s = Script.get(this.who, "after");
+        }
+        if (s != null) {
+            go(s);
         }
     }
 
@@ -1172,10 +1299,12 @@ public final class Talk {
     /** Lips have met. */
     private void begun() {
         this.near = -1;
+        this.nigh = this.again = false;
         this.open.clear();
         Net.to(this.you, "asked");
         Net.to(this.you, "met");
         String kind = kind();
+        this.last = kind;
         kissed(kind);
         if (!jump("kissed") && this.scene == null) {
             Script.Scene s = Script.get(this.who, "after." + kind);
@@ -1267,7 +1396,7 @@ public final class Talk {
     private boolean yours;
     private int touched = -1, touchedAt;
     private final Set<Integer> places = new HashSet<>();
-    private static final String[] PLACES = { "lips", "corner", "cheek", "nose", "forehead", "eyelid", "chin", "face", "ear", "hair", "back", "hold", "away", "tip" };
+    private static final String[] PLACES = { "lips", "corner", "cheek", "nose", "forehead", "eyelid", "chin", "face", "ear", "hair", "back", "hold", "away", "tip", "almost" };
 
     /** Out of a kiss that's going on already: from here, it's theirs. */
     public static void take(ServerPlayer p) {
@@ -1303,6 +1432,7 @@ public final class Talk {
     /** Not this time. */
     private void parted(String why) {
         this.near = -1;
+        this.nigh = this.again = false;
         this.telling.clear();
         this.open.clear();
         Net.to(this.you, "asked");
@@ -1323,6 +1453,53 @@ public final class Talk {
                 this.bond.heat(6);
                 feelLater("Too soon. You both laugh, badly, at nothing.");
                 speak("@early");
+            }
+            case "tease" -> {
+                Duo.play(this.you, this.them, "almost.tease", 0);
+                this.wait = 60;
+                this.bond.heat(14);
+                love(5);
+                this.bond.fact(day(this.you), "the player nearly kissed you, and pulled away at the last moment, to tease you");
+                this.them.feel(Mood.FLUSTERED);
+                feelLater(Tell.one("almost.away"));
+                speak("@tease");
+                does("wait:10 stop tune:off");
+            }
+            case "broken" -> {
+                Duo d = Duo.of(this.you);
+                if (d != null) {
+                    d.end();
+                }
+                this.bond.heat(14);
+                if (this.bond.kisses == 0) {
+                    this.bond.flags.add("almost");
+                }
+                this.bond.fact(day(this.you), "your lips were nearly touching, and something interrupted you");
+                act(BROKE[this.you.getRandom().nextInt(BROKE.length)]);
+                Script.Scene s = Script.get(this.who, "almost.again");
+                if (s != null) {
+                    // and afterwards, back to wherever you were: an evening out isn't over because of a gull
+                    Script.Scene from = this.scene;
+                    Runnable then = this.after;
+                    int had = this.bond.kisses;
+                    this.after = () -> {
+                        this.scene = from;
+                        this.after = then;
+                        boolean met = this.bond.kisses > had;
+                        if (jump(met ? "kissed" : "broken") || !met && jump("parted")) {
+                            return;
+                        }
+                        if (met) {
+                            afterwards();
+                        } else if (from != null) {
+                            this.line = from.lines.size();
+                        } else {
+                            over();
+                        }
+                    };
+                    go(s);
+                    return;
+                }
             }
             case "broke" -> {
                 Duo d = Duo.of(this.you);
@@ -1359,7 +1536,7 @@ public final class Talk {
         this.told = 0;
         boolean first = moment.startsWith("kiss.") && !moment.equals("kiss.hand") && !moment.equals("kiss.forehead") && this.bond.kisses == 0;
         // the same quiet thing twice in one evening needn't be told twice
-        if (moment.startsWith("kiss") || moment.equals("close") || this.often.merge("tell." + moment, 1, Integer::sum) <= 2) {
+        if (moment.startsWith("kiss") || moment.equals("close") || moment.equals("almost") || this.often.merge("tell." + moment, 1, Integer::sum) <= 2) {
             this.telling.addAll(Tell.of(moment, this.who, first));
         }
     }
@@ -1501,6 +1678,9 @@ public final class Talk {
         if (closer()) {
             l.add(new Choice("Step closer.", () -> close("")));
         }
+        if (nearly()) {
+            l.add(new Choice("Almost kiss {them}.", () -> then("almost")));
+        }
         if (slowly()) {
             l.add(new Choice("\"Kiss me. Slowly.\"", () -> then("slow")));
             l.add(new Choice("Kiss {them} your own way.", () -> then("yours")));
@@ -1641,6 +1821,11 @@ public final class Talk {
         ask(l);
     }
 
+    /** Whether they'd let you come that near. */
+    private boolean nearly() {
+        return this.bond.state != Bond.State.EX && closer() && would();
+    }
+
     /** Whether it's come to that. */
     private boolean slowly() {
         return this.bond.kisses > 0 && this.bond.state != Bond.State.EX && closer() && would();
@@ -1672,11 +1857,15 @@ public final class Talk {
         ask(l);
     }
 
+    private static final java.util.regex.Pattern ALMOST = java.util.regex.Pattern.compile("(?i)\\b((almost|nearly) kiss|kiss (me|you) almost|tease (me|you)|make (me|you) wait|(don't|dont|do not) kiss me (yet|just yet)|who(('ll| will)? give|'s going to give|s) in first|a breath (away|apart)|noses? touch)");
     private static final java.util.regex.Pattern LEADS = java.util.regex.Pattern.compile("(?i)\\b((let me|can i|could i|may i|i( want to|'ll| will| wanna|'d like to| would like to)) (just |gently |softly |slowly )?(kiss you|lead|(touch|hold|caress|stroke|cup|play with|feel|brush|run my (fingers|hands?) (through|over|along)) your (face|hair|cheeks?|forehead))|my own way|i kiss you)\\b");
     private static final java.util.regex.Pattern HELD = java.util.regex.Pattern.compile("(?i)\\b(hold me|hug me|cuddle|be held|in your arms)\\b"), TOUCH = java.util.regex.Pattern.compile("(?i)\\b(feel (your lips|your kiss|the kiss)|on my (own |real )*lips|kiss me[ ,.]*(very |really |so )?(slow|slowly|softly|gently|for real|so (that )?i can feel it))\\b"), GLASS = java.util.regex.Pattern.compile("(?i)\\b(hand|palm|fingers?|touch)\\b.*\\b(glass|screen)\\b");
 
     /** Asking for one of those in so many words. */
     private String asks(String text) {
+        if (text.length() < 90 && nearly() && ALMOST.matcher(text).find()) {
+            return "almost";
+        }
         if (text.length() < 90 && slowly() && LEADS.matcher(text).find()) {
             return "yours";
         }
@@ -1781,6 +1970,7 @@ public final class Talk {
                 m.put("dance", "a slow dance, right here, to nothing");
             }
             if (closer() && would()) {
+                m.put("almost", "your noses touch and your lips nearly do, and you both stop there, to see who gives in first: when the player teases you, wants an almost kiss or wants to be made to wait, or by yourself, now and then, when you feel like teasing them");
                 m.put("kiss", "you stand a breath away from each other, and it may become a kiss. Whenever the player asks for a kiss, goes for one or steps closer; and by yourself when neither of you can bear it any longer");
             }
             if (slowly()) {
@@ -2072,7 +2262,7 @@ public final class Talk {
                 does("sorry trust+6 mood:shy");
                 this.bond.fact(day(this.you), "the player said sorry, and meant it, and you forgave them");
             }
-            case "held", "slow", "yours", "glass" -> {
+            case "held", "slow", "yours", "glass", "almost" -> {
                 this.next = null;
                 then(what);
             }

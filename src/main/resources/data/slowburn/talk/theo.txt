@@ -195,5 +195,7 @@ own slow.1 = Aye. No rush. // * He takes his hat off for it.
 own slow.2 = Mm. // * He shuts his eyes again. // Still going.
 own glass.2 = Small. Warm. // * He clears his throat. // Wasn't sure you'd be warm.
 own wall.photo = That a picture? // * He takes his hat off. He puts it back on. // Gerald blinked. || Keep it. Don't get many of me that aren't mostly boat.
+own dare = I can wait. // * The corner of his mouth goes up. // I fish.
+own tease = Hm. Thought I had a bite. // * He's gone red, all the way down. // Got away.
 own yours.1 = Aye. // * He shuts his eyes, and he holds still, as he would for a bird.
 own yours.2 = Nobody's ever been that careful with me. // * He clears his throat. // Could get used to it.
