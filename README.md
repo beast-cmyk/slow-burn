@@ -47,6 +47,12 @@ Kisses, hugs, dances and dates are in first person: you see their face come clos
 
 Nothing in a computer can touch you, so what you feel is up to you and your imagination. This does its best to help.
 
+## When it burns
+
+Once somebody's heart is racing, everything changes a little. You hear your own pulse while you're only talking. They lose the ends of their sentences, pull you in by the waist, say things in your ear that they'd never say out loud, and mind very much who else is smiling at you. And now and then, somebody who's with you can't wait for the end of their own sentence, and kisses you in the middle of it.
+
+To get there: flirt, hold a look, make them wait. Kissing is as far as it goes.
+
 ## Almost
 
 Your noses touch, and you both stop. There's room between your lips for a breath, and that's all.
