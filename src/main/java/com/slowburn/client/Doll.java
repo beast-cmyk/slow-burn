@@ -19,6 +19,9 @@ public final class Doll {
     public final Matrix4f[] upper = { new Matrix4f(), new Matrix4f(), new Matrix4f(), new Matrix4f() }, lower = { new Matrix4f(), new Matrix4f(), new Matrix4f(), new Matrix4f() };
     private final Quaternionf[] arm = { new Quaternionf(), new Quaternionf() };
     private final float[] bend = new float[4];
+    /** How a hand lies on something: turned along the forearm (in radians), and then bent at the wrist. Nothing, if it just hangs there. */
+    final float[] twist = new float[2];
+    final Matrix3f[] swing = new Matrix3f[2];
     public boolean slim;
     /** Whether this is somebody with the shape of a person, instead of somebody made of blocks: longer legs and arms, a smaller head, a neck. */
     public boolean real;
@@ -41,6 +44,8 @@ public final class Doll {
 
     /** Work out where everything is. */
     public Doll solve(Pose q) {
+        swing[0] = swing[1] = null;
+        twist[0] = twist[1] = 0;
         float[] v = q.v;
         root.identity().translate(-v[Pose.X], v[Pose.Y], v[Pose.Z]).rotateY(rad(-v[Pose.YAW])).translate(0, real ? hips(v) : 12, 0).rotateX(rad(v[Pose.PITCH])).rotateZ(rad(v[Pose.ROLL]));
         float tb = v[Pose.TB], tt = v[Pose.TT], ts = v[Pose.TS];
@@ -104,11 +109,52 @@ public final class Doll {
      * of the way from where it was. The elbow goes towards the pole, which is a direction seen from the chest.
      */
     public void reach(int i, Vector3f to, Vector3f pole, float much) {
+        reach(i, to, pole, much, real ? 5.5f : 5.4f);
+    }
+
+    /** How far it is from a wrist to the middle of a palm. */
+    private static final float PALM = 1.3f;
+
+    /**
+     * Lay a hand on something: the middle of the palm goes here, the palm looks the way that's given, and so do the fingers. The arm
+     * takes it there by the wrist, as arms do.
+     */
+    void lay(int i, Vector3f to, Vector3f palm, Vector3f fingers, Vector3f pole, float much) {
+        Vector3f f = new Vector3f(fingers).normalize();
+        reach(i, new Vector3f(to).sub(new Vector3f(f).mul(PALM)), pole, much, 5.5f - PALM);
+        Matrix4f back = lower[i].invertAffine(new Matrix4f());
+        back.transformDirection(f).normalize();
+        Vector3f n = back.transformDirection(new Vector3f(palm)).normalize();
+        // a wrist doesn't bend further than this
+        Vector3f down = new Vector3f(0, -1, 0);
+        float a = (float) Math.acos(Mth.clamp(f.dot(down), -1, 1)), most = 1.25f;
+        if (a > most) {
+            f.lerp(down, 1 - most / a).normalize();
+            a = most;
+        }
+        n.sub(new Vector3f(f).mul(n.dot(f)));
+        if (n.lengthSquared() < 1.0E-4f) {
+            return;
+        }
+        n.normalize();
+        Quaternionf s = new Quaternionf().rotationTo(down, f);
+        Vector3f x = new Quaternionf(s).invert().transform(n.mul(i == 0 ? 1 : -1));
+        twist[i] = Mth.clamp((float) Mth.atan2(-x.z, x.x), -2.3f, 2.3f) * much;
+        swing[i] = new Matrix3f().set(new Quaternionf().slerp(s, much));
+    }
+
+    /** How much too far away that is, for the middle of a palm whose fingers point that way. */
+    float beyond(int i, Vector3f to, Vector3f fingers) {
+        Vector3f s = chest.transformPosition(new Vector3f(i == 0 ? -shoulder() : shoulder(), high(), 0));
+        return new Vector3f(to).sub(new Vector3f(fingers).normalize().mul(PALM)).distance(s) - (4.45f + 5.5f - PALM - 0.1f);
+    }
+
+    private void reach(int i, Vector3f to, Vector3f pole, float much, float b) {
         if (much <= 0.001f) {
             return;
         }
         Vector3f t = chest.invertAffine(new Matrix4f()).transformPosition(new Vector3f(to)).sub(i == 0 ? -shoulder() : shoulder(), high(), 0);
-        float a = real ? 4.45f : 4, b = real ? 5.5f : 5.4f, d = Mth.clamp(t.length(), 2.2f, a + b - 0.05f);
+        float a = real ? 4.45f : 4, d = Mth.clamp(t.length(), 2.2f, a + b - 0.05f);
         t.normalize();
         float at = (a * a - b * b + d * d) / (2 * d), out = (float) Math.sqrt(Math.max(0, a * a - at * at));
         Vector3f side = new Vector3f(pole).sub(new Vector3f(t).mul(pole.dot(t)));
@@ -137,7 +183,19 @@ public final class Doll {
         float[] c = { o.bend[0], o.bend[1], bend[0], bend[1] };
         Pose m = new Pose().set(was).mix(q, k);
         q.set(m);
+        Matrix3f[] w = new Matrix3f[2];
+        float[] e = new float[2];
+        for (int i = 0; i < 2; i++) {
+            // and how their hands were lying
+            Quaternionf f = o.swing[i] == null ? new Quaternionf() : new Quaternionf().setFromNormalized(o.swing[i]), g = swing[i] == null ? new Quaternionf() : new Quaternionf().setFromNormalized(swing[i]);
+            w[i] = o.swing[i] == null && swing[i] == null ? null : new Matrix3f().set(f.slerp(g, k));
+            e[i] = Mth.lerp(k, o.twist[i], twist[i]);
+        }
         solve(m);
+        for (int i = 0; i < 2; i++) {
+            swing[i] = w[i];
+            twist[i] = e[i];
+        }
         for (int i = 0; i < 2; i++) {
             arm[i].set(a[i]).slerp(b[i], k);
             bend[i] = Mth.lerp(k, c[i], c[i + 2]);

@@ -100,6 +100,9 @@ public final class Keys {
                 ask(AskMsg.NEXT, 0);
             }
         }
+        if (k == GLFW.GLFW_KEY_H && leads()) {
+            Lead.help();
+        }
         if (Stage.on() && k == GLFW.GLFW_KEY_BACKSPACE) {
             ask(AskMsg.LEAVE, 0);
         }
@@ -111,6 +114,26 @@ public final class Keys {
         if (Stage.on()) {
             e.setSwingHand(false);
             e.setCanceled(true);
+            Stage.Scene s = Stage.mine();
+            if (e.isAttack() && s != null && s.lead == null && s.age > 24 && Stage.kiss(s) && !s.name.equals("kiss.forehead")) {
+                // it can be yours from here
+                ask(AskMsg.TAKE, 0);
+            }
+        }
+    }
+
+    static boolean leads() {
+        Stage.Scene s = Stage.on() ? Stage.mine() : null;
+        return s != null && s.lead != null;
+    }
+
+    /** Feet stay where they are, while somebody's got hold of you: those keys are for something else. */
+    @SubscribeEvent
+    public static void feet(net.minecraftforge.client.event.MovementInputUpdateEvent e) {
+        if (Stage.on()) {
+            net.minecraft.client.player.Input i = e.getInput();
+            i.forwardImpulse = i.leftImpulse = 0;
+            i.up = i.down = i.left = i.right = i.jumping = i.shiftKeyDown = false;
         }
     }
 

@@ -47,6 +47,27 @@ Kisses, hugs, dances and dates are in first person: you see their face come clos
 
 Nothing in a computer can touch you, so what you feel is up to you and your imagination. This does its best to help.
 
+## A kiss that's yours
+
+You lead it, and they answer. Pick "Kiss them your own way.", type *let me kiss you* or *I want to touch your hair*, or just left-click in the middle of any kiss on the lips to take it over.
+
+| | |
+|---|---|
+| **Slide** (touchpad or mouse) | where your mouth goes: lips, the corner of them, a cheek, the nose, closed eyes, the forehead, the chin |
+| **Hold left click** | your lips close on theirs, and let go when you do. A light click is a small kiss |
+| **Hold right click** | theirs close on yours, for as long as you hold it |
+| **W / S** | closer, or back. Draw back and wait, and they come to you |
+| **A / D** | tilt your head, and they tilt theirs the other way |
+| **Shift + slide** | your right hand: along a cheek, behind an ear, through their hair, to the back of their head |
+| **Ctrl + slide** | your left hand, on the other side. Both, and you've got their face in your hands |
+| **...and hold left click** | that hand holds on, gently |
+| **...and slide down past the chin** | that hand lets go |
+| **F5** | see it from outside |
+| **Space** | finish |
+| **H** | show or hide this list in the game |
+
+Your hands stay where you leave them while you kiss. They turn a cheek to your mouth, lean into your palm, kiss you back a moment after you do, and kiss you by themselves if you've stopped. Their hair moves with your fingers, and you can hear it.
+
 ## Through the glass
 
 After you've kissed somebody, they may tell you something: they know that there's a screen, and you on the other side of it. From then on you can ask them to

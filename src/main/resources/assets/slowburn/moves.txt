@@ -23,8 +23,8 @@ a 56 lid=0.3 hs=3 ht=0
 b 62 lh.cheek=0
 ab 70 z=-8
 clip hands 80 loop
-a 0 z=-9 hb=7 smile=0.7 blush=0.5 rh.low=1 lh.low=1 tt=3 gy=0
-b 0 z=-9 hb=3 smile=0.6 blush=0.4 rh.low=1 lh.low=1 tt=-3
+a 0 z=-7.6 hb=7 smile=0.7 blush=0.5 rh.low=1 lh.low=1 tt=3 gy=0
+b 0 z=-7.6 hb=3 smile=0.6 blush=0.4 rh.low=1 lh.low=1 tt=-3
 a 30 gy=-1 lid=0.3 hs=4
 a 40 tt=-3 hs=5
 b 40 tt=3 hs=-3
@@ -220,6 +220,18 @@ ab 688 meet=0 pucker=0 hs=0 ht=0 open=0.1
 ab 706 z=-5.4 tb=6 hb=3 smile=0.45 open=0
 a 724 rh.cheek=1 lh.shoulder=1
 b 724 rh.waist=1 lh.back=1
+# this one's led by whoever's playing: see Lead. Here's only how they stand, and where hands are until they go somewhere else
+clip kiss.yours 400 loop
+ab 0 z=-5.4 tb=8 raf=4 laf=4 re=10 le=10 rao=3 lao=3 blush=0.8
+a 0 lh.shoulder=1 rh.waist=1
+b 0 rh.waist=1 lh.back=1
+a 150 rh.waist=1 rh.back=0 lh.shoulder=1 lh.back=0
+a 200 rh.back=1 rh.waist=0
+a 210 lh.back=1 lh.shoulder=0
+a 350 rh.back=1 rh.waist=0 lh.back=1 lh.shoulder=0
+a 400 lh.back=0 lh.shoulder=1 rh.back=0 rh.waist=1
+ab 200 tb=8.8
+ab 400 tb=8
 clip kiss.peck 86
 ab 0 z=-9 raf=4 laf=4 re=10 le=10 rao=3 lao=3 blush=0.4 meet=0 pucker=0
 a 0 smile=0.4
@@ -339,8 +351,8 @@ a 263 gy=0 frown=0.6
 ab 275 meet=0 z=-7.2 tb=5 lid=0.1
 a 275 frown=0 smile=0.4
 clip kiss.goodnight 170
-a 0 z=-8.6 raf=4 laf=4 re=10 le=10 rao=3 lao=3 smile=0.5 blush=0.5 hb=6 meet=0 pucker=0 rh.low=1 lh.low=1
-b 0 z=-8.6 raf=4 laf=4 re=10 le=10 rao=3 lao=3 smile=0.5 blush=0.4 hb=2 meet=0 pucker=0 rh.low=1 lh.low=1
+a 0 z=-7.7 raf=4 laf=4 re=10 le=10 rao=3 lao=3 smile=0.5 blush=0.5 hb=6 meet=0 pucker=0 rh.low=1 lh.low=1
+b 0 z=-7.7 raf=4 laf=4 re=10 le=10 rao=3 lao=3 smile=0.5 blush=0.4 hb=2 meet=0 pucker=0 rh.low=1 lh.low=1
 a 20 gy=-1 lid=0.35
 b 26 lid=0.35
 ab 46 meet=1 pucker=1 lid=1 hs=15 tb=8
@@ -352,29 +364,36 @@ ab 114 meet=1 pucker=1 lid=1
 ab 134 meet=0 pucker=0 lid=0.3 smile=0.7 ht=0 hs=4 z=-7.6
 ab 170 z=-8.2 hs=0 blush=0.9 lid=0
 clip kiss.forehead 112
-a 0 z=-8 raf=4 laf=4 re=10 le=10 rao=3 lao=3 smile=0.3 blush=0.5 hb=8
-b 0 z=-8 raf=4 laf=4 re=10 le=10 rao=3 lao=3 smile=0.4 hb=4 pucker=0 lh.cheek=0
+a 0 z=-8 raf=4 laf=4 re=10 le=10 rao=3 lao=3 smile=0.3 blush=0.5 hb=8 lh.waist=0 rh.waist=0
+b 0 z=-8 raf=4 laf=4 re=10 le=10 rao=3 lao=3 smile=0.4 hb=4 pucker=0 lh.cheek=0 rh.cheek=0 onto=0
 b 14 lh.cheek=1
-a 20 lid=1 hb=17 z=-6.0 tb=8
-b 26 y=1.2 hb=4 tb=9 z=-7.4 pucker=1 lid=1
-b 58 pucker=1 tb=9
-b 77 pucker=0 tb=3 y=0 lid=0.2 z=-8
+b 18 rh.cheek=0 onto=0
+a 20 lid=1 hb=17 z=-6.0 tb=8 rh.waist=0
+b 30 rh.cheek=1 hb=10 tb=7 z=-7.4 pucker=1 lid=1 onto=1
+a 34 lh.waist=1 rh.waist=1
+b 64 pucker=1 tb=7 onto=1 rh.cheek=1 lh.cheek=1
 a 58 hb=17 smile=0.7 lid=1 blush=0.9
-a 87 hb=6 lid=0.2 z=-7.6 tb=3
+b 82 pucker=0 tb=3 hb=4 lid=0.2 z=-8 onto=0
+a 90 hb=6 lid=0.2 z=-7.6 tb=3 lh.waist=1 rh.waist=1
 ab 112 z=-8
+a 112 lh.waist=0 rh.waist=0
+b 112 lh.cheek=0 rh.cheek=0
 clip kiss.hand 108
-a 0 z=-10 raf=4 laf=4 re=10 le=10 rao=3 lao=3 smile=0.4 blush=0.3 raf=0 re=0
-b 0 z=-10 raf=4 laf=4 re=10 le=10 rao=3 lao=3 smile=0.5
-a 16 raf=62 re=16
-b 16 laf=54 le=22 lao=4
-b 34 tb=44 hb=14 laf=50 le=60 lid=1 pucker=1 z=-11
-a 34 raf=62 re=16 blush=0.8 smile=0.7
-b 56 tb=44 hb=14 le=60 pucker=1 lid=1
-b 76 tb=20 hb=-14 lid=0.2 pucker=0 smile=0.8
-a 85 raf=50 lid=0.2 gy=-1
+a 0 z=-8.4 raf=0 laf=4 re=0 le=10 rao=3 lao=3 smile=0.4 blush=0.3 rh.lips=0 rh.low=0
+b 0 z=-8.4 raf=4 laf=4 re=10 le=10 rao=3 lao=3 smile=0.5 lh.under=0 lh.low=0
+a 15 rh.lips=0 rh.low=1 z=-7.7
+b 15 lh.under=0 lh.low=1 z=-7.7
+b 36 tb=33 hb=14 lid=1 pucker=1 z=-9.3 lh.under=1 lh.low=0
+a 36 rh.lips=1 rh.low=0 blush=0.8 smile=0.7 hb=8 z=-7.2
+b 62 tb=33 hb=14 pucker=1 lid=1 lh.under=1 lh.low=0
+a 62 rh.lips=1 rh.low=0
+b 82 tb=12 hb=-6 lid=0.2 pucker=0 smile=0.8 lh.under=0 lh.low=1 z=-7.8
+a 82 lid=0.2 gy=-1 rh.lips=0 rh.low=1 z=-7.7
+b 94 lh.low=1
+a 94 rh.low=1
 ab 108 tb=0
-a 108 raf=4 re=8 gy=0
-b 108 laf=4 le=8 hb=0 z=-10
+a 108 raf=4 re=8 gy=0 rh.low=0
+b 108 hb=0 z=-8.4 lh.low=0
 clip kiss.dip 274
 a 0 z=-6.8 rh.high=1 lh.shoulder=1 smile=0.7 blush=0.6 meet=0 pucker=0 pitch=0 y=0
 b 0 z=-6.8 lh.high=1 rh.waist=1 smile=0.6 blush=0.5 meet=0 pucker=0 tb=0
@@ -435,7 +454,7 @@ b 50 re=60 raf=42
 a 60 hb=4 lid=0.2
 ab 90 smile=0.95 hb=4
 clip vows 100 loop
-ab 0 z=-8.6 rh.low=1 lh.low=1 hb=4 smile=0.5 blush=0.6
+ab 0 z=-7.6 rh.low=1 lh.low=1 hb=4 smile=0.5 blush=0.6
 a 40 gy=-1 lid=0.3
 a 60 gy=0 lid=0 smile=0.8
 b 50 smile=0.8
@@ -459,7 +478,7 @@ b 140 ht=0 hb=2
 ab 160 tb=8
 clip forehead 120 loop
 a 0 z=-6.9 tb=9 hb=14 lid=1 smile=0.4 blush=0.9 rh.cheek=1 lh.shoulder=1 open=0.4
-b 0 z=-6.9 tb=9 hb=14 lid=1 smile=0.4 blush=0.8 rh.waist=1 lh.hair=1
+b 0 z=-6.9 tb=9 hb=14 lid=1 smile=0.4 blush=0.8 rh.shoulder=1 lh.hair=1
 ab 30 tb=8 open=0
 ab 60 tb=10 open=0.4
 ab 90 tb=8 open=0

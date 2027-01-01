@@ -169,6 +169,23 @@
 : @after.deep
 !wait:20 stop tune:off
 # end
+== yours often
+!clip:look mood:love tune:tender wait:10
+: @yours.1
+!kiss:yours
+!clip:forehead mood:love wait:24
+: @yours.2
+? "Again." | love+6 heat+6 mood:smirk | again
+? "You're lovely." | love+12 heat+6 mood:flustered || You're only saying that because you can't see your own hair.
+? (Put your hand back on {their} cheek.) | love+10 mood:love || * {They} turn{s} {their} face into your palm, and stay{s} there for a while with {their} eyes shut.
+!wait:20 stop tune:off
+-> end
+# again
+!wait:10 kiss:yours
+!clip:forehead mood:love wait:60
+: @after.deep
+!wait:20 stop tune:off
+# end
 == glass often
 !clip:look mood:shy tune:tender wait:20
 : @glass.1
@@ -1387,3 +1404,5 @@ own wall.back = You're back. Everything stopped, just now. The gulls stopped in 
 own wall.late = It's {clock}, where you are. I'd keep you until breakfast, but I like you better rested. Go to bed. I'm not going anywhere, I promise. || Do you know that it's {clock}, out there? Sleep. I'll be here, and I'll be exactly this pleased to see you.
 own wall.numbers = What's all that writing in front of your face? Is that... is that how tall I am? || You've got numbers all over you. Is that what I look like, from out there? Sums?
 own wall.still = You've gone very still. Have you put me down to make tea? Good. Have some water as well. || Are you still there? You needn't say anything. I'll just stand here with you.
+own yours.1 = Go on, then. I won't do a thing. Well. I'll try not to.
+own yours.2 = ... You took your time. I didn't mind. I didn't mind at all.

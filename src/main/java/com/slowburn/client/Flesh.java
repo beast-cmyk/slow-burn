@@ -54,6 +54,7 @@ final class Flesh {
     private static float[] pos, nor;
 
     static void forget() {
+        RELIEF.clear();
         ALL.clear();
         cloth = null;
     }
@@ -255,6 +256,66 @@ final class Flesh {
         return Mth.lerp(b, Mth.lerp(a, mark(id, o), mark(id, o + 1)), Mth.lerp(a, mark(id, o + 13), mark(id, o + 14)));
     }
 
+    private static final Map<String, float[]> RELIEF = new HashMap<>();
+    private static final int WIDE = 31, TALL = 37;
+
+    /** How far forward somebody's face comes, at x and y in the space of the head, and which way it looks there. */
+    static float[] relief(String id, float x, float y) {
+        float z = deep(id, x, y), a = (deep(id, x + 0.35f, y) - deep(id, x - 0.35f, y)) / 0.7f, b = (deep(id, x, y + 0.35f) - deep(id, x, y - 0.35f)) / 0.7f, l = (float) Math.sqrt(a * a + b * b + 1);
+        return new float[] { z, -a / l, -b / l, 1 / l };
+    }
+
+    private static float deep(String id, float x, float y) {
+        float[] g = RELIEF.computeIfAbsent(id, Flesh::feel);
+        float a = Mth.clamp((x + 3.75f) * 4, 0, WIDE - 1.01f), b = Mth.clamp((y + 1) * 4, 0, TALL - 1.01f);
+        int i = (int) a, j = (int) b, o = j * WIDE + i;
+        a -= i;
+        b -= j;
+        return Mth.lerp(b, Mth.lerp(a, g[o], g[o + 1]), Mth.lerp(a, g[o + WIDE], g[o + WIDE + 1]));
+    }
+
+    /** Go over a face once, to know it by heart. */
+    private static float[] feel(String id) {
+        Someone s = get(id);
+        float[] g = new float[WIDE * TALL];
+        java.util.Arrays.fill(g, -9);
+        if (s != null) {
+            for (int i = 0; i < places && i * 9 < s.at.length; i++) {
+                for (int e = 0; e < 3; e++) {
+                    int o = i * 9 + e * 3;
+                    if (part[i * 3 + e] != 2 || (much[i * 3 + e] & 255) < 200 || s.at[o + 2] < 0.4f) {
+                        continue;
+                    }
+                    float a = (s.at[o] + 3.75f) * 4, b = (s.at[o + 1] + 1) * 4;
+                    for (int j = (int) b - 1; j <= (int) b + 2; j++) {
+                        for (int k = (int) a - 1; k <= (int) a + 2; k++) {
+                            if (j >= 0 && j < TALL && k >= 0 && k < WIDE && (j - b) * (j - b) + (k - a) * (k - a) < 1.7f) {
+                                g[j * WIDE + k] = Math.max(g[j * WIDE + k], s.at[o + 2]);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        for (int i = 0; i < g.length; i++) {
+            // round the side of it, where there's nothing that looks forward
+            if (g[i] < -8) {
+                float x = (i % WIDE) / 4f - 3.75f, y = i / WIDE / 4f - 1;
+                g[i] = Math.max(0.2f, 4.2f * (float) Math.sqrt(Math.max(0, 1 - x * x / 14.5f - (y - 3.4f) * (y - 3.4f) / 30)));
+            }
+        }
+        for (int n = 0; n < 2; n++) {
+            float[] o = g.clone();
+            for (int j = 1; j < TALL - 1; j++) {
+                for (int i = 1; i < WIDE - 1; i++) {
+                    int k = j * WIDE + i;
+                    g[k] = o[k] * 0.4f + (o[k - 1] + o[k + 1] + o[k - WIDE] + o[k + WIDE]) * 0.15f;
+                }
+            }
+        }
+        return g;
+    }
+
     static int tone(String id) {
         Someone s = get(id);
         return s == null ? 0xE6BC96 : s.tone;
@@ -322,7 +383,7 @@ final class Flesh {
         put(M[10], d.lower[3]);
         float[] at = s.at;
         // a wrist turns over a little at a time, from the elbow down
-        float palm = v[Pose.PALM] * Mth.DEG_TO_RAD, wrist = v[Pose.WRIST] * Mth.DEG_TO_RAD;
+        float palm = v[Pose.PALM] * Mth.DEG_TO_RAD, wrist = v[Pose.WRIST] * Mth.DEG_TO_RAD, right = v[Pose.RGRIP] * Mth.DEG_TO_RAD, left = v[Pose.LGRIP] * Mth.DEG_TO_RAD;
         for (int i : l.places) {
             float x = 0, y = 0, z = 0;
             for (int e = 0; e < 3; e++) {
@@ -344,6 +405,25 @@ final class Flesh {
                     float b0 = b + 4.2f;
                     b = b0 * co + f * si - 4.2f;
                     f = f * co - b0 * si;
+                }
+                int p = part[i * 3 + e];
+                if (b < -5.1f && (p == 5 && right != 0 || p == 6 && left != 0)) {
+                    // fingers bend towards the palm, and the tips of them furthest
+                    float s = p == 5 ? 1 : -1, r = (p == 5 ? right : left) * Mth.clamp((-5.1f - b) / 1.5f, 0, 1), si = Mth.sin(r), co = Mth.cos(r), b0 = b + 5.1f, a0 = a * s;
+                    a = (a0 * co - b0 * si) * s;
+                    b = b0 * co + a0 * si - 5.1f;
+                }
+                if ((p == 5 || p == 6) && d.swing[p - 5] != null) {
+                    float r = d.twist[p - 5] * Mth.clamp((-b - 0.6f) / 3.0f, 0, 1), si = Mth.sin(r), co = Mth.cos(r), a0 = a, j = Mth.clamp((-b - 3.6f) / 1.0f, 0, 1);
+                    a = a0 * co + f * si;
+                    f = f * co - a0 * si;
+                    if (j > 0) {
+                        Matrix3f h = d.swing[p - 5];
+                        float u = b + 4.2f, a1 = h.m00() * a + h.m10() * u + h.m20() * f, b1 = h.m01() * a + h.m11() * u + h.m21() * f, f1 = h.m02() * a + h.m12() * u + h.m22() * f;
+                        a += (a1 - a) * j;
+                        b += (b1 - 4.2f - b) * j;
+                        f += (f1 - f) * j;
+                    }
                 }
                 x += c * (k[0] * a + k[1] * b + k[2] * f + k[3]);
                 y += c * (k[4] * a + k[5] * b + k[6] * f + k[7]);

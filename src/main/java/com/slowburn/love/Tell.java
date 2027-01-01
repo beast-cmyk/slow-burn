@@ -84,6 +84,12 @@ final class Tell {
         return s;
     }
 
+    /** One way of saying something that has no time of its own. */
+    static String one(String moment) {
+        List<Step> l = all().get(moment);
+        return l == null ? null : pick(l.get(0).ways);
+    }
+
     /** Everything there is to tell about this, for this one of them. */
     static List<Told> of(String moment, Who who, boolean first) {
         List<Told> l = new ArrayList<>();
@@ -91,7 +97,7 @@ final class Tell {
         if (steps == null) {
             return l;
         }
-        boolean lips = moment.startsWith("kiss.") && !moment.equals("kiss.slow") && !moment.equals("kiss.hand") && !moment.equals("kiss.forehead"), hold = moment.startsWith("hug"), near = moment.equals("close");
+        boolean lips = moment.startsWith("kiss.") && !moment.equals("kiss.slow") && !moment.equals("kiss.yours") && !moment.equals("kiss.hand") && !moment.equals("kiss.forehead"), hold = moment.startsWith("hug"), near = moment.equals("close");
         int n = steps.size(), own = lips ? n < 3 ? R.nextInt(3) == 0 ? 1 : -1 : 2 : hold ? 0 : near ? 1 : -1;
         for (int i = 0; i < n; i++) {
             Step s = steps.get(i);

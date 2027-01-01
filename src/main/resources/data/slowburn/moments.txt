@@ -214,6 +214,95 @@ Then the other hand, from the other side. Your scalp prickles, and so do your ar
 Your lips are warm, and they're still tingling. When you breathe out, you can feel it on them.
 You press your lips together. You can still feel {them} there.
 
+# a kiss that the player leads: what it's like, wherever they are
+== kiss.yours
+@10
+{They} do{es}n't lean in. {They} look{s} at you, and wait{s} to see what you'll do.
+{They} tip{s} {their} face up a little, and stop{s} there. It's up to you.
+
+== yours.lips
+@0
+Your mouth's on {theirs}. {They} breathe{s} in through {their} nose, and hold{s} it.
+{Their} lips give under yours, warm, and then they press back.
+{They} let{s} you. {Their} shoulders come down, and {their} mouth goes soft.
+You close your lips over {theirs}, and {they} close{s} {theirs} over yours, half a second later.
+
+== yours.corner
+@0
+You kiss the corner of {their} mouth. It turns up, under your lips.
+Just beside {their} mouth, where the smile starts. You can feel it starting.
+{They} turn{s} {their} head a little, to get the rest of it. You don't give it to {them} yet.
+
+== yours.cheek
+@0
+{Their} cheek's warm and smooth, and it gets warmer where you kiss it.
+{They} turn{s} {their} head to give you more of it. {Their} eyelashes move against your temple.
+You can feel {them} smile. {Their} whole cheek lifts.
+You stay there with your mouth on {their} cheek. {They} smell{s} of {scent}.
+
+== yours.nose
+@0
+You kiss the end of {their} nose. It's cold. {They} laugh{s}, and it wrinkles.
+"My nose?" {they} say{s}, going cross-eyed. {They} {is}n't complaining.
+A very small kiss, on the tip of {their} nose. {They} scrunch{es} it up.
+
+== yours.forehead
+@0
+{They} bow{s} {their} head for you. {Their} forehead's warm, and there's hair in the way, and you kiss it anyway.
+You press your lips to {their} forehead. {They} let{s} out a long breath against your throat.
+{They} go{es} completely still, and lean{s} {their} forehead into your mouth.
+
+== yours.eyelid
+@0
+{They} shut{s} {their} eyes just in time. {Their} eyelid trembles under your lips, very thin and warm.
+You kiss one closed eye, as lightly as you can. {Their} lashes tickle.
+It's the lightest one of all. {They} do{es}n't breathe until it's over.
+
+== yours.chin
+@0
+You kiss {their} chin. {They} lift{s} it, and there's a laugh just behind it.
+Lower down, on the chin. {They} wait{s} for you to find your way back up.
+
+== yours.face
+@0
+You lay your hand along {their} cheek. {They} lean{s} into it, with {their} whole weight.
+Your thumb goes over {their} cheekbone. {Their} skin's very soft there, just under the eye.
+{They} turn{s} {their} face into your palm, and {their} breath's warm in the middle of it.
+
+== yours.ear
+@0
+Your fingers find {their} ear, and the soft place behind it. {They} shiver{s}.
+You tuck a strand of hair behind {their} ear. It doesn't stay. You do it again.
+Your fingertips go round the edge of {their} ear. It's gone hot.
+
+== yours.hair
+@0
+Your fingers slide into {their} hair. It's warm near the roots, and cool further out.
+You stroke {their} hair back from {their} face, slowly. {Their} eyes close by themselves.
+It's softer than it looks. It runs through your fingers, and falls back.
+
+== yours.back
+@0
+Your hand's at the back of {their} head now, and it fits there. {They} let{s} you have the weight of it.
+You can feel the small hairs at the back of {their} neck stand up under your fingers.
+
+== yours.hold
+@0
+You close your hand in {their} hair, gently, and hold on. {Their} breath catches.
+A handful of {their} hair, held loosely. {They} tip{s} {their} head back into your hand.
+You hold {their} hair back. "Mm," {they} say{s}. {They} {has} gone very quiet.
+
+== yours.tip
+@0
+You take {their} chin between your finger and thumb, and turn {their} face up to yours.
+You hold {their} face still, and look at it. {They} look{s} back.
+
+== yours.away
+@0
+You draw back to look at {them}. {Their} eyes open slowly. {Their} lips are a bit pink, and a bit surprised.
+"Where are you going?" {they} say{s}, without opening {their} eyes.
+You lean away. {They} follow{s} you for an inch or two before {they} notice{s}.
+
 == hug.held
 @30
 {Their} arms go all the way round you, and tighten. {Their} cheek's warm against the side of your head.

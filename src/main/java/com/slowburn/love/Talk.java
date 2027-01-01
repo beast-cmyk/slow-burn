@@ -26,6 +26,7 @@ import net.minecraft.world.phys.Vec3;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.HashSet;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
@@ -657,7 +658,11 @@ public final class Talk {
     /** Read faster. */
     public static void hurry(ServerPlayer p) {
         Talk t = of(p);
-        if (t != null && t.turn && !t.open.isEmpty()) {
+        if (t != null && t.yours) {
+            // when you've had enough, or enough for now
+            t.yours = false;
+            t.wait = Math.min(t.wait, 6);
+        } else if (t != null && t.turn && !t.open.isEmpty()) {
             if (t.idle > 25) {
                 t.silence();
             }
@@ -1219,6 +1224,7 @@ public final class Talk {
             case "dip" -> 274;
             case "goodnight" -> 170;
             case "slow" -> 724;
+            case "yours" -> 4800;
             default -> 110;
         };
     }
@@ -1230,7 +1236,8 @@ public final class Talk {
         Duo d = Duo.play(this.you, this.them, "kiss." + kind, 0);
         d.age = 0;
         tell("kiss." + kind);
-        if (!kind.equals("slow")) {
+        this.yours = kind.equals("yours");
+        if (!kind.equals("slow") && !kind.equals("yours")) {
             // nobody else is there, for that one
             Gossip.seen(this.you, this.them, "kiss");
         }
@@ -1244,6 +1251,7 @@ public final class Talk {
                 case "dip" -> "a kiss where one of you was dipped, like in a story";
                 case "goodnight" -> "a goodnight kiss";
                 case "slow" -> "a very slow kiss, that neither of you will forget";
+                case "yours" -> "a long kiss that the player led: you let them, and you liked it";
                 default -> "you kissed";
             });
             this.bond.flags.add("kissed");
@@ -1253,6 +1261,43 @@ public final class Talk {
         this.bond.heat(kind.equals("deep") || kind.equals("slow") ? -25 : 6);
         this.wait = length(kind);
         this.them.feel(Mood.LOVE);
+    }
+
+    /** Whether it's the player who leads, where it was last that they touched or kissed them, and when. */
+    private boolean yours;
+    private int touched = -1, touchedAt;
+    private final Set<Integer> places = new HashSet<>();
+    private static final String[] PLACES = { "lips", "corner", "cheek", "nose", "forehead", "eyelid", "chin", "face", "ear", "hair", "back", "hold", "away", "tip" };
+
+    /** Out of a kiss that's going on already: from here, it's theirs. */
+    public static void take(ServerPlayer p) {
+        Talk t = of(p);
+        Duo d = Duo.of(p);
+        if (t == null || d == null || t.yours || d.them != t.them || !d.clip.startsWith("kiss.") || d.clip.equals("kiss.yours") || d.clip.equals("kiss.hand") || d.clip.equals("kiss.forehead")) {
+            return;
+        }
+        t.telling.clear();
+        Duo.play(p, t.them, "kiss.yours", 0).age = 0;
+        t.yours = true;
+        t.wait = length("yours");
+    }
+
+    /** They've put their mouth somewhere, or a hand. */
+    public static void touch(ServerPlayer p, int where) {
+        Talk t = of(p);
+        if (t == null || !t.yours || where < 0 || where >= PLACES.length || where == t.touched && p.tickCount - t.touchedAt < 240 || p.tickCount - t.touchedAt < 50) {
+            return;
+        }
+        t.touched = where;
+        t.touchedAt = p.tickCount;
+        String s = Tell.one("yours." + PLACES[where]);
+        if (s != null) {
+            say(p, Component.literal("~ " + t.fill(s)).withStyle(style(FEEL, true)));
+        }
+        if (t.places.add(where)) {
+            t.bond.love += 1;
+            t.bond.heat(3);
+        }
     }
 
     /** Not this time. */
@@ -1458,6 +1503,7 @@ public final class Talk {
         }
         if (slowly()) {
             l.add(new Choice("\"Kiss me. Slowly.\"", () -> then("slow")));
+            l.add(new Choice("Kiss {them} your own way.", () -> then("yours")));
         }
         if (!through().isEmpty()) {
             l.add(new Choice("Reach through the screen.", this::reach));
@@ -1626,10 +1672,14 @@ public final class Talk {
         ask(l);
     }
 
+    private static final java.util.regex.Pattern LEADS = java.util.regex.Pattern.compile("(?i)\\b((let me|can i|could i|may i|i( want to|'ll| will| wanna|'d like to| would like to)) (just |gently |softly |slowly )?(kiss you|lead|(touch|hold|caress|stroke|cup|play with|feel|brush|run my (fingers|hands?) (through|over|along)) your (face|hair|cheeks?|forehead))|my own way|i kiss you)\\b");
     private static final java.util.regex.Pattern HELD = java.util.regex.Pattern.compile("(?i)\\b(hold me|hug me|cuddle|be held|in your arms)\\b"), TOUCH = java.util.regex.Pattern.compile("(?i)\\b(feel (your lips|your kiss|the kiss)|on my (own |real )*lips|kiss me[ ,.]*(very |really |so )?(slow|slowly|softly|gently|for real|so (that )?i can feel it))\\b"), GLASS = java.util.regex.Pattern.compile("(?i)\\b(hand|palm|fingers?|touch)\\b.*\\b(glass|screen)\\b");
 
     /** Asking for one of those in so many words. */
     private String asks(String text) {
+        if (text.length() < 90 && slowly() && LEADS.matcher(text).find()) {
+            return "yours";
+        }
         if (text.length() < 90 && slowly() && TOUCH.matcher(text).find()) {
             return "slow";
         }
@@ -1734,6 +1784,7 @@ public final class Talk {
                 m.put("kiss", "you stand a breath away from each other, and it may become a kiss. Whenever the player asks for a kiss, goes for one or steps closer; and by yourself when neither of you can bear it any longer");
             }
             if (slowly()) {
+                m.put("yours", "the player kisses you, in their own way, with their hands on your face or in your hair, and you let them lead: whenever they'd like to be the one who kisses you, touches your face or strokes your hair");
                 m.put("slow", "a long, very slow kiss, when the player asks for one like that, or when it has been building up for a while");
             }
             ItemStack held = this.you.getMainHandItem();
@@ -2021,7 +2072,7 @@ public final class Talk {
                 does("sorry trust+6 mood:shy");
                 this.bond.fact(day(this.you), "the player said sorry, and meant it, and you forgave them");
             }
-            case "held", "slow", "glass" -> {
+            case "held", "slow", "yours", "glass" -> {
                 this.next = null;
                 then(what);
             }
