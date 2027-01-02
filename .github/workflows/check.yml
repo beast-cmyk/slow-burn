@@ -43,5 +43,5 @@ jobs:
         run: |
           sudo apt-get install -y -qq imagemagick
           mkdir -p /tmp/pics && cd run/screenshots && for f in *.png; do convert "$f" -resize 960x -quality 88 "/tmp/pics/${f%.png}.jpg"; done; cd ../..
-          cp run/film* /tmp/pics/ || true; cp run/logs/latest.log /tmp/pics/ || true; cp -r run/crash-reports /tmp/pics/ 2>/dev/null || true
+          cp run/film* /tmp/pics/ || true; for f in /tmp/pics/*.mp4; do if [ "$(stat -c %s "$f")" -gt 90000000 ]; then ffmpeg -y -loglevel error -i "$f" -c:v libx264 -crf 25 -preset veryfast -pix_fmt yuv420p /tmp/small.mp4 && mv /tmp/small.mp4 "$f"; fi; done; cp run/logs/latest.log /tmp/pics/ || true; cp -r run/crash-reports /tmp/pics/ 2>/dev/null || true
           cd /tmp/pics && git init -q -b pictures && git config user.name check && git config user.email check@users.noreply.github.com && git add -A && git commit -q -m "What it looked like" && git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/$GITHUB_REPOSITORY" pictures
