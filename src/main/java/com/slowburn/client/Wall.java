@@ -176,8 +176,8 @@ public final class Wall {
             case "kiss.deep" -> {
                 switch (t) {
                     case 3 -> sound(Reg.CLOSER.get(), 1, 0.7f);
-                    case 180 -> sound(Reg.HAIR.get(), 1, 0.7f);
-                    case 246 -> sound(Reg.FINGERS.get(), 0.7f, s);
+                    case 206 -> sound(Reg.HAIR.get(), 1, 0.7f);
+                    case 424 -> sound(Reg.FINGERS.get(), 0.7f, s);
                     default -> {
                     }
                 }
@@ -185,7 +185,7 @@ public final class Wall {
             case "kiss.first", "kiss.rain", "kiss.goodnight" -> {
                 if (t == 3) {
                     sound(Reg.CLOSER.get(), 1, 0.7f);
-                } else if (t == (s.name.equals("kiss.goodnight") ? 84 : 38)) {
+                } else if (t == (s.name.equals("kiss.goodnight") ? 152 : 38)) {
                     sound(Reg.TOUCH.get(), 1, 0.8f);
                 }
             }
@@ -231,7 +231,7 @@ public final class Wall {
             int quick = s.lead.gone > 0 ? 8 : Math.round(22 - 11 * s.lead.tension);
             if ((s.lead.warm() > 0.4f || s.lead.gone > 30) && t >= next || next - t > 60) {
                 next = t + quick;
-                beat(0.3f + 0.3f * s.lead.warm() + 0.25f * s.lead.tension, 0.2f + 0.14f * s.lead.tension);
+                beat(0.3f + 0.3f * s.lead.warm() + 0.25f * s.lead.tension, 0.14f + 0.07f * s.lead.tension);
             }
         } else if (s.name.equals("almost")) {
             // there's nothing to hear but the two of you, trying not to breathe too fast
