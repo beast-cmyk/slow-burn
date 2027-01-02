@@ -29,7 +29,9 @@ final class Lead {
     /** How far you've both gone up or down together, how they've tilted their own head, whether they're staying where they are, how much the two of you rock from foot to foot, and where in it you are. */
     static final int NOD = 19, HERS = 20, STAY = 21, SWAY = 22, BEAT = 23;
     /** How hard they've got hold of your collar, how little either of you is thinking about it any more, and how far your foreheads rest on each other. */
-    static final int GRAB = 24, GONE = 25, BROWS = 26, N = 27;
+    static final int GRAB = 24, GONE = 25, BROWS = 26;
+    /** How far they've got your face in both their hands, and how far everybody's knees have given way. */
+    static final int FACE = 27, SINK = 28, N = 29;
     /** Whether only you move, or both of you, mouth on mouth. It's remembered from one kiss to the next. */
     static boolean together;
     /** How quickly the two of you are turning round. */
@@ -56,8 +58,8 @@ final class Lead {
     private int storms, back;
     private float side = 1;
     /** When they only look at you; when they pull you in; when there's no air left; when that doesn't matter; and when it's over. */
-    private static final int PULL = 22, AIR = 268, AGAIN = 338, CALM = 560;
-    static final int RETURN = 15, AIRLESS = 16, ONCE_MORE = 17, AFTER = 18, LET_GO = 19;
+    private static final int PULL = 22, AIR = 236, MORE = 292, AIR_TOO = 446, AGAIN = 490, CALM = 738;
+    static final int RETURN = 15, AIRLESS = 16, ONCE_MORE = 17, AFTER = 18, LET_GO = 19, WILDLY = 20, KNEES = 21, NOT_ENOUGH = 22;
 
     /** From nothing, a few inches away; or out of a kiss that was going on already. */
     Lead(boolean near) {
@@ -245,6 +247,8 @@ final class Lead {
                 case X, Y -> 0.34f;
                 case GAP -> this.gone >= PULL ? 0.34f : 0.20f;
                 case GRAB -> 0.20f;
+                case FACE -> 0.17f;
+                case SINK -> 0.24f;
                 case BROWS -> 0.16f;
                 case GONE -> 0.12f;
                 case TILT, HERS -> 0.16f;
@@ -312,7 +316,8 @@ final class Lead {
         }
         t[X] *= 0.75f;
         t[Y] *= 0.75f;
-        t[BROWS] = g >= AIR && g < AGAIN ? 1 : 0;
+        t[BROWS] = airless() ? 1 : 0;
+        t[SINK] = 0;
         if (g < PULL) {
             // everything stops
             t[GAP] = 0.42f;
@@ -323,44 +328,27 @@ final class Lead {
             if (g == 7) {
                 Wall.beat(1, 0.55f);
             }
-        } else if (g < AIR || g >= AGAIN && g < CALM) {
-            boolean first = g < AIR;
-            int u = first ? (g - PULL) % 27 : (g - AGAIN) % 54, most = first ? 21 : 47;
-            boolean on = u < most;
-            if (u == most + 2 && (first ? (g - PULL) / 27 % 3 == 2 : (g - AGAIN) / 54 % 2 == 1)) {
-                this.side = -this.side;
-            }
-            t[THEIRS] = on ? 1 : 0.25f;
-            t[LIPS] = on ? 1 : Math.min(t[LIPS], 0.4f);
-            t[GAP] = on ? -0.10f : 0.03f;
-            t[HERS] = 0.9f * this.side;
-            if (tilt == 0) {
-                t[TILT] += (0.85f * this.side - t[TILT]) * 0.2f;
-            }
-            t[NOD] = (first ? 0.34f : 0.2f) * Mth.sin(g * (first ? 0.23f : 0.09f));
-            t[GRAB] = g < PULL + 54 ? 1 : 0;
-            t[GONE] = g > PULL + 40 ? 1 : 0;
-            t[EYES] = 0;
-            t[SWAY] += ((first ? 0.25f : 0.85f) - t[SWAY]) * 0.05f;
-            if (g == PULL + 1 || g == AGAIN) {
-                Wall.beat(1, 0.6f);
-            }
-            if (g == AGAIN) {
-                Keys.ask(AskMsg.TOUCH, ONCE_MORE);
-            }
-        } else if (g < AGAIN) {
+        } else if (g < AIR || g >= MORE && g < AIR_TOO) {
+            wild(g < AIR ? g - PULL : g - MORE, g < AIR, tilt);
+        } else if (g >= AGAIN && g < CALM) {
+            deep(g - AGAIN, tilt);
+        } else if (g < CALM) {
             // there's no air left. Foreheads together, and nobody lets go
+            boolean first = g < MORE;
+            int u = g - (first ? AIR : AIR_TOO);
             t[GAP] = 0.5f;
             t[LIPS] = t[THEIRS] = 0;
-            t[EYES] = g < AIR + 34 ? 0.1f : 0.6f;
+            t[EYES] = u < 26 ? 0.1f : 0.6f;
             t[NOD] = 0;
-            t[GONE] = 0.85f;
+            t[GRAB] = 0;
+            t[FACE] = first ? 0 : 1;
+            t[GONE] = first ? 0.9f : 0;
             t[HERS] = 0.15f * this.side;
             if (tilt == 0) {
                 t[TILT] += (0.15f * this.side - t[TILT]) * 0.15f;
             }
-            if (g == AIR + 8) {
-                Keys.ask(AskMsg.TOUCH, AIRLESS);
+            if (u == 6) {
+                Keys.ask(AskMsg.TOUCH, first ? AIRLESS : NOT_ENOUGH);
             }
         } else {
             calm(0.2f);
@@ -369,18 +357,92 @@ final class Lead {
         }
     }
 
+    /** How long each of them lasts, and how long you're apart for after it; and whether your heads have changed sides by the next. Nobody's counting. */
+    private static final int[][] WILD = { { 29, 4, 0 }, { 9, 3, 0 }, { 8, 7, 1 }, { 25, 4, 0 }, { 7, 3, 0 }, { 8, 3, 0 }, { 33, 7, 1 }, { 10, 3, 0 }, { 14, 7, 1 }, { 30, 4, 0 }, { 6, 3, 0 } };
+
+    /** As if somebody had said that there's only a minute left. */
+    private void wild(int u, boolean first, int tilt) {
+        float[] t = this.to;
+        // it starts somewhere else the second time, and it's quicker
+        int k = first ? 0 : 4, at = first ? u : u + u / 7;
+        while (at >= WILD[k][0] + WILD[k][1]) {
+            at -= WILD[k][0] + WILD[k][1];
+            k = (k + 1) % WILD.length;
+        }
+        int off = at - WILD[k][0];
+        boolean on = off < 0, turns = WILD[k][2] == 1;
+        if (turns && off == 0) {
+            this.side = -this.side;
+        }
+        float press = on ? 0.5f + 0.5f * Mth.sin(Math.min(1, at / 7f) * Mth.HALF_PI) : 0;
+        t[THEIRS] = on ? 1 : 0.2f;
+        t[LIPS] = on ? 1 : Math.min(t[LIPS], 0.35f);
+        t[GAP] = on ? -0.07f - 0.06f * press : turns ? 0.13f : 0.05f;
+        t[HERS] = (0.82f + 0.1f * Mth.sin(u * 0.19f)) * this.side;
+        if (tilt == 0) {
+            t[TILT] += (0.86f * this.side - t[TILT]) * 0.3f;
+        }
+        t[NOD] = 0.42f * Mth.sin(u * 0.21f) + 0.2f * Mth.sin(u * 0.083f + 1);
+        // their hands can't make up their minds: your collar, your face, your hair; anything, as long as it's you
+        int held = first ? u < 52 ? 0 : u < 104 ? 1 : u < 172 ? 2 : 1 : u < 34 ? 0 : u < 104 ? 2 : 1;
+        t[GRAB] = held == 0 ? 1 : 0;
+        t[FACE] = held == 1 ? 1 : 0;
+        t[GONE] = held == 2 ? 1 : 0;
+        t[EYES] = 0;
+        t[SWAY] += ((first ? 0.45f : 0.6f) - t[SWAY]) * 0.06f;
+        // and nobody's knees are made for this
+        t[SINK] = first && u >= 126 && u < 142 || !first && u >= 88 && u < 102 ? 1 : 0;
+        if (u == 1) {
+            Wall.beat(1, 0.6f);
+            if (!first) {
+                Keys.ask(AskMsg.TOUCH, ONCE_MORE);
+            }
+        } else if (first && u == 64) {
+            Keys.ask(AskMsg.TOUCH, WILDLY);
+        } else if (first && u == 134) {
+            Keys.ask(AskMsg.TOUCH, KNEES);
+        }
+    }
+
+    /** And then it's slow, and that's the worst of all. */
+    private void deep(int u, int tilt) {
+        float[] t = this.to;
+        int k = u % 62, n = u / 62;
+        boolean on = k < 54;
+        if (k == 54 && n % 2 == 1) {
+            this.side = -this.side;
+        }
+        t[THEIRS] = on ? 1 : 0.25f;
+        t[LIPS] = on ? 1 : Math.min(t[LIPS], 0.4f);
+        t[GAP] = on ? -0.10f - 0.03f * Mth.sin(Mth.PI * k / 54) : 0.08f;
+        t[HERS] = 0.9f * this.side;
+        if (tilt == 0) {
+            t[TILT] += (0.88f * this.side - t[TILT]) * 0.2f;
+        }
+        t[NOD] = 0.22f * Mth.sin(u * 0.08f);
+        t[GRAB] = 0;
+        t[FACE] = u < 70 ? 1 : 0;
+        t[GONE] = u < 70 ? 0 : 1;
+        t[EYES] = 0;
+        t[SWAY] += (0.9f - t[SWAY]) * 0.05f;
+        t[SINK] = u >= 96 && u < 112 ? 0.7f : 0;
+        if (u == 1) {
+            Wall.beat(1, 0.6f);
+        }
+    }
+
     private void calm(float left) {
         this.gone = 0;
         this.storms++;
         this.tension = left;
-        this.to[GRAB] = this.to[BROWS] = 0;
+        this.to[GRAB] = this.to[FACE] = this.to[SINK] = this.to[BROWS] = 0;
         this.to[NOD] *= 0.3f;
         this.to[GONE] = 0.75f;
     }
 
     /** Whether you're both out of breath. */
     boolean airless() {
-        return this.gone >= AIR && this.gone < AGAIN;
+        return this.gone >= AIR && this.gone < MORE || this.gone >= AIR_TOO && this.gone < AGAIN;
     }
 
     private static float[] spot(float x, float y) {

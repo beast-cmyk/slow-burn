@@ -564,7 +564,7 @@ public final class Stage {
         rollO = roll;
         roll += (lean - roll) * 0.35f;
         wideO = wide;
-        wide += ((s.lead != null ? 69 - 11 * Mth.clamp(s.now.lead[Lead.GAP] * 0.4f, 0, 1) - 4 * Math.max(s.now.lead[Lead.GRAB], s.now.lead[Lead.GONE]) : kiss ? 69 : s.name.startsWith("dine") ? 46 : s.name.equals("glass") || s.name.equals("look") ? 60 : Hud.isNear() ? 58 - Math.min(8, s.age * 0.02f) : 66) - wide) * 0.08f;
+        wide += ((s.lead != null ? 69 - 11 * Mth.clamp(s.now.lead[Lead.GAP] * 0.4f, 0, 1) - 4 * Math.min(1, s.now.lead[Lead.GRAB] + s.now.lead[Lead.FACE] + s.now.lead[Lead.GONE]) : kiss ? 69 : s.name.startsWith("dine") ? 46 : s.name.equals("glass") || s.name.equals("look") ? 60 : Hud.isNear() ? 58 - Math.min(8, s.age * 0.02f) : 66) - wide) * 0.08f;
         lids(s, q, kiss);
         flipped = false;
     }

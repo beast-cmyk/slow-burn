@@ -130,6 +130,83 @@ Your mouth's still warm, and your knees aren't to be relied on. {They} laugh{s},
 One hand at your back, and you're standing so close that you can feel {them} breathe.
 {They} take{s} hold of you by the waist, and there isn't any air between you any more.
 
+== kiss.reunion
+@2
+{They} see{s} you, and whatever {they} {was} holding hits the ground.
+Somebody shouts your name, and it's {them}, and {they} {is} already running.
+@26
+{They} run{s} straight into you. You go back a step, with your arms full, and {they} kiss{es} you before you've said hello.
+There isn't a hello. There's only {them}, out of breath, and {their} arms round your neck.
+@66
+It's hard, and a little salty, and {they} do{es}n't let you get a word in.
+{They} {is} holding on as if you might turn out not to be there.
+@104
+{Their} hands are on your face, feeling that it's really yours: your cheeks, your ears, your jaw. Then {they} kiss{es} you again, to be sure.
+"You," {they} say{s}, between one and the next. "You. You."
+@170
+You've missed this. You only notice how much now that it's stopped hurting.
+Every day that you were away is in it, one after the other.
+@204
+{They} look{s} at you, from an inch away, with both hands round your face, and {their} eyes are wet, and {they} {is} beaming.
+@250
+And once more. That one's slow. That one means that you're home.
+
+== kiss.caught
+@20
+You only meant it to be a short one.
+{They} look{s} left, and right, and then {they} kiss{es} you.
+@76
+Footsteps. "Evening, you two!"
+Somebody coughs, right behind you. Somebody who's enjoying this.
+A door opens, and somebody comes out with a bucket, and stands there.
+@92
+You're suddenly three steps apart, and both of you find the nearest wall extremely interesting.
+You jump away from each other. {They} start{s} whistling. {They} can't whistle.
+@130
+{They} look{s} at you out of the corner of {their} eye. {Their} mouth's trying very hard not to do anything.
+You don't look at {them}. {They} do{es}n't look at you. You can hear {them} not looking at you.
+@160
+The footsteps go round the corner. Neither of you moves. Three. Two.
+@194
+Then {they} {has} you by the collar, and everything you both just swallowed comes out at once.
+@246
+It's twice what it was before. It's all the more because you had to stand there and be good.
+You're both trying not to make a sound, and laughing, and failing, and you can't stop kissing {them}.
+@310
+If anybody else comes by now, they'll just have to walk round you.
+@364
+"Do I look normal?" {they} whisper{s}. {They} do{es}n't. {Their} hair's standing up, and {they} {is} shining like a lamp.
+
+== kiss.goodbye
+@14
+"All right," {they} say{s}. "Goodnight, then."
+One, for the road. It's a perfectly sensible kiss.
+@98
+{They} go{es}. One step, and another. You watch {them}.
+@126
+{They} stop{s}. {They} stand{s} there with {their} back to you, and you can see {them} arguing with {themself}.
+@148
+{They} lose{s}.
+@174
+{They} come{s} back at a run. That one isn't sensible at all.
+"I forgot something," {they} say{s}. It was this.
+@214
+You've got hold of {them} now, and letting go has just become the most difficult thing in the world.
+@256
+"Now I'm really going," {they} say{s}, with {their} arms still round your neck.
+@292
+Two steps, this time. You count them.
+@312
+"Oh, come on," {they} say{s}, to nobody, and turn{s} round.
+@336
+You meet in the middle. Nobody's saying goodbye any more. It's the sort of kiss that people miss boats for.
+@388
+{Their} hands are in your hair, and yours won't open. Every time one of you stops, the other one starts.
+@442
+It gets shorter, and softer, and shorter. Neither of you wants to be the one with the last one.
+@474
+{They} push{es} you away, flat hands on your chest, laughing, breathless. "Go. Go on. Or I'm never going to."
+
 == kiss.rain
 @14
 Rain's running down your face and into your collar. {They} push{es} the wet hair off your forehead, and leave{s} {their} hand there.
@@ -648,6 +725,25 @@ One breath. That's all {they} give{s} you. Then {they} pull{s} you back in by th
 You were going to say something. {They} kiss{es} you in the middle of it, slower this time, and much deeper, and it's gone for good.
 "Once more," one of you says, and neither of you will ever know which. It isn't once.
 It's slower now, and that's worse. Every time you think that it's over, {they} tip{s} {their} head the other way and start{s} again.
+
+== yours.wild
+@0
+It isn't a careful kiss any more. It's short, and then long, and then short again, as if {they} kept changing {their} mind about ever stopping.
+{Their} hands go from your collar to your face, and hold on, as if you were about to be taken away.
+You bump noses. Neither of you laughs. {They} tilt{s} {their} head the other way, and you're lost again.
+{They} say{s} your name, half of it, and the other half goes missing against your mouth.
+
+== yours.knees
+@0
+{Their} knees give. You catch {them}, or {they} catch{es} you; it's hard to say who's holding up who.
+Your knees have gone. {They} {has} you. {They} {is} laughing against your mouth, and {they} do{es}n't stop.
+You both sway, and stumble, and hold on. Nobody thinks of standing still instead.
+
+== yours.enough
+@0
+One breath. Two. {Their} face is in front of yours, wide awake. It isn't enough. You can both see that it isn't.
+{They} hold{s} your face in both hands, and look{s} at you as if {they} had to learn you by heart before morning.
+{Their} breath's all over the place. So is yours. "Not yet," {they} say{s}, before you've even asked.
 
 == yours.after
 @0
