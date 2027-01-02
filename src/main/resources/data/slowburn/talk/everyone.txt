@@ -564,7 +564,7 @@
 : @close
 !near:
 # kissed
-: @after
+!after:
 !mood:love
 .
 # parted
@@ -1569,6 +1569,12 @@ own slow.1 = Slowly, then. Don't do anything. Let me.
 own slow.2 = ... I was going to stop sooner than that. I couldn't think of a reason.
 own glass.1 = Hold still. I want to try something. I've been thinking about it all day.
 own glass.2 = There you are. Hello. That's you. That's really you.
+own storm.again = Come back here. || Once more. || No. Not done.
+own storm.wild = Don't let go. || Don't you dare stop. || You. Just you.
+own storm.enough = That wasn't enough. || Again. Please. || I've changed my mind about breathing.
+own reunion = Never do that again. // Never go away for so long again. || You're back. You're back. Let me look at you. // * {They} doesn't let go of your sleeve. || I had a whole speech. About how cross I am. // I'm not cross.
+own goodbye = Go. Before I think of another reason. || That was the last one. // * {They} looks at your mouth. // The very last one. || Tomorrow. Early. Promise me.
+own caught = Nobody saw anything. || Well. That'll be all over town by supper. || I've never been so interested in a wall.
 own storm.stop = Oh. ... Oh, we're in trouble. || Come here. Come here, come here.
 own storm.air = I can't feel my knees. || Wait. Wait. Breathe. ... All right, that's enough breathing.
 own storm.after = If you kiss me like that again I'll forget my own name. // And I'd let you. || We should stop. // * {They} doesn't move. // In a minute. I said in a minute.

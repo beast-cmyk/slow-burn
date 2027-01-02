@@ -776,3 +776,320 @@ clip one.moon 120 loop
 a 0 hb=-26 raf=8 laf=8 rao=10 lao=10 lid=0.3
 a 60 hb=-30 lid=1
 a 120 hb=-26 lid=0.3
+clip kiss.reunion 340
+a 0 z=-34 tb=12 raf=44 laf=-34 re=80 le=70 rao=6 lao=6 rlf=30 llf=-28 rk=18 lk=62 smile=0.8 lid=0 brow=0.7 frown=-0.7 blush=0.7 open=0.4 hb=-4 meet=0 pucker=0 rh.neck=0 lh.neck=0 rh.cheek=0 lh.cheek=0 rh.hair=0 y=0
+b 0 z=-7.5 raf=4 laf=4 re=10 le=10 rao=3 lao=3 smile=0.5 lid=0 brow=0.8 blush=0.5 hb=2 meet=0 pucker=0 rh.back=0 lh.back=0 rh.waist=0 lh.hair=0
+a 4 lid=0 hb=-4
+b 4 lid=0
+b 5 re=10 le=10
+a 6 z=-26 raf=-34 laf=44 rlf=-28 llf=36 rk=72 lk=14
+b 6 z=-7.5
+b 8 raf=10 laf=10 rao=8 lao=8
+a 10 frown=-0.7
+a 12 z=-17 tb=10 raf=44 laf=-30 rlf=34 llf=-28 rk=14 lk=68
+a 18 z=-9 raf=40 laf=40 rlf=-6 llf=16 rk=30 lk=12 smile=0.9 open=0.5 rh.neck=0 lh.neck=0
+b 18 z=-6 raf=42 laf=42 re=24 le=24 rao=16 lao=16 rh.back=0 lh.back=0 tb=0
+a 19 meet=0 pucker=0
+b 19 meet=0 pucker=0
+a 26 z=-4.4 tb=7 rlf=0 llf=0 rk=0 lk=0 lid=0.5 hb=0 rh.neck=1 lh.neck=1
+b 26 z=-4.8 lid=0.5 rh.back=1 lh.back=1 tb=-5
+a 32 lid=1 frown=-0.9 open=0.2 meet=1 pucker=0.9 hs=15 ht=-14
+b 32 lid=1 meet=1 pucker=0.9 tb=-3 hs=15 open=0.2 ht=14 rlf=-10 rk=6 llf=8
+a 47 pucker=0.9
+b 47 pucker=0.9
+a 48 hs=15
+b 48 hs=15
+a 60 meet=1 pucker=1
+b 60 meet=1 pucker=1
+a 70 pucker=0.35 hs=10 gap=0.1
+b 70 pucker=0.35 hs=10 gap=0.1
+a 74 hs=10 ht=-14
+b 74 hs=10 ht=14
+a 78 pucker=1 gap=0
+b 78 pucker=1 gap=0
+a 84 rh.neck=1 lh.neck=1 rh.cheek=0 lh.cheek=0
+a 89 rh.neck=1 lh.neck=1 rh.cheek=0 lh.cheek=0
+a 96 pucker=1 hs=-15 ht=14
+b 96 pucker=1 hs=-15 ht=-14
+a 102 rh.neck=0 lh.neck=0 rh.cheek=1 lh.cheek=1
+b 110 rh.back=1 lh.back=1
+a 119 meet=1 pucker=1 gap=0
+b 119 meet=1 pucker=1 gap=0
+a 132 meet=0.9 pucker=0.3 gap=0.15
+b 132 meet=0.9 pucker=0.3 gap=0.15
+a 134 hs=-15 ht=14
+b 134 hs=-15 ht=-14
+a 139 meet=1 pucker=1 gap=0
+b 139 meet=1 pucker=1 gap=0
+a 156 hs=15 ht=-14
+b 156 hs=15 ht=14
+a 171 pucker=1
+b 171 pucker=1
+a 176 smile=0.9 open=0.2 hb=0 hs=15 ht=-14
+b 176 smile=0.5 hb=2 hs=15 open=0.2 ht=14
+a 184 lid=1 meet=1 pucker=0.9
+b 184 lid=1 meet=1 pucker=0.9
+a 185 gap=0
+b 185 gap=0
+a 186 z=-4.4
+b 186 z=-4.8
+a 198 z=-4.9 smile=0.3 lid=0.4 open=0.5 hb=8 meet=0 pucker=0.1 rh.cheek=1 lh.cheek=1 hs=3 ht=0 gap=0.6
+b 198 z=-4.9 smile=0.3 lid=0.4 hb=6 meet=0 pucker=0.1 hs=3 open=0.5 ht=0 gap=0.6
+a 204 smile=0.3 lid=0.4
+a 221 pucker=0.1 gap=0.6
+b 221 pucker=0.1 gap=0.6
+a 224 open=0.5 hs=3 ht=0
+b 224 lid=0.4 hs=3 open=0.5 ht=0
+a 226 smile=0.7 lid=0.15 brow=0.7 gy=0
+a 234 z=-4.9 meet=0 pucker=0 gap=0.4
+b 234 z=-4.9 meet=0 pucker=0 gap=0.4
+a 246 z=-4.5 lid=1 open=0.2 meet=1 pucker=1 hs=14 ht=-13 gap=0
+b 246 z=-4.6 lid=1 meet=1 pucker=1 hs=14 open=0.2 ht=13 gap=0
+a 252 rh.neck=0 lh.neck=0 rh.cheek=1 lh.cheek=1
+a 257 rh.neck=0 lh.neck=0 rh.cheek=1 lh.cheek=1
+a 270 rh.neck=1 lh.neck=1 rh.cheek=0 lh.cheek=0
+a 287 pucker=1
+b 287 pucker=1
+a 296 smile=0.7 hs=14 ht=-13
+b 296 smile=0.3 hs=14 ht=13
+a 300 lid=1 meet=1 pucker=0.9
+b 300 lid=1 meet=1 pucker=0.9
+a 305 meet=1 pucker=0.9
+b 305 meet=1 pucker=0.9
+a 318 smile=0.8 lid=0.3 blush=0.7 open=0.2 meet=0 pucker=0 hs=4 ht=0
+b 318 smile=0.8 lid=0.3 blush=0.5 meet=0 pucker=0 hs=4 open=0.2 ht=0
+b 327 rlf=-10 rk=6 llf=8
+a 328 z=-4.5
+b 328 z=-4.6
+a 340 z=-5.2 rlf=0 llf=0 rk=0 lk=0 smile=0.8 lid=0.1 blush=1 open=0.3 hs=2
+b 340 z=-5.2 smile=0.8 lid=0.1 blush=1 hs=2 open=0.3 rlf=0 rk=0 llf=0 lk=0
+clip kiss.caught 400
+a 0 z=-6.6 raf=4 laf=4 re=10 le=10 rao=3 lao=3 smile=0.4 blush=0.6 lid=0.2 meet=0 pucker=0 rh.cheek=0 lh.shoulder=0 rh.collar=0 lh.collar=0 rh.neck=0 lh.neck=0 rh.hair=0
+b 0 z=-6.8 raf=4 laf=4 re=10 le=10 rao=3 lao=3 smile=0.4 blush=0.5 lid=0.2 meet=0 pucker=0 rh.waist=0 lh.waist=0 rh.back=0 lh.back=0
+a 8 lid=0.2
+b 8 lid=0.2
+a 14 rh.cheek=0 lh.shoulder=0
+a 17 meet=0 pucker=0 rh.cheek=0 lh.shoulder=0
+b 17 meet=0 pucker=0 rh.waist=0 lh.waist=0
+a 18 z=-6.6
+b 18 z=-6.8
+a 30 z=-5 lid=1 meet=1 pucker=1 rh.cheek=1 lh.shoulder=1 hs=14 tb=7 ht=-13
+b 30 z=-5 lid=1 meet=1 pucker=1 rh.waist=1 lh.waist=1 hs=14 tb=7 ht=13
+a 66 smile=0.4 blush=0.6 ht=-13
+b 66 smile=0.4 blush=0.5 ht=13
+a 72 z=-5 lid=1 meet=1 pucker=1 hs=14 tb=7
+b 72 z=-5 lid=1 meet=1 pucker=1 hs=14 tb=7
+a 73 rh.cheek=1 lh.shoulder=1
+b 73 rh.waist=1 lh.waist=1
+a 75 raf=4 laf=4 re=10 le=10 rao=3 lao=3
+b 75 raf=4 laf=4 re=10 le=10 rao=3 lao=3
+a 77 z=-6.4 lid=-0.3 meet=0.5 pucker=0.2 hs=11 tb=4 brow=1 open=0.5
+b 77 z=-6.4 lid=-0.3 meet=0.5 pucker=0.2 hs=11 tb=4 brow=1 open=0.5
+a 88 z=-10.4 raf=-16 laf=-16 re=52 le=52 rao=2 lao=2 smile=0.1 blush=1.1 lid=-0.2 meet=0 pucker=0 rh.cheek=0 lh.shoulder=0 hs=0 tb=-3 ht=46 gx=0.4 yaw=24
+b 88 z=-10.4 raf=-14 laf=-14 re=48 le=48 rao=2 lao=2 smile=0.1 blush=1.1 lid=-0.2 meet=0 pucker=0 rh.waist=0 lh.waist=0 hs=0 tb=-3 ht=-44 gx=-0.4 yaw=-20
+b 94 lid=-0.2 ht=-44
+a 99 pucker=0
+a 106 smile=0.1 gx=0.4
+a 112 lid=0 pucker=0.5 ht=50 hb=-10
+b 112 smile=0.1 gx=-0.4
+a 115 pucker=0.5
+b 116 lid=0 ht=-46 hb=-6
+a 118 ht=50
+a 128 smile=0.3 pucker=0.2 gx=-1 hb=-10
+b 130 ht=-46 hb=-6
+b 134 smile=0.5 gx=1
+a 137 pucker=0.2
+a 140 smile=0.9 ht=42
+a 150 smile=0.4 pucker=0 ht=-34 gx=0.4 hb=0
+b 152 ht=20 gx=0 hb=0
+a 156 smile=0.4 lid=0 tb=-3 gx=0.4
+b 156 smile=0.5 ht=20
+a 165 raf=-16 laf=-16 re=52 le=52
+b 165 raf=-14 laf=-14 re=48 le=48
+a 166 z=-10.4 ht=-34 yaw=24
+b 166 z=-10.4 yaw=-20
+b 170 brow=1
+a 175 rh.collar=0 lh.collar=0
+a 178 z=-9 raf=4 laf=4 re=10 le=10 smile=0.2 lid=0.25 tb=4 ht=0 gx=0 yaw=0
+b 178 z=-9.4 raf=4 laf=4 re=10 le=10 smile=0.3 ht=0 gx=0 yaw=0
+a 180 hs=0 brow=1
+b 180 lid=0 hs=0 tb=-3
+a 188 z=-8.4 rh.collar=1 lh.collar=1 open=0.5
+a 189 meet=0 pucker=0
+b 189 meet=0 pucker=0
+b 192 z=-7.6 brow=0.9 open=0.5
+a 194 z=-7.4
+a 202 z=-4.8 lid=1 meet=1 pucker=1 hs=-15 tb=8 ht=14 brow=0.6 open=0.2 frown=-0.7
+b 202 z=-4.8 lid=1 meet=1 pucker=1 hs=-15 tb=3 ht=-14 brow=0.6 open=0.2 frown=-0.7
+b 206 rh.back=0 lh.back=0
+b 220 rh.back=1 lh.back=1
+a 226 rh.collar=1 lh.collar=1 lh.neck=0 rh.hair=0
+a 231 rh.collar=1 lh.collar=1 lh.neck=0 rh.hair=0
+a 234 hs=-15 ht=14
+b 234 hs=-15 ht=-14
+a 238 pucker=1 gap=0
+b 238 pucker=1 gap=0
+a 244 rh.collar=0 lh.collar=0 lh.neck=1 rh.hair=1
+a 246 pucker=0.3 gap=0.15
+b 246 pucker=0.3 gap=0.15
+a 256 pucker=1 hs=15 ht=-14 gap=0
+b 256 pucker=1 hs=15 ht=14 gap=0
+a 282 hs=15 ht=-14 gap=0
+b 282 hs=15 ht=14 gap=0
+a 288 pucker=1
+b 288 pucker=1
+a 295 pucker=0.3 gap=0.15
+b 295 pucker=0.3 gap=0.15
+a 304 pucker=1 hs=-15 ht=14 gap=0
+b 304 pucker=1 hs=-15 ht=-14 gap=0
+a 331 pucker=1
+b 331 pucker=1
+a 338 smile=0.2 hs=-15 ht=14 open=0.2
+b 338 smile=0.3 hs=-15 ht=-14 open=0.2
+a 344 lid=1 meet=1 pucker=0.95 lh.neck=1 rh.hair=1
+b 344 lid=1 meet=1 pucker=0.95
+a 347 meet=1 pucker=0.95
+b 347 meet=1 pucker=0.95
+a 359 rh.hair=1
+a 360 smile=0.6 lid=0.35 meet=0 pucker=0 hs=4 ht=0 open=0.5
+b 360 smile=0.6 lid=0.35 meet=0 pucker=0 hs=4 ht=0 open=0.5
+a 372 smile=1 rh.hair=0 rh.shoulder=1
+a 378 smile=1 lid=0.35 hs=4 tb=8
+b 378 smile=0.6 lid=0.35 hs=4
+a 388 z=-4.8
+b 388 z=-4.8
+a 400 z=-5.4 smile=0.9 blush=1.1 lid=0.1 hs=3 tb=3
+b 400 z=-5.4 smile=0.9 blush=1.1 lid=0.1 hs=3 tb=3
+clip kiss.goodbye 500
+a 0 z=-7.2 raf=4 laf=4 re=10 le=10 rao=3 lao=3 smile=0.5 blush=0.6 lid=0.2 meet=0 pucker=0 rh.low=1 lh.low=1 rh.neck=0 lh.neck=0 rh.cheek=0 lh.cheek=0 rh.hair=0 lh.chest=0 yaw=0 rlf=0 llf=0 rk=0 lk=0
+b 0 z=-7.2 raf=4 laf=4 re=10 le=10 rao=3 lao=3 smile=0.5 blush=0.5 lid=0.2 meet=0 pucker=0 rh.low=1 lh.low=1 rh.back=0 lh.back=0 rh.waist=0 lh.waist=0
+a 8 lid=0.2
+b 8 lid=0.2
+a 17 meet=0 pucker=0
+b 17 meet=0 pucker=0
+a 30 lid=1 meet=1 pucker=1 hs=14 tb=7 ht=-13
+b 30 lid=1 meet=1 pucker=1 hs=14 tb=7 ht=13
+a 50 smile=0.5 hs=14 tb=7 ht=-13
+b 50 smile=0.5 hs=14 tb=7 ht=13
+a 58 lid=1 meet=1 pucker=1
+b 58 lid=1 meet=1 pucker=1
+a 60 z=-7.2
+b 60 z=-7.2
+a 72 z=-7.6 smile=0.6 lid=0.2 meet=0 pucker=0 rh.low=1 lh.low=1 yaw=0 rlf=0 llf=0 rk=0 lk=0 hs=3 tb=2 ht=0
+b 72 z=-7.6 smile=0.6 lid=0.2 meet=0 pucker=0 rh.low=1 lh.low=1 hs=3 tb=2 ht=0
+b 82 smile=0.6
+a 84 rh.low=0 lh.low=0
+b 84 rh.low=0 lh.low=0
+a 85 rlf=0 llf=0
+a 86 z=-7.6 yaw=0
+a 93 raf=4 laf=4 rk=0 lk=0
+a 98 z=-9 yaw=180 rlf=8 llf=-8
+a 100 smile=0.6
+b 104 smile=0.3 brow=0.5
+a 106 z=-12.5 raf=14 laf=-14 rlf=-18 llf=22 rk=26 lk=4
+a 114 z=-16 raf=-14 laf=14 rlf=22 llf=-18 rk=4 lk=26
+b 118 smile=0.3
+a 122 z=-19 raf=4 laf=4 smile=0.2 yaw=180 rlf=0 llf=0 rk=0 lk=0 hb=12
+b 126 brow=0.5
+a 134 yaw=180 hb=12
+a 139 raf=4 laf=4
+b 140 smile=0.2
+a 144 tb=2
+b 144 tb=2
+a 146 z=-19 smile=0.5 yaw=0 rlf=0 llf=0 rk=0 lk=0 hb=0 brow=0.7
+b 146 z=-7.6
+b 148 smile=0.8 brow=0.9
+a 150 lid=0.2 hs=3 ht=0
+b 150 lid=0.2 hs=3 ht=0
+a 152 z=-13 raf=-20 laf=34 rlf=32 llf=-26 rk=16 lk=64
+a 158 z=-7 raf=34 laf=34 rh.neck=0 lh.neck=0 rlf=-10 llf=14 rk=34 lk=8
+b 158 z=-6.4 rh.back=0 lh.back=0
+a 159 meet=0 pucker=0
+b 159 meet=0 pucker=0
+a 166 z=-4.6 rh.neck=1 lh.neck=1 rlf=0 llf=0 rk=0 lk=0 tb=7
+b 166 z=-4.8 rh.back=1 lh.back=1 tb=-3
+a 172 lid=1 meet=1 pucker=1 hs=15 ht=-14
+b 172 lid=1 meet=1 pucker=1 hs=15 ht=14
+a 191 hs=15 ht=-14
+b 191 hs=15 ht=14
+a 196 pucker=1 gap=0
+b 196 pucker=1 gap=0
+a 203 pucker=0.3 gap=0.15
+b 203 pucker=0.3 gap=0.15
+a 213 pucker=1 hs=-15 ht=14 gap=0
+b 213 pucker=1 hs=-15 ht=-14 gap=0
+a 225 pucker=1
+b 225 pucker=1
+a 230 smile=0.5 hs=-15 ht=14
+b 230 smile=0.8 hs=-15 ht=-14
+a 238 lid=1 meet=1 pucker=0.95
+b 238 lid=1 meet=1 pucker=0.95
+a 240 z=-4.6
+b 240 z=-4.8
+b 244 tb=-3
+a 252 z=-5 smile=0.7 lid=0.2 meet=0 pucker=0 rh.neck=1 lh.neck=1 hs=2 ht=0 open=0.4
+b 252 z=-5 smile=0.7 lid=0.2 meet=0 pucker=0 rh.back=1 lh.back=1 hs=2 ht=0 open=0.4
+a 266 z=-9 rh.neck=0 lh.neck=0 yaw=0
+b 266 z=-7.4 rh.back=0 lh.back=0 tb=0
+a 267 rlf=0 llf=0 lk=0
+a 268 hs=2 hb=0
+a 280 z=-12 yaw=180 rlf=14 llf=-12 lk=14
+a 290 z=-15 smile=0.7 rlf=0 llf=0 rk=0 lk=0 hs=6 hb=8 brow=0.7 open=0.4
+a 300 z=-15 yaw=180 hs=0 hb=14
+b 305 raf=4 laf=4
+a 306 tb=7
+b 306 z=-7.4 tb=0
+a 307 raf=34 laf=34 rlf=0 llf=0 lk=0
+a 310 lid=0.2 hs=0 ht=0
+b 310 lid=0.2 hs=2 ht=0 open=0.4
+a 312 z=-13 smile=0.2 yaw=0 hb=0 brow=0.8 open=0.5 frown=-0.8
+b 318 z=-5 raf=24 laf=24 lh.back=0 rh.waist=0
+a 319 meet=0 pucker=0
+b 319 meet=0 pucker=0
+a 320 z=-5.4 raf=30 laf=30 rh.cheek=0 lh.cheek=0 rlf=12 llf=-10 lk=18
+a 328 z=-4.5 rh.cheek=1 lh.cheek=1 rlf=0 llf=0 rk=0 lk=0 tb=9
+b 328 z=-4.7 lh.back=1 rh.waist=1 tb=-4
+a 332 lid=1 meet=1 pucker=1 hs=-15 ht=14 open=0.2
+b 332 lid=1 meet=1 pucker=1 hs=-15 ht=-14 open=0.2
+a 347 hs=-15 ht=14
+b 347 hs=-15 ht=-14
+a 352 pucker=1 gap=0
+b 352 pucker=1 gap=0
+a 359 pucker=0.3 gap=0.15
+b 359 pucker=0.3 gap=0.15
+a 369 pucker=1 rh.cheek=1 lh.cheek=1 hs=15 ht=-14 gap=0
+b 369 pucker=1 hs=15 ht=14 gap=0
+a 377 lh.neck=0 rh.cheek=1 lh.cheek=1 rh.hair=0
+a 390 lh.neck=1 rh.cheek=0 lh.cheek=0 rh.hair=1
+a 400 pucker=1 gap=0
+b 400 pucker=1 gap=0
+a 407 pucker=0.35 gap=0.12
+b 407 pucker=0.35 gap=0.12
+a 416 pucker=1 gap=0
+b 416 pucker=1 gap=0
+a 427 pucker=1
+b 427 pucker=1
+a 434 smile=0.2 hs=15 ht=-14 open=0.2
+b 434 smile=0.7 hs=15 ht=14 open=0.2
+a 440 lid=1 meet=1 pucker=0.9 lh.neck=1 rh.hair=1
+b 440 lid=1 meet=1 pucker=0.9
+a 443 meet=1 pucker=0.9
+b 443 meet=1 pucker=0.9
+b 450 z=-4.7
+a 454 tb=9
+a 456 smile=0.5 lid=0.4 meet=0 pucker=0 hs=3 ht=0 open=0.5
+b 456 smile=0.5 lid=0.4 meet=0 pucker=0 hs=3 ht=0 open=0.5
+b 462 z=-4.8 lh.back=1 rh.waist=1
+a 463 lh.neck=1 rh.hair=1 lh.chest=0
+a 464 z=-4.5
+b 467 lh.back=1 rh.waist=1
+b 468 z=-4.8
+a 476 z=-6 smile=0.9 lid=0.1 lh.neck=0 rh.hair=0 lh.chest=1 tb=0 rh.shoulder=1
+a 478 blush=0.6 hs=3
+b 478 blush=0.5 lid=0.4 tb=-4
+b 480 z=-7.6 smile=0.8 lh.back=0 rh.waist=0
+a 487 lh.chest=1 rh.shoulder=1
+a 488 z=-6
+b 488 z=-7.6
+a 500 z=-8 smile=0.9 blush=1.1 lid=0.05 lh.chest=0 hs=5 tb=0 rh.shoulder=0
+b 500 z=-8.2 smile=0.9 blush=1.1 lid=0.05 tb=0

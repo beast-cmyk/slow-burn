@@ -134,7 +134,7 @@ public class Check {
     }
 
 
-    private static final String[] HOLD = { "60 hug out", "150 hug.long out", "260 dance out", "400 dance.near out", "520" };
+    private static final String[] HOLD = { "60 !reunion out", "205 - in", "300 - out", "430 !caught in", "510 - out", "650 - in", "740 - out", "860 !goodbye out", "1140 - in", "1230 - out", "1385" };
 
     private void show(Minecraft mc, MinecraftServer s, ServerPlayer p, Step k) {
         // nobody's talking, so somebody has to say that it goes on
@@ -176,9 +176,9 @@ public class Check {
                 if (g % 50 == 1 || g == 0) {
                     LOG.info("SBCHECK gone {} at {}", g, this.since);
                 }
-                if (g == 2 || g == 215 || g == 480) {
+                if (g == 2 || g == 190 || g == 420 || g == 600) {
                     eyes(true);
-                } else if (g == 120 || g == 350) {
+                } else if (g == 90 || g == 320 || g == 500) {
                     eyes(false);
                 }
                 if (g == 0 && this.was > 400) {
@@ -187,7 +187,7 @@ public class Check {
                 }
                 this.was = g;
             }
-            if (this.after > 0 && this.since > this.after + 90 || this.since > 1150) {
+            if (this.after > 0 && this.since > this.after + 90 || this.since > 1700) {
                 this.after = 0;
                 s.execute(() -> Talk.leave(p));
                 end(s, p);
@@ -201,7 +201,31 @@ public class Check {
                     end(s, p);
                 } else {
                     eyes(w[2].equals("in"));
-                    s.execute(() -> Duo.play(p, Town.find(s.overworld(), Who.named(k.who)), w[1], w[1].startsWith("dance") ? 1.1f : 0));
+                    if (w[1].startsWith("!")) {
+                        s.execute(() -> {
+                            Person f = Town.find(s.overworld(), Who.named(k.who));
+                            Talk.leave(p);
+                            try {
+                                if (w[1].equals("!reunion")) {
+                                    // the way it comes about in the game: four days without a word
+                                    com.slowburn.love.Bond b = Hearts.of(p).with(Who.named(k.who));
+                                    b.talkDay = (int) (s.overworld().getDayTime() / 24000) - 4;
+                                    b.kisses = Math.max(b.kisses, 3);
+                                    Talk.begin(p, f);
+                                    LOG.info("SBCHECK home again: {} {}", b.state, Duo.of(p) == null ? "nothing" : Duo.of(p).clip);
+                                } else {
+                                    Talk.begin(p, f);
+                                    java.lang.reflect.Method m = Talk.class.getDeclaredMethod("kissed", String.class);
+                                    m.setAccessible(true);
+                                    m.invoke(Talk.of(p), w[1].substring(1));
+                                }
+                            } catch (ReflectiveOperationException e) {
+                                LOG.error("SBCHECK can't kiss", e);
+                            }
+                        });
+                    } else if (!w[1].equals("-")) {
+                        s.execute(() -> Duo.play(p, Town.find(s.overworld(), Who.named(k.who)), w[1], w[1].startsWith("dance") ? 1.1f : 0));
+                    }
                 }
             }
         }

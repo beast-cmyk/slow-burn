@@ -101,6 +101,12 @@ public final class Script {
         return s != null ? s : OWN.get("everyone." + key);
     }
 
+    /** What anybody would say. */
+    public static String common(String key) {
+        all();
+        return OWN.get("everyone." + key);
+    }
+
     private static void read(Who who, String file, List<Scene> to) {
         try (InputStream in = Script.class.getResourceAsStream("/data/slowburn/talk/" + file + ".txt")) {
             if (in == null) {

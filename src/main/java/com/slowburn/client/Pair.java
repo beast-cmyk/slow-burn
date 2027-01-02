@@ -91,7 +91,7 @@ public final class Pair {
         this.swish = this.drift = 0;
         float sway = this.lead != null ? this.lead[Lead.SWAY] : Math.max(c.at(0, Clip.SWAY, t), c.at(1, Clip.SWAY, t)) * much;
         if (sway > 0.002f) {
-            rock(sway, this.lead != null ? this.lead[Lead.BEAT] : t * Mth.TWO_PI * (c.loop ? Math.max(1, Math.round(c.ticks / BEAT)) / (float) c.ticks : 1 / BEAT));
+            rock(sway, this.lead != null ? 2.1f * this.lead[Lead.SINK] : 0, this.lead != null ? this.lead[Lead.BEAT] : t * Mth.TWO_PI * (c.loop ? Math.max(1, Math.round(c.ticks / BEAT)) / (float) c.ticks : 1 / BEAT));
         }
         Grasp[] g = new Grasp[4];
         for (int h = 0; h < 2; h++) {
@@ -592,7 +592,7 @@ public final class Pair {
      * first, then the ribs, and the head comes last; the foot that has nothing to carry comes up at the heel. Both do it as one: what was
      * touching goes on touching, and no foot slides on the ground.
      */
-    private void rock(float k, float beat) {
+    private void rock(float k, float sink, float beat) {
         Doll[] d = { a, b };
         Pose[] q = { pa, pb };
         float[] size = { sa, sb }, high = new float[2];
@@ -622,7 +622,7 @@ public final class Pair {
             for (int i = 0; i < 2; i++) {
                 d[i].solve(q[i]);
                 // going over the middle both knees give a little
-                float up = high[i] - 0.38f * k * (1 - hip * hip);
+                float up = high[i] - sink / size[i] - 0.38f * k * (1 - hip * hip);
                 Vector3f[] to = new Vector3f[2];
                 for (int h = 0; h < 2; h++) {
                     float weight = 0.5f + 0.5f * hip * (h == 0 ? -1 : 1) * (i == 0 ? 1 : -1), free = Mth.clamp((0.42f - weight) / 0.42f, 0, 1);
@@ -775,7 +775,7 @@ public final class Pair {
         // their lips, when they only look at you, are in the middle between you
         o.v[Pose.HT] = o.v[Pose.HS] = o.v[Pose.HB] = 0;
         // when they've stopped being careful, they come at you with all of themselves, and you go back a little under it
-        float storm = Math.max(l[Lead.GRAB], l[Lead.GONE]);
+        float storm = Math.min(1, l[Lead.GRAB] + l[Lead.FACE] + l[Lead.GONE]);
         o.v[Pose.TB] += 4.5f * storm;
         q.v[Pose.TB] -= 3.5f * storm;
         for (Pose p : new Pose[] { o, q }) {
@@ -910,10 +910,10 @@ public final class Pair {
         float mine = h == 0 ? -1 : 1, theirs = -mine;
         for (int i = 0; i < Clip.HOLDS.length; i++) {
             float w = c.at(role, from + i, t);
-            if (led != null && led[Lead.GRAB] + led[Lead.GONE] > 0.001f) {
+            if (led != null && led[Lead.GRAB] + led[Lead.FACE] + led[Lead.GONE] > 0.001f) {
                 // first your collar, and then one hand in your hair, and the other arm round your neck
-                float grab = Mth.clamp(led[Lead.GRAB], 0, 1), gone = Mth.clamp(led[Lead.GONE], 0, 1) * (1 - grab);
-                w = w * (1 - grab) * (1 - gone) + (Clip.HOLDS[i].equals("collar") ? grab : Clip.HOLDS[i].equals(h == 0 ? "hair" : "neck") ? gone : 0);
+                float grab = Mth.clamp(led[Lead.GRAB], 0, 1), face = Mth.clamp(led[Lead.FACE], 0, 1) * (1 - grab), gone = Mth.clamp(led[Lead.GONE], 0, 1) * (1 - grab) * (1 - face);
+                w = w * (1 - grab) * (1 - face) * (1 - gone) + (Clip.HOLDS[i].equals("collar") ? grab : Clip.HOLDS[i].equals("cheek") ? face : Clip.HOLDS[i].equals(h == 0 ? "hair" : "neck") ? gone : 0);
             }
             if (w <= 0.001f) {
                 continue;
