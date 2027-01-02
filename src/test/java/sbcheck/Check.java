@@ -34,7 +34,7 @@ public class Check {
     private record Step(String name, String who, String scene, int love, int time, boolean rain, Wear wear, int pick) {
     }
 
-    private static final Step[] STEPS = { new Step("sway", "mira", "", 700, 12500, false, null, 1), new Step("hold", "mira", "", 700, 12500, false, null, 1) };
+    private static final Step[] STEPS = { new Step("hold", "mira", "", 700, 12500, false, null, 1) };
 
     /** From this moment to that one: how far a hand slides, and what it holds down. */
     private static final String HANDS = "16 26 0 0 W | 28 60 0 0 L | 64 110 0 0 LW | 110 1200 0 0 L";
@@ -134,7 +134,7 @@ public class Check {
     }
 
 
-    private static final String[] HOLD = { "60 !reunion out", "205 - in", "300 - out", "430 !caught in", "510 - out", "650 - in", "740 - out", "860 !goodbye out", "1140 - in", "1230 - out", "1385" };
+    private static final String[] HOLD = { "60 !steal out", "215 - in", "330 - out", "455 - in", "560 - out", "640 !spill:hands in", "725 - out", "870 - in", "1010 - out", "1150 - in", "1330 !spill:dance out", "1560 - in", "1670 - out", "1960 !wet out", "2030 !rain out", "2140 - in", "2270 - out", "2370 - in", "2470 - out", "2600 !goodnight out", "2760 - in", "2880 - out", "3040" };
 
     private void show(Minecraft mc, MinecraftServer s, ServerPlayer p, Step k) {
         // nobody's talking, so somebody has to say that it goes on
@@ -213,6 +213,34 @@ public class Check {
                                     b.kisses = Math.max(b.kisses, 3);
                                     Talk.begin(p, f);
                                     LOG.info("SBCHECK home again: {} {}", b.state, Duo.of(p) == null ? "nothing" : Duo.of(p).clip);
+                                } else if (w[1].equals("!wet")) {
+                                    s.overworld().setWeatherParameters(0, 9000, true, false);
+                                } else if (w[1].equals("!steal") || w[1].startsWith("!spill:")) {
+                                    // as it comes about in the game, only without leaving it to luck whether it does
+                                    com.slowburn.love.Bond b = Hearts.of(p).with(Who.named(k.who));
+                                    b.talkDay = (int) (s.overworld().getDayTime() / 24000);
+                                    b.kisses = Math.max(b.kisses, 5);
+                                    b.mem.put("stealday", b.talkDay + "xxxxx");
+                                    Talk.begin(p, f);
+                                    b.mem.remove("stealday");
+                                    b.heat(90);
+                                    java.lang.reflect.Method m;
+                                    if (w[1].equals("!steal")) {
+                                        m = Talk.class.getDeclaredMethod("steal");
+                                        m.setAccessible(true);
+                                        m.invoke(Talk.of(p));
+                                    } else {
+                                        m = Talk.class.getDeclaredMethod("happens", String.class);
+                                        m.setAccessible(true);
+                                        for (long seed = 1; seed < 99; seed++) {
+                                            if (net.minecraft.util.RandomSource.create(seed).nextInt(100) < 50) {
+                                                p.getRandom().setSeed(seed);
+                                                break;
+                                            }
+                                        }
+                                        m.invoke(Talk.of(p), w[1].substring(7));
+                                    }
+                                    LOG.info("SBCHECK {}: heat {} {}", w[1], b.heat, Duo.of(p) == null ? "nothing yet" : Duo.of(p).clip);
                                 } else {
                                     Talk.begin(p, f);
                                     java.lang.reflect.Method m = Talk.class.getDeclaredMethod("kissed", String.class);
@@ -623,8 +651,8 @@ public class Check {
             s.execute(() -> Talk.pick(p, n));
         }
         s.execute(() -> {
-            if (!k.name.equals("beside") && !k.name.equals("sway") && !k.name.equals("hold") && !k.name.equals("ai") && (this.since > 60 && Talk.of(p) == null || this.since > 2600)) {
-                if (this.since > 2600) {
+            if (!k.name.equals("beside") && !k.name.equals("sway") && !k.name.equals("hold") && !k.name.equals("ai") && (this.since > 60 && Talk.of(p) == null || this.since > 3200)) {
+                if (this.since > 3200) {
                     LOG.error("SBCHECK {} never ends", k.name);
                     Talk.leave(p);
                 }
