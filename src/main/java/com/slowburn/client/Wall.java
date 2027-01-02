@@ -231,7 +231,7 @@ public final class Wall {
             int quick = s.lead.gone > 0 ? 8 : Math.round(22 - 11 * s.lead.tension);
             if ((s.lead.warm() > 0.4f || s.lead.gone > 30) && t >= next || next - t > 60) {
                 next = t + quick;
-                beat(0.3f + 0.3f * s.lead.warm() + 0.25f * s.lead.tension, 0.2f + 0.14f * s.lead.tension);
+                beat(0.3f + 0.3f * s.lead.warm() + 0.25f * s.lead.tension, 0.14f + 0.07f * s.lead.tension);
             }
         } else if (s.name.equals("almost")) {
             // there's nothing to hear but the two of you, trying not to breathe too fast
