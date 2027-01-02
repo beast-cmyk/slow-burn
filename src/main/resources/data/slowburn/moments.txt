@@ -53,10 +53,17 @@ Neither of you moves away. You can still feel exactly where {their} mouth was.
 A hand on your arm, and {they} lean{s} in.
 {They} look{s} round quickly, to see who's there, and then {their} mouth's on yours.
 {They} {is} already smiling when {they} kiss{es} you. You can feel it.
-@44
+@36
 It's a second, no more. Your lips are still warm from it.
 One on the mouth, and another one at the corner, because {they} missed a bit.
 Quick, dry, warm. Your ears have gone hot all the same.
+@80
+That was going to be all of it. Then {they} get{s} hold of your collar: no. Not yet.
+{They} look{s} at your mouth, and change{s} {their} mind about leaving.
+You've both started to step back. Neither of you gets very far.
+@130
+There. Now you can both get on with the day. In a minute.
+"That's enough," {they} say{s}. It doesn't sound like it.
 
 == kiss.deep
 @10
@@ -67,17 +74,17 @@ You both move at once. {Their} breath's warm on your mouth, and quick.
 It's slow. {Their} lips are warm, and there's more weight behind them than there used to be.
 {They} kiss{es} you as if there were plenty of time. Your shoulders come down.
 You breathe in when {they} do{es}, and for a moment you both hold it.
-@112
+@126
 {Their} lips close over yours, soft, and let go, and close again.
 {They} take{s} your lower lip gently between {theirs}, and hold{s} it for a breath, and let{s} go. It tingles afterwards.
 First {their} lips over yours, then yours over {theirs}. You've found out how it goes, and you don't have to think.
-@178
+@190
 You both turn your heads the other way. Your noses brush. {They} pull{s} you in again.
 You come apart for half a breath, and the air's cool, and then it's warm again.
 {They} say{s} something into the kiss. It might be your name. You don't let {them} finish it.
 {They} kiss{es} you until you've lost count, and then {they} start{s} again from one.
 {They} change{s} sides. {Their} hair falls against your cheek. Your heart's going hard enough that {they} must feel it.
-@246
+@258
 {Their} fingers go into your hair at the back, and stay there. The skin on your arms prickles.
 Your thumb's on {their} jaw. You can feel it move when {they} kiss{es} you.
 You pull {them} in by the waist, and {they} come{s} as if {they}'d been waiting for you to.
@@ -88,11 +95,19 @@ You can feel {their} heart through {their} shirt. It's as fast as yours.
 Your face is hot. {Their} breath is uneven, and you can feel each one of them on your upper lip.
 It gets softer. Short ones now, with gaps between them, and in the gaps you can hear {them} breathe.
 {Their} hand's flat between your shoulders, warm through the cloth, and it's holding you exactly there.
-@318
+@306
 {They} rest{s} {their} forehead on yours. You're both out of breath, and trying to be quiet about it.
 {They} stop{s}, but {they} do{es}n't let go. {Their} hand's still in the front of your coat.
 {They} open{s} {their} eyes. This close, {they} can't quite focus, and {they} smile{s} anyway.
-@362
+@372
+That was meant to be the end of it. Nobody seems to have told either of you.
+{They} look{s} at your mouth again, and there's no stopping it, and this time nobody's being careful.
+You've had half a minute of air between you. It was plenty.
+@444
+{Their} hand's closed in your hair, and yours in {theirs}, and every time that one of you lets go, the other one doesn't.
+Short, and long, and short again. You've stopped knowing which of you starts them.
+{They} {is} kissing you as if {they}'d been told that it was the last one, and didn't believe a word of it.
+@524
 "..." {who} starts to say something, and doesn't.
 {They} touch{es} {their} own lip with one finger. Yours are tingling as well.
 
@@ -109,18 +124,21 @@ You hear yourself breathe in. You'd forgotten to, for a while.
 {They} kiss{es} you as if somebody had just told {them} that there's only a minute left.
 {Their} hands go from your collar to your face, and from your face into your hair, as if they couldn't make up their minds.
 You're both leaning so hard that it's the only thing holding either of you up.
-@160
+@150
+{They} can't decide which side {their} head goes. Nor can you. Your noses bump, and neither of you stops for it.
+Three short ones, and a long one. You've forgotten how standing works.
+@222
 {They} break{s} off, half an inch, to breathe. {Their} eyes are very dark. Neither of you has finished.
 "I was saying something," {they} say{s}, against your mouth. {They} {has} no idea what.
 You're both out of breath. You can feel {theirs}, warm and quick, on your lips.
-@206
+@268
 Then again, and slower this time, and that's worse, because now you can feel all of it.
 You pull {them} back in. {They} make{s} it very easy.
 {Their} hand closes in the hair at the back of your head, and {they} do{es}n't let you go anywhere.
-@262
+@342
 Your heart's knocking so hard that it must be going through both your coats.
 {Their} hands are shaking. So are yours. You hold on to each other until it stops. It doesn't.
-@306
+@434
 When {they} let{s} go, {they} keep{s} hold of your shoulders. In case.
 Your mouth's still warm, and your knees aren't to be relied on. {They} laugh{s}, with no breath in it.
 
@@ -218,12 +236,18 @@ You can taste the rain. {Their} nose is freezing against your cheek.
 It's loud on the roofs and on your shoulders. {Their} mouth's the only part of you that isn't cold.
 Water runs down between your faces. {They} hold{s} on to your coat with both hands.
 {Their} eyelashes are wet. You feel them on your cheek.
-@206
+@250
+{They} come{s} up for air, with rain on {their} mouth. "We're going to be so ill," {they} say{s}.
+{They} lean{s} back to look at you, with the rain running off {their} chin, and laugh{s} out loud.
+@298
+"Then we'll be ill," you say, and that's the last thing that anybody says for a while.
+It's pouring. {They} pull{s} you back in, as if the rain were something that happened to other people.
+@366
 {They} pull{s} your coat round both of you. Your clothes are soaked, and {they} {is} warm through them.
 Somebody runs past, splashing. Neither of you looks round.
-@272
-{They} come{s} up for air, with rain on {their} mouth. "We're going to be so ill," {they} say{s}.
+@470
 You're wet to the skin, and your teeth are chattering, and you're both grinning.
+Your lips are cold, and hot, both at once. {They} wipe{s} the rain off your face with {their} sleeve. It's a wet sleeve.
 
 == kiss.fight
 @10
@@ -246,28 +270,51 @@ You're both breathing hard. {Their} collar's crooked, and so's yours.
 @14
 {They} tip{s} you back. {Their} arm's tight behind you, and your weight's all on it. You grab {their} shoulder.
 Your balance goes. {They} {has} got you. You can feel the strain in {their} arm, and it holds.
-@72
+@74
 {They} kiss{es} you, upside down as you nearly are, and {they} {is} smiling into it.
 {Their} lips are warm. Your heart's in your throat, partly because of the floor.
-@138
+@128
 Blood's rushing in your ears. {Their} hand's spread wide between your shoulders.
 Somebody whistles, somewhere. {Their} breath's shaking a bit. {They} do{es}n't hurry.
-@232
+@164
+{They} stop{s}, with you hanging there, and look{s} at you, and {they} {is} extremely pleased about it.
+Half an inch. {They} could pull you up now. {They} do{es}n't.
+@200
+And again, because {they} can.
+You get {them} by the back of the neck and settle it yourself.
+@252
 {They} bring{s} you up slowly. Your head swims, and you hang on to {them} until it stops.
 You're on your own feet again. {They} keep{s} an arm round you, in case.
+@308
+You're upright. It doesn't help. You're kissing {them} as if you were still falling.
+Both feet on the ground, and the ground's no use at all.
+@412
+You'd have to look down to know where your feet are. You don't look down.
+"I've been practising that," {they} say{s}. "With a broom."
 
 == kiss.goodnight
 @14
 Neither of you has said goodnight yet. You're standing in the doorway, and it's getting cold.
 {They} play{s} with one of your buttons. "Well," {they} say{s}, for the third time.
-@62
+@56
 It's small, and warm, and slow. {They} {is} tired. You can feel it in how {they} lean{s}.
 {Their} lips are soft, and {their} nose is cold. It lasts about two breaths.
-@118
+@100
 "Goodnight," {they} say{s}, and do{es}n't move.
-{They} kiss{es} you once more, quickly, and then once more after that.
+"Well. Goodnight." You've let go of each other's hands. It feels like a mistake.
 @150
-You walk a few steps and look back. {They} {is} still there. Your lips are still warm.
+One step. That's as far as either of you gets. Then {they} {has} you by the coat.
+{They} get{s} as far as turning half round. "No," {they} say{s}, to nobody, and take{s} hold of you again.
+@208
+That isn't a goodnight kiss. That's the opposite of one.
+You could hear a pin drop in the street. You can hear your own heart instead, and {theirs}.
+{Their} arms are round your neck. Whoever was tired a minute ago, it wasn't {them}.
+@330
+"Now," {they} say{s}, out of breath, with {their} forehead against yours. "Now I'm really saying it."
+{They} hold{s} your face, to have it to think about later.
+@396
+You'll feel that the whole way home.
+Your lips are warm. It's eleven steps to the gate. It's going to take you an hour.
 
 == kiss.forehead
 @18
@@ -869,3 +916,37 @@ part: "I," says Oren. "You. That." He waves a hand, and knocks over a lamp.
 part: He puts his glasses back on. They're steamed up. He takes them off again, and laughs.
 near: His lips are moving. He's talking himself into it, or out of it.
 hold: He's got a book in one hand, and it digs into your back. He smells of paper. He doesn't put it down, and he doesn't let go.
+
+== leads.hands
+@0
+{Their} thumb goes over your knuckles, once, and then again, slower. Neither of you has said anything for a while. You've both stopped looking at your hands.
+You ought to let go about now. {They} look{s} up, and {their} eyes are very dark, and nobody lets go.
+It was only holding hands. Then {they} {is} drawing you in by them, an inch at a time.
+
+== leads.hug
+@0
+You both lean back to let go, and that's the mistake, because now {their} face is right there.
+{Their} cheek slides along yours, slowly, and stops. You can feel {them} breathing at the corner of your mouth.
+Neither of you lets go. {Their} nose is against your cheek. It only takes turning your head.
+
+== leads.dance
+@0
+You've stopped dancing. You aren't sure when. {They} {has}n't noticed either.
+There isn't any music. There wasn't any to begin with. {They} {is} looking at your mouth as if it were humming.
+You've turned the same slow circle for so long that there's only one way left to go, and that's closer.
+
+== leads.kisshand
+@0
+{They} do{es}n't take {their} hand back. {They} use{s} it to pull you up by, until you're nose to nose.
+"That's very polite," {they} say{s}. {Their} voice isn't quite steady. "I don't feel polite."
+
+== leads.kissforehead
+@0
+You stay there, with your lips against {their} forehead. Then {they} tip{s} {their} face up.
+{They} {has} {their} eyes shut. "You missed," {they} say{s}. "I'm down here."
+
+== steal
+@0
+{They} {has} seen you, and {they} {is} coming straight across to you, quick, with something on {their} mind.
+{They} walk{s} up to you without a word, and look{s} left, and right, and then at you.
+"Don't say anything," {they} say{s}, still walking. "I've only got a minute."

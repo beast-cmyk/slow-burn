@@ -781,7 +781,7 @@ final class Wits {
     private static String gesture(Talk t, Mood m, int love) {
         int k = R.nextInt(100);
         Bond b = t.bond();
-        if (love >= 3 && b.heat >= 45 && b.hurt < 15 && k < 42) {
+        if (love >= 3 && b.heat >= 35 && b.hurt < 15 && k < 58) {
             List<String> l = new ArrayList<>();
             for (Deeds.Deed d : t.deeds()) {
                 if (d.both() && !d.word().equals("whisper") && (!d.word().equals("pull") || b.heat >= 65)) {

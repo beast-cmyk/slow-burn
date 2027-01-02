@@ -448,6 +448,108 @@
 !clip:forehead wait:40
 : Three. I was hoping for ten.
 !wait:20 stop
+== flirt.burn.pocket cool=5 love>=150 heat>=40
+* It's cold, and {they} {has} forgotten {their} gloves. {They} put{s} both hands into your coat pockets, where yours already are.
+~ {Their} fingers find yours in there. Neither of you looks down. You're standing nose to nose, like people on a very small raft.
+: These are my pockets now.
+? "Then you'll have to go wherever the coat goes." | heat+14 love+6 mood:smirk | closer
+? Hold on to {their} hands, and pull. | heat+18 love+6 mood:flustered | closer
+? "Your hands are freezing!" | heat+10 love+6 mood:happy | end | They were. They aren't any more.
+# closer
+!clip:near.pull wait:36
+~ There wasn't much room to begin with. Now there's none. {Their} eyes go to your mouth, and stay there.
+!kiss:deep
+!clip:forehead wait:40
+: @burn.close
+!wait:24 stop
+# end
+== flirt.burn.square cool=5 love>=200 heat>=40 state=dating,engaged,married
+* {They} {is} supposed to be listening to somebody. {They} {has}n't heard a word for five minutes, because {they} {is} looking at you.
+~ You look away. You look back. {They} {has}n't moved.
+* {They} come{s} straight over, without saying goodbye to anybody.
+: @burn.look
+? "You could have waved." | heat+12 love+6 mood:smirk | waved
+? "Everybody's going to see." | heat+16 love+6 mood:smirk | seen
+? Don't say anything. Look at {their} mouth. | heat+20 love+6 mood:flustered | now
+# waved
+: I could have.
+-> now
+# seen
+: Good.
+# now
+!kiss:sudden
+!clip:forehead mood:love wait:40
+~ Somebody claps. Somebody else tells them not to encourage you.
+!wait:20 stop
+== flirt.burn.dare cool=4 love>=180 heat>=45 kisses>=1
+: @burn.dare
+!clip:near.lean wait:24
+~ Nose to nose. Nobody's allowed to kiss anybody until ten. Those are the rules. {They} made them up just now.
+: One. Two.
+? "Three." Say it very slowly. | heat+18 love+4 mood:flustered | slowly
+? "Ten." | heat+18 love+8 mood:startled | ten
+? Smile, and don't move at all. | heat+20 love+6 mood:flustered | lost
+# slowly
+: Four. ... What comes after four?
+~ You could feel every one of those numbers on your lips.
+-> lost
+# ten
+: That's cheating. Do it again.
+# lost
+!kiss:deep
+!clip:forehead mood:love wait:40
+: Nobody won that.
+!wait:20 stop
+== flirt.burn.stay cool=5 love>=220 heat>=50 kisses>=2
+* You've got your coat on. You've had it on for a quarter of an hour.
+: @burn.stay
+? "Five more minutes." | heat+14 love+8 mood:love | five
+? "Make me." | heat+20 love+6 mood:smirk | make
+? "I've really got to go." Don't move. | heat+16 love+6 mood:flustered | make
+# five
+~ You both know how long your five minutes are.
+!kiss:deep
+-> done
+# make
+* {They} take{s} hold of both ends of your scarf, and {they} do{es}n't say anything at all.
+!kiss:sudden
+# done
+!clip:forehead mood:love wait:40
+~ That wasn't five minutes. The coat's still on. It's on one shoulder, and it's much too warm.
+!wait:20 stop
+== flirt.burn.story cool=6 love>=250 heat>=50 kisses>=3 state=dating,engaged,married
+* You've been trying to tell {them} about your morning.
+" "So I went down to the harbour, and..."
+!kiss:peck
+" "As I was SAYING. There was this gull..."
+!kiss:peck
+: Go on. I'm listening. I'm fascinated.
+? "And the gull looked at me, and..." | heat+16 love+4 mood:smirk | again
+? "I've forgotten what I was saying." | heat+16 love+8 mood:smirk | again
+? Kiss {them} first, this time. | heat+20 love+8 mood:startled | again
+# again
+!kiss:sudden
+!clip:forehead mood:love wait:40
+: ... What happened to the gull?
+~ You've no idea. You've never cared less about a gull.
+!wait:20 stop
+== flirt.burn.cold cool=6 love>=140 heat>=40
+* Your hands are cold. {They} take{s} them both in {theirs}, and hold{s} them up, and breathe{s} on them, slowly, as if {they} {was} keeping a small fire going.
+~ It's warm on your knuckles. {They} {is} looking at you over the top of them the whole time.
+: Better?
+? "No." | heat+18 love+6 mood:smirk | no
+? "Much." Leave them there. | heat+12 love+8 mood:shy | end | Then I'll just keep hold of them. To be safe.
+? "I think it's my nose that's cold." | heat+14 love+8 mood:happy | no
+# no
+!clip:near.lean wait:30
+~ {They} think{s} about it. Then {they} warm{s} the end of your nose, very seriously, with the end of {theirs}. Then nobody's thinking about noses.
+!near:
+# kissed
+!after:
+# parted
+!stop
+.
+# end
 == flirt.compliment cool=1
 ? "Nobody ought to be allowed to look like that before breakfast." | heat+10 love+6 mood:flustered |
 ? "I like your laugh. I'd do a lot to hear it again." | heat+8 love+9 mood:shy |
@@ -1592,3 +1694,8 @@ own dare = Closer. A bit closer. ... There. Stop there.
 own tease = That's not fair. I'd shut my eyes.
 own yours.1 = Go on, then. I won't do a thing. Well. I'll try not to.
 own yours.2 = ... You took your time. I didn't mind. I didn't mind at all.
+own burn.look = I was listening. I really was. And then you looked up.
+own burn.dare = I bet you can't stand there until I've counted to ten.
+own burn.stay = Don't go yet. Five minutes. Ten.
+own steal = There. I've been wanting to do that all day. || That's all. I only came over for that.
+own leads = I was only going to do that for a second.

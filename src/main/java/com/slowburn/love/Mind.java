@@ -158,9 +158,9 @@ public final class Mind {
                 case EX -> "You were together and it ended. It still hurts, and you haven't quite stopped caring.";
             });
             s.append(b.heat >= 70 ? " Your heart is racing at this moment." : b.heat >= 40 ? " You keep blushing." : "");
-            if (b.heat >= 50 && b.hurt < 40) {
+            if (b.heat >= 35 && b.hurt < 40) {
                 // hot, and no further than a kiss
-                s.append(" The air between you is burning. Let it show: keep it short, drop your voice, come closer, look at their mouth and lose the end of what you were saying. Say plainly what you want, when it's a kiss, their hands, five more minutes, or them to stay and not stop looking at you like that. Make them wait for it, or don't be able to wait yourself. It's all in looks, breath, closeness and words, and a kiss is still as far as it goes.");
+                s.append(" The air between you is burning. Let it show: keep it short, drop your voice, come closer, look at their mouth and lose the end of what you were saying. Say plainly what you want, when it's a kiss, their hands, five more minutes, or them to stay and not stop looking at you like that. Make them wait for it, or don't be able to wait yourself. Be the one who starts it, often: step closer, take their hand, dare them, interrupt yourself to kiss them, and be bad at stopping. Never cool it down yourself. It's all in looks, breath, closeness and words, and a kiss is still as far as it goes.");
             }
             s.append(b.hurt >= 40 ? " You're hurt and angry with them" + why(b) + "." : b.hurt >= 15 ? " You're still a little sore with them" + why(b) + "." : "");
             Who own = Hearts.of(p).own();

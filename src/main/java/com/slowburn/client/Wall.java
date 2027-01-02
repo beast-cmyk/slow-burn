@@ -176,8 +176,8 @@ public final class Wall {
             case "kiss.deep" -> {
                 switch (t) {
                     case 3 -> sound(Reg.CLOSER.get(), 1, 0.7f);
-                    case 180 -> sound(Reg.HAIR.get(), 1, 0.7f);
-                    case 246 -> sound(Reg.FINGERS.get(), 0.7f, s);
+                    case 206 -> sound(Reg.HAIR.get(), 1, 0.7f);
+                    case 424 -> sound(Reg.FINGERS.get(), 0.7f, s);
                     default -> {
                     }
                 }
@@ -185,7 +185,7 @@ public final class Wall {
             case "kiss.first", "kiss.rain", "kiss.goodnight" -> {
                 if (t == 3) {
                     sound(Reg.CLOSER.get(), 1, 0.7f);
-                } else if (t == (s.name.equals("kiss.goodnight") ? 84 : 38)) {
+                } else if (t == (s.name.equals("kiss.goodnight") ? 152 : 38)) {
                     sound(Reg.TOUCH.get(), 1, 0.8f);
                 }
             }

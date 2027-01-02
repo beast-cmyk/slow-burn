@@ -51,6 +51,10 @@ public class Bond {
     }
 
     public void heat(int by) {
+        if (by > 0 && together() && this.hurt < 15) {
+            // it takes less, when you both know that you may
+            by += (by + 2) / 3;
+        }
         this.heat = this.only ? 0 : Mth.clamp(this.heat + by, 0, 100);
     }
 

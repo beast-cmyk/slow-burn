@@ -173,6 +173,10 @@ public final class Talk {
                 return;
             }
         }
+        if (s == null && t.steals(22)) {
+            t.steal();
+            return;
+        }
         if (s == null && Mind.on(p)) {
             t.think("(The player walks up to you" + (fresh ? ", for the first time today" : " again") + (storm != null ? ", and it's the first time since that kiss that got out of hand: you can't quite look at them normally, and you can't stop smiling" : "") + ". Say hello in a way that fits how things stand and what has happened between you.)");
             return;
@@ -198,7 +202,7 @@ public final class Talk {
         if (b.talkDay != today) {
             // what was a fire yesterday is warm today
             if (b.talkDay >= 0) {
-                b.heat(-Math.min(b.heat, 6 * (today - b.talkDay)));
+                b.heat(-Math.min(b.heat, (b.together() ? 3 : 6) * (today - b.talkDay)));
             }
             b.talks = 0;
         }
@@ -220,6 +224,10 @@ public final class Talk {
         Talk t = open(p, w);
         if (t.missed(away)) {
             t.reunion();
+            return;
+        }
+        if (t.steals(36)) {
+            t.steal();
             return;
         }
         boolean young = Hearts.of(p).young;
@@ -307,10 +315,14 @@ public final class Talk {
 
     /** The one of these that fits best: what matters first, then something that hasn't been said for longest. */
     private Script.Scene find(String pool) {
+        return find(pool, pool);
+    }
+
+    private Script.Scene find(String pool, String begins) {
         List<Script.Scene> good = new ArrayList<>();
         int most = Integer.MIN_VALUE, today = day(this.you);
         for (Script.Scene s : Script.all()) {
-            if (s.who != null && s.who != this.who || !s.pool().equals(pool) || !fits(s, today)) {
+            if (s.who != null && s.who != this.who || !s.pool().equals(pool) || !s.id.startsWith(begins) || !fits(s, today)) {
                 continue;
             }
             int first = s.number("first", 0) * 100 + (s.who == null ? 0 : 40) + Math.min(30, today - this.bond.said.getOrDefault(s.id, today - 30));
@@ -1501,13 +1513,13 @@ public final class Talk {
     static int length(String kind) {
         return switch (kind) {
             case "first" -> 250;
-            case "peck" -> 86;
-            case "deep" -> 380;
-            case "sudden" -> 330;
-            case "rain" -> 299;
+            case "peck" -> 150;
+            case "deep" -> 560;
+            case "sudden" -> 480;
+            case "rain" -> 520;
             case "fight" -> 275;
-            case "dip" -> 274;
-            case "goodnight" -> 170;
+            case "dip" -> 440;
+            case "goodnight" -> 420;
             case "slow" -> 724;
             case "yours" -> 4800;
             case "reunion" -> 340;
@@ -1558,7 +1570,8 @@ public final class Talk {
             Net.to(this.you, "swell");
         }
         love(lips ? 14 : 8);
-        this.bond.heat(kind.equals("deep") || kind.equals("slow") || kind.equals("sudden") ? -25 : 6);
+        // one kiss doesn't put it out. between two people who are together it hardly even helps
+        this.bond.heat(kind.equals("deep") || kind.equals("slow") || kind.equals("sudden") ? this.bond.together() ? -6 : -20 : 6);
         this.wait = length(kind);
         this.them.feel(Mood.LOVE);
     }
@@ -2033,7 +2046,11 @@ public final class Talk {
             think(pool.equals("flirt") ? "(The player gives you a long look and is about to flirt with you. Notice it, and say something that makes it easy for them.)" : "(The player wants to talk for a while. Start them off with something: a question, a story, or something on your mind, and not something you've talked about already.)");
             return;
         }
-        Script.Scene s = find(pool);
+        // once it's like that, it's hardly ever about the weather
+        Script.Scene s = pool.equals("flirt") && this.bond.heat >= 40 && this.you.getRandom().nextInt(100) < 70 ? find(pool, "flirt.burn") : null;
+        if (s == null) {
+            s = find(pool);
+        }
         if (s == null) {
             s = again(pool);
         }
@@ -2239,9 +2256,9 @@ public final class Talk {
         Bond b = this.bond;
         if (!Hearts.of(this.you).young) {
             if ((b.together() || b.love >= 60 || b.heat >= 40) && b.hurt < 40 && b.state != Bond.State.EX) {
-                m.put("hands", "you hold hands for a while");
-                m.put("hug", "you hold each other");
-                m.put("dance", "a slow dance, right here, to nothing");
+                m.put("hands", "you hold hands for a while, and it may turn into a kiss by itself");
+                m.put("hug", "you hold each other, and it may turn into a kiss by itself");
+                m.put("dance", "a slow dance, right here, to nothing, and it may turn into a kiss by itself");
                 if (b.together() || b.love >= 90 || b.heat >= 50) {
                     m.put("kisshand", "the player kisses your hand");
                 }
@@ -2620,15 +2637,72 @@ public final class Talk {
     /** Whether they can't wait for the end of their own sentence. Only somebody who's with you, whose heart's going that hard; and not every day. */
     private boolean bursts(Mind.Reply r) {
         Bond b = this.bond;
-        if (r.say().contains("//") || !b.together() || b.kisses < 2 || b.heat < 70 || b.hurt >= 15 || this.kept != null || this.coming || Hearts.of(this.you).young || r.care() || r.young() || r.love() < 3 || NO.matcher(r.say()).find() || r.say().split("\\s+").length < 6 || !r.does().isEmpty() && !r.does().equals("nothing") && !r.does().equals("kiss")) {
+        if (r.say().contains("//") || !b.together() || b.kisses < 2 || b.heat < 55 || b.hurt >= 15 || this.kept != null || this.coming || Hearts.of(this.you).young || r.care() || r.young() || r.love() < 3 || NO.matcher(r.say()).find() || r.say().split("\\s+").length < 6 || !r.does().isEmpty() && !r.does().equals("nothing") && !r.does().equals("kiss")) {
             return false;
         }
-        String today = "" + day(this.you);
-        if (today.equals(b.mem.get("burstday")) || this.you.getRandom().nextInt(100) >= 30) {
+        return this.you.getRandom().nextInt(100) < 24 + b.heat / 4 && rations("burstday", 3);
+    }
+
+    /** Nothing's as good if it happens all the time: so many times a day, and no more. */
+    private boolean rations(String what, int most) {
+        String today = day(this.you) + "x", had = this.bond.mem.getOrDefault(what, "");
+        int n = had.startsWith(today) ? had.length() - today.length() : 0;
+        if (n >= most) {
             return false;
         }
-        b.mem.put("burstday", today);
+        this.bond.mem.put(what, (n == 0 ? today : had) + "x");
         return true;
+    }
+
+    /** Whether they'd come up to you, or look up when you come, only to be kissed. */
+    private boolean steals(int chance) {
+        Bond b = this.bond;
+        return !Hearts.of(this.you).young && b.together() && b.love >= 200 && b.kisses > 2 && b.hurt < 15 && would() && this.you.getRandom().nextInt(100) < chance + b.heat / 4 && rations("stealday", 4);
+    }
+
+    /** No hello, and no excuse. */
+    private void steal() {
+        this.them.feel(Mood.LOVE);
+        String s = Tell.one("steal");
+        if (s != null) {
+            act(s);
+        }
+        this.bond.heat(10);
+        this.wait = Math.max(this.wait, 26);
+        this.next = () -> {
+            this.last = this.you.serverLevel().isRainingAt(this.you.blockPosition().above(2)) ? "rain" : this.bond.heat >= 45 ? "sudden" : "peck";
+            kissed(this.last);
+            this.next = () -> {
+                own("steal");
+                this.next = this::menu;
+            };
+        };
+    }
+
+    /** A hand, a hug, a dance: when it's like that between you, it doesn't stay at that. */
+    private void spills(String what, String how, String end) {
+        Bond b = this.bond;
+        boolean on = slowly() && b.love >= 150 && b.heat >= 35 && b.hurt < 15 && !Hearts.of(this.you).young && this.kept == null && this.you.getRandom().nextInt(100) < 20 + b.heat / 2;
+        does(how + (on ? "" : " " + end));
+        if (!on) {
+            return;
+        }
+        this.next = () -> {
+            String s = Tell.one("leads." + what);
+            if (s != null) {
+                feel(s);
+            }
+            this.wait = Math.max(this.wait, 34);
+            this.next = () -> {
+                this.last = this.you.serverLevel().isRainingAt(this.you.blockPosition().above(2)) ? "rain" : what.equals("dance") && this.you.getRandom().nextInt(2) == 0 ? "dip" : b.heat >= 65 ? "sudden" : "deep";
+                kissed(this.last);
+                this.next = () -> {
+                    String[] said = { ":@after", ":@after.deep", ":@burn.close", "mood:love", "mood:flustered" };
+                    this.todo.addAll(List.of("tune:off", "clip:forehead", "wait:36", rations("leadsday", 1) ? ":@leads" : said[this.you.getRandom().nextInt(said.length)], "wait:30", "stop"));
+                    this.next = this::back;
+                };
+            };
+        };
     }
 
     /** As far as they got. */
@@ -2768,7 +2842,7 @@ public final class Talk {
         if (written && what.isEmpty() && !this.coming) {
             what = r.does().equals("nothing") ? "" : r.does();
         }
-        if (what.isEmpty() && !this.coming && !r.care() && r.love() > 0 && !r.say().trim().endsWith("?") && ++this.calm >= 3 && this.moment != null && this.you.getRandom().nextInt(100) < 20 + this.bond.heat / 3) {
+        if (what.isEmpty() && !this.coming && !r.care() && r.love() > 0 && !r.say().trim().endsWith("?") && ++this.calm >= 2 && this.moment != null && this.you.getRandom().nextInt(100) < 24 + this.bond.heat / 2) {
             // it's been building up for a while
             what = "moment";
         }
@@ -2793,15 +2867,15 @@ public final class Talk {
             return;
         }
         switch (what) {
-            case "hands" -> does("clip:hands wait:70 stop");
-            case "hug" -> does("clip:hug wait:84 stop");
-            case "dance" -> does("tune:waltz clip:dance.near/0.8 wait:150 tune:off stop");
+            case "hands" -> spills(what, "clip:hands wait:70", "stop");
+            case "hug" -> spills(what, "clip:hug wait:84", "stop");
+            case "dance" -> spills(what, "tune:waltz clip:dance.near/0.8 wait:150", "tune:off stop");
             case "kiss" -> {
                 this.next = null;
                 close("");
             }
-            case "kisshand" -> does("clip:kiss.hand wait:70 stop");
-            case "kissforehead" -> does("clip:kiss.forehead wait:80 stop");
+            case "kisshand" -> spills(what, "clip:kiss.hand wait:80", "stop");
+            case "kissforehead" -> spills(what, "clip:kiss.forehead wait:80", "stop");
             case "stop" -> does("stop wait:10");
             case "forgive" -> does("sorry mood:shy");
             case "talk", "flirt" -> {

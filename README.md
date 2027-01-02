@@ -52,6 +52,11 @@ Nothing in a computer can touch you, so what you feel is up to you and your imag
 
 Once somebody's heart is racing, everything changes a little. You hear your own pulse while you're only talking. They lose the ends of their sentences, pull you in by the waist, say things in your ear that they'd never say out loud, and mind very much who else is smiling at you. And now and then, somebody who's with you can't wait for the end of their own sentence, and kisses you in the middle of it.
 
+* **They start it.** When you're together, they may cross the square only to kiss you, or not get as far as hello when you walk up to them. Stand still, and they'll come. Walk on if you're busy.
+* **One thing leads to another.** Take their hand, hug them, dance with them, kiss their forehead. At that heat it often doesn't stay at that.
+* **No kiss is a small one any more.** The one in the rain, the goodnight that isn't one, the dip, the one in the middle of a sentence: they all stop for breath, and then they don't stop.
+* **It stays warm.** It takes less to get there, one kiss doesn't put it out, and there's still something left of it tomorrow.
+
 To get there: flirt, hold a look, make them wait. Kissing is as far as it goes.
 
 ## Almost
